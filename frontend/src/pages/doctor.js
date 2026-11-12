@@ -45,7 +45,12 @@ export default function doctorPage(ctx) {
           bio
             ? html`<section class="article__section" data-reveal>
           <h2 class="article__title"><span class="mono">03</span>${p.bioTitle}</h2>
-          ${bio.split(/\n{2,}/).map((para) => html`<p>${para}</p>`)}
+          ${bio.split(/\n{2,}/).map((block) => {
+            const items = block.split('\n');
+            return items.every((l) => /^\s*-\s/.test(l))
+              ? html`<ul class="bullets">${items.map((l) => html`<li>${l.replace(/^\s*-\s+/, '')}</li>`)}</ul>`
+              : html`<p>${block}</p>`;
+          })}
         </section>`
             : ''
         }

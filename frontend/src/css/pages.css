@@ -163,3 +163,4 @@
   .contact__grid { grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 4vw, 4rem); }
   .contact__visual { position: sticky; top: calc(var(--header-h) + 2rem); }
 }
+.article__body .bullets { margin-block: var(--s-4); }
