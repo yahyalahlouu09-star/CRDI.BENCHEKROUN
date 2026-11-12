@@ -1,0 +1,37 @@
+import mongoose from 'mongoose';
+
+export const STATUSES = ['new', 'confirmed', 'done', 'cancelled', 'no_reply'];
+export const PERIODS = ['morning', 'afternoon'];
+export const LANGS = ['fr', 'ar', 'en'];
+
+/**
+ * Demande de rendez-vous. Ce n'est PAS un rendez-vous : l'heure est fixée et confirmée
+ * par le centre sur WhatsApp. Données minimales ; nom, téléphone et textes libres chiffrés (AES-256-GCM).
+ */
+const requestSchema = new mongoose.Schema(
+  {
+    ref: { type: String, required: true, unique: true, match: /^BK-[2-9A-HJ-NP-Z]{6}$/ },
+    exam: { type: String, required: true, maxlength: 32 },
+    period: { type: String, enum: PERIODS, required: true },
+    lang: { type: String, enum: LANGS, default: 'fr' },
+    nameEnc: { type: String, required: true },
+    phoneEnc: { type: String, required: true },
+    /** Empreinte HMAC du téléphone normalisé : permet la recherche exacte sans stocker le numéro en clair. */
+    phoneHash: { type: String, required: true, index: true },
+    noteEnc: { type: String, default: null },
+    status: { type: String, enum: STATUSES, default: 'new' },
+    staffNoteEnc: { type: String, default: null },
+    statusChangedAt: { type: Date, default: null },
+    handledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    ipHash: { type: String, default: null },
+    /** Suppression automatique par MongoDB (index TTL) à cette date. */
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+
+requestSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+requestSchema.index({ status: 1, createdAt: -1 });
+requestSchema.index({ createdAt: -1 });
+
+export default mongoose.model('AppointmentRequest', requestSchema, 'appointment_requests');

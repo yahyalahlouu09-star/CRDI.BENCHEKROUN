@@ -1,0 +1,129 @@
+/* ═════════════════════════ PANNEAU DE DEMANDE (dialog natif) ═════════════════════════ */
+.booking {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.booking::backdrop {
+  background: rgb(13 20 18 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in 300ms ease both;
+}
+@keyframes fade-in { from { opacity: 0; } }
+.booking__panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(35rem, 100%);
+  background: var(--ivory);
+  box-shadow: var(--shadow-3);
+  animation: panel-in 520ms var(--ease-out) both;
+}
+@keyframes panel-in { from { transform: translateX(100%); } }
+:root[dir='rtl'] .booking__panel { animation-name: panel-in-rtl; }
+@keyframes panel-in-rtl { from { transform: translateX(-100%); } }
+.booking__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+.booking__head .eyebrow { margin-bottom: var(--s-2); color: var(--wa); }
+.booking__head .eyebrow::before { display: none; }
+.booking__title { font-family: var(--f-display); font-size: var(--fs-xl); line-height: 1.1; }
+.booking__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--s-6); padding-bottom: max(var(--s-6), env(safe-area-inset-bottom)); }
+.booking__intro { margin-bottom: var(--s-6); color: var(--text-2); font-size: var(--fs-sm); }
+.booking__form .btn[type='submit'] { margin-top: var(--s-6); }
+.booking__alert {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  border-radius: var(--r-sm);
+  background: #fbe9e7;
+  color: #7a231d;
+  font-size: var(--fs-sm);
+}
+.booking__alert .btn { justify-self: start; }
+.btn.is-loading { pointer-events: none; }
+.btn.is-loading .icon { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Confirmation */
+.booking__done { text-align: center; outline: none; animation: rise 600ms var(--ease-out) both; }
+.done__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: var(--s-4);
+  border-radius: 50%;
+  background: var(--lumen-soft);
+  color: var(--brand);
+  box-shadow: 0 0 0 8px rgb(214 244 226 / 0.5);
+}
+.done__title { font-family: var(--f-display); font-size: var(--fs-xl); }
+.done__text { margin-top: var(--s-2); color: var(--text-2); }
+.done__ref {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  margin: var(--s-5) auto 0;
+  padding: var(--s-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.done__ref .eyebrow { margin: 0; }
+.done__ref .eyebrow::before { display: none; }
+.done__ref-value { font-family: var(--f-mono); font-size: 1.5rem; letter-spacing: 0.12em; }
+.done__summary { display: grid; margin: var(--s-5) 0; text-align: start; border-top: 1px solid var(--line); }
+.done__summary > div { display: flex; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.done__summary dt { color: var(--text-3); }
+.done__summary dd { text-align: end; font-weight: 500; overflow-wrap: anywhere; }
+.done__missing { margin-top: var(--s-3); color: var(--danger); font-size: var(--fs-sm); }
+.done__notice { display: flex; gap: var(--s-3); margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--r-sm); background: var(--warn-bg); color: #6b4a12; font-size: var(--fs-sm); text-align: start; }
+.done__notice .icon { flex: none; margin-top: 0.1rem; }
+.done__hint { margin-top: var(--s-3); font-size: var(--fs-xs); color: var(--text-3); }
+.done__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+
+/* Mobile : feuille glissant du bas */
+@media (max-width: 599px) {
+  .booking__panel {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 94svh;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    animation-name: sheet-in;
+  }
+  :root[dir='rtl'] .booking__panel { animation-name: sheet-in; }
+  .booking__panel::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 2.5rem;
+    height: 4px;
+    margin-left: -1.25rem;
+    border-radius: 4px;
+    background: var(--line-strong);
+  }
+  .booking__head { padding: var(--s-6) var(--s-5) var(--s-4); }
+  .booking__body { padding: var(--s-5); }
+  .choices--exam { grid-template-columns: 1fr; }
+}
+@keyframes sheet-in { from { transform: translateY(100%); } }
+
+.dialog-open { overflow: hidden; }

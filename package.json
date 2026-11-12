@@ -1,0 +1,33 @@
+{
+  "name": "centre-benchekroun",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Centre Benchekroun — site public (HTML/CSS/JS) et API Express/MongoDB",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d mongo",
+    "db:down": "docker compose down",
+    "build": "node frontend/build.js",
+    "dev": "node scripts/dev.js",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env backend/server.js",
+    "test": "node --test backend/tests/*.test.js frontend/tests/*.test.js",
+    "test:e2e": "node --env-file-if-exists=.env backend/tests/e2e.js",
+    "admin:create": "node --env-file-if-exists=.env backend/scripts/admin.js create",
+    "admin:reset": "node --env-file-if-exists=.env backend/scripts/admin.js reset"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

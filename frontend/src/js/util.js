@@ -1,0 +1,28 @@
+/** Données de la page, injectées au build dans un bloc JSON (aucun script inline : CSP stricte). */
+const el = document.getElementById('app-data');
+export const data = el ? JSON.parse(el.textContent) : {};
+
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const fmt = (str, vars = {}) => String(str).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
+export { normalizePhone } from './phone.js';
+
+/** Message WhatsApp prérempli, dans la langue du visiteur. */
+export function buildWhatsAppMessage(req, ref) {
+  const { wa, exams, periods, lang } = data;
+  const sep = lang === 'fr' ? ' : ' : ': ';
+  const lines = [wa.hello, ''];
+  if (ref) lines.push(`${wa.ref}${sep}${ref}`);
+  lines.push(`${wa.exam}${sep}${exams[req.exam]}`);
+  lines.push(`${wa.name}${sep}${req.name}`);
+  lines.push(`${wa.phone}${sep}${req.phone}`);
+  lines.push(`${wa.period}${sep}${periods[req.period]}`);
+  if (req.note) lines.push(`${wa.note}${sep}${req.note}`);
+  return lines.join('\n');
+}
+
+export function whatsappUrl(text) {
+  if (!data.whatsapp) return null;
+  return `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(text)}`;
+}

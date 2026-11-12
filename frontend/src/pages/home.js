@@ -1,0 +1,249 @@
+import { html, fmt, get, lines } from '../lib/html.js';
+import { icon } from '../lib/icons.js';
+import { photo, illustrationBadge } from '../lib/photo.js';
+import { clinicLd, doctorLd, websiteLd } from '../lib/seo.js';
+import { layout } from '../partials/layout.js';
+import { mapFrame } from './shared.js';
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function eyebrow(n, text, cls = '') {
+  return html`<p class="eyebrow ${cls}"><span class="eyebrow__n">${pad(n)}</span><span>${text}</span></p>`;
+}
+
+/** Bouton d'action d'un repère ou d'une scène : réservation (tiroir) ou lien vers une page. */
+function action(ctx, link, label, { primary = false, exam } = {}) {
+  const cls = primary ? 'btn btn--primary' : 'btn btn--glass';
+  if (link === 'book') {
+    return html`<button class="${cls}" type="button" data-book${exam ? html` data-exam="${exam}"` : ''}>${icon('whatsapp', { size: 18 })}<span>${label}</span></button>`;
+  }
+  return html`<a class="${cls}" href="${link}"><span>${label}</span>${icon('arrow', { size: 18, cls: 'icon--flip' })}</a>`;
+}
+
+function hotspots(ctx, slot) {
+  const hs = ctx.center.photos[slot]?.hotspots ?? [];
+  return hs.map((h, i) => {
+    const t = get(ctx.d.home, h.label); // ex. 'tour.hs.mri' → d.home.tour.hs.mri
+    if (!t) throw new Error(`Texte de repère introuvable : home.${h.label}`);
+    const id = `hs-${slot}-${i}`;
+    const examId = h.link.startsWith('exam:') ? h.link.slice(5) : null;
+    const exam = examId && ctx.center.exams.find((e) => e.id === examId);
+    const cta = exam
+      ? html`<a class="hotspot__cta" href="${ctx.url({ id: 'exam', exam })}">${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>`
+      : html`<button class="hotspot__cta" type="button" data-book>${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</button>`;
+    return html`<div class="hotspot" data-hotspot data-x="${h.x}" data-y="${h.y}">
+      <button class="hotspot__dot" type="button" aria-expanded="false" aria-controls="${id}"><span class="sr-only">${fmt(ctx.d.home.tour.hotspot, { name: t.title })}</span></button>
+      <div class="hotspot__card" id="${id}" role="group" aria-label="${t.title}" hidden><strong>${t.title}</strong><p>${t.text}</p>${cta}</div>
+    </div>`;
+  });
+}
+
+function scenes(ctx) {
+  const { d, center } = ctx;
+  const sc = d.home.tour.scenes;
+  const examUrl = (id) => ctx.url({ id: 'exam', exam: center.exams.find((e) => e.id === id) });
+  const list = [
+    { key: 'building', slot: 'building', actions: [[ctx.url({ id: 'contact' }), sc.building.cta, {}]] },
+    { key: 'reception', slot: 'reception', actions: [['book', sc.reception.cta, { primary: true }]] },
+    { key: 'mri', slot: 'mri', actions: [['book', d.exams.mri.bookCta, { primary: true, exam: 'mri' }], [examUrl('mri'), sc.mri.cta, {}]] },
+    { key: 'mammo', slot: 'mammo', actions: [['book', d.exams.mammo.bookCta, { primary: true, exam: 'mammo' }], [examUrl('mammo'), sc.mammo.cta, {}]] },
+    { key: 'doctor', slot: 'doctor', actions: [['book', d.common.bookCta, { primary: true }], [ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]] },
+  ].filter((s) => !['mri', 'mammo'].includes(s.key) || center.exams.some((e) => e.id === s.key));
+  const total = pad(list.length);
+
+  return html`${list.map(
+    (s, i) => html`<article class="scene" id="scene-${s.key}" data-scene="${s.key}" data-name="${sc[s.key].name}" aria-labelledby="scene-${s.key}-title">
+      <figure class="scene__figure scene__figure--${s.slot}" data-figure>
+        ${photo(ctx, s.slot, { sizes: '(min-width: 960px) 58vw, 100vw', cls: 'scene__img' })}
+        ${hotspots(ctx, s.slot)}
+        ${illustrationBadge(ctx, s.slot)}
+      </figure>
+      <div class="scene__text">
+        <p class="scene__index"><span>${pad(i + 1)}</span><span class="scene__total">/ ${total}</span><span class="scene__name">${sc[s.key].name}</span></p>
+        <h3 class="scene__title" id="scene-${s.key}-title">${sc[s.key].title}</h3>
+        <p class="scene__lead">${sc[s.key].text}</p>
+        <dl class="meta">${sc[s.key].meta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+        <div class="scene__actions">${s.actions.map(([link, label, opts]) => action(ctx, link, label, opts))}</div>
+      </div>
+    </article>`,
+  )}`;
+}
+
+export default function home(ctx) {
+  const { d, center } = ctx;
+  const h = d.home;
+
+  const body = html`<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media">
+      ${photo(ctx, 'reception', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__scan" aria-hidden="true"></div>
+      <div class="hero__grid" aria-hidden="true"></div>
+    </div>
+    <div class="container hero__content">
+      <p class="eyebrow eyebrow--light hero__eyebrow">${h.hero.eyebrow}</p>
+      <h1 class="display hero__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
+      <p class="hero__lead">${h.hero.lead}</p>
+      <div class="hero__actions">
+        <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
+        <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
+      </div>
+    </div>
+    <div class="container hero__foot">
+      <dl class="hero__facts">${h.hero.facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+      <a class="hero__scroll" href="#centre"><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <section class="section intro" id="centre" aria-labelledby="intro-title">
+    <div class="container intro__grid">
+      <div class="intro__text">
+        ${eyebrow(1, h.intro.eyebrow)}
+        <h2 class="statement" id="intro-title" data-reveal>${h.intro.statement}</h2>
+        <p class="intro__body" data-reveal>${h.intro.text}</p>
+        <ol class="pillars">${h.intro.pillars.map(
+          ([k, v], i) => html`<li class="pillars__item" data-reveal><span class="pillars__n">${pad(i + 1)}</span><h3 class="pillars__title">${k}</h3><p>${v}</p></li>`,
+        )}</ol>
+      </div>
+      <figure class="intro__figure" data-reveal>
+        <div class="frame frame--arch" data-parallax>${photo(ctx, 'sign', { sizes: '(min-width: 960px) 34vw, 90vw' })}</div>
+        <figcaption class="caption">${h.intro.caption}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="tour" id="visite" aria-labelledby="tour-title" data-tour>
+    <div class="container tour__head">
+      ${eyebrow(2, h.tour.eyebrow, 'eyebrow--light')}
+      <h2 class="section-title section-title--light" id="tour-title" data-reveal>${h.tour.title}</h2>
+      <p class="tour__lead" data-reveal>${h.tour.lead}</p>
+    </div>
+    <div class="container tour__body">
+      <div class="tour__stage" data-stage hidden>
+        <div class="stage__frame" data-stage-frame></div>
+        <div class="stage__scan" aria-hidden="true" data-stage-scan></div>
+        <div class="stage__hud">
+          <p class="stage__count" aria-hidden="true"><span data-stage-n>01</span><span class="stage__sep"></span><span data-stage-name></span></p>
+        </div>
+        <ol class="stage__rail" aria-label="${h.tour.progress}" data-rail></ol>
+      </div>
+      <div class="tour__scenes">${scenes(ctx)}</div>
+    </div>
+  </section>
+
+  <section class="section exams" id="examens" aria-labelledby="exams-title">
+    <div class="container">
+      <div class="section-head">
+        ${eyebrow(3, h.exams.eyebrow)}
+        <h2 class="section-title" id="exams-title" data-reveal>${h.exams.title}</h2>
+        <p class="section-lead" data-reveal>${h.exams.lead}</p>
+      </div>
+      <div class="exam-grid">${center.exams.map((e) => {
+        const href = ctx.url({ id: 'exam', exam: e });
+        return html`<article class="exam-card" data-reveal>
+          <a class="exam-card__media" href="${href}" tabindex="-1" aria-hidden="true">${photo(ctx, e.photo, { sizes: '(min-width: 960px) 44vw, 92vw' })}</a>
+          <div class="exam-card__body">
+            <p class="exam-card__equip">${e.equipment}</p>
+            <h3 class="exam-card__title"><a href="${href}">${d.exams[e.id].name}</a></h3>
+            <p class="exam-card__long">${d.exams[e.id].long}</p>
+            <p class="exam-card__text">${d.exams[e.id].short}</p>
+            <div class="exam-card__actions">
+              <button class="btn btn--primary btn--sm" type="button" data-book data-exam="${e.id}">${icon('whatsapp', { size: 18 })}<span>${d.exams[e.id].bookCta}</span></button>
+              <a class="btn btn--line btn--sm" href="${href}"><span>${d.common.discover}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+            </div>
+          </div>
+        </article>`;
+      })}</div>
+      <div class="exams__other" data-reveal>
+        <p>${h.exams.other}</p>
+        <button class="btn btn--line" type="button" data-book data-exam="other"><span>${h.exams.otherCta}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section how" id="rendez-vous" aria-labelledby="how-title">
+    <div class="container how__grid">
+      <div class="how__text">
+        ${eyebrow(4, h.how.eyebrow)}
+        <h2 class="section-title" id="how-title" data-reveal>${h.how.title}</h2>
+        <ol class="steps">${h.how.steps.map(
+          ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
+        )}</ol>
+        <div class="slots" data-reveal>
+          <p class="slots__title">${h.how.slots}</p>
+          <div class="slots__grid">${['morning', 'afternoon'].map(
+            (p) => html`<div class="slot">${icon(p === 'morning' ? 'sun' : 'sunset', { size: 22 })}<span class="slot__label">${d.periods[p].label}</span><span class="slot__hint">${d.periods[p].hint}</span></div>`,
+          )}</div>
+        </div>
+        <p class="notice" data-reveal>${icon('clock', { size: 18 })}<span>${h.how.notice}</span></p>
+        <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
+      </div>
+      <figure class="chat" aria-label="${h.how.preview}" data-reveal>
+        <div class="chat__phone">
+          <div class="chat__bar"><span class="chat__avatar" aria-hidden="true">CB</span><span class="chat__who">${d.meta.siteName}<small>WhatsApp</small></span></div>
+          <div class="chat__thread">
+            <p class="chat__bubble chat__bubble--out">${lines(h.how.previewBody)}</p>
+            <p class="chat__bubble chat__bubble--in">${h.how.previewReply}</p>
+          </div>
+        </div>
+        <figcaption class="caption">${h.how.preview}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section doctor-teaser" aria-labelledby="doctor-title">
+    <div class="container doctor-teaser__grid">
+      <figure class="doctor-teaser__figure" data-reveal>
+        <div class="frame frame--portal">${photo(ctx, 'doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
+      </figure>
+      <div class="doctor-teaser__text">
+        ${eyebrow(5, h.doctor.eyebrow)}
+        <h2 class="display doctor-teaser__name" id="doctor-title" data-reveal>${center.doctor.name}</h2>
+        <p class="doctor-teaser__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
+        <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
+        <ul class="chips" data-reveal>${h.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
+        <div class="actions" data-reveal>
+          <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
+          <a class="btn btn--line" href="${ctx.url({ id: 'doctor' })}"><span>${h.doctor.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section access" aria-labelledby="access-title">
+    <div class="container access__grid">
+      <div class="access__text">
+        ${eyebrow(6, h.access.eyebrow, 'eyebrow--light')}
+        <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
+        <p class="access__lead" data-reveal>${h.access.text}</p>
+        <ul class="info-list info-list--light" data-reveal>
+          <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${[center.address.street, [center.address.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</span></div></li>
+          <li>${icon('clock')}<div><span class="info-list__k">${h.how.slots}</span><span class="info-list__v">${d.periods.morning.label} ${d.periods.morning.hint} · ${d.periods.afternoon.label} ${d.periods.afternoon.hint}</span></div></li>
+          ${center.phone ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${center.phone.replace(/\s+/g, '')}" dir="ltr">${center.phone}</a></div></li>` : ''}
+        </ul>
+        ${mapFrame(ctx, { cls: 'map--mini map--dark' })}
+        <div class="actions" data-reveal>
+          <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
+          <a class="btn btn--glass" href="${ctx.url({ id: 'contact' })}"><span>${h.access.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+          ${center.address.mapsUrl ? html`<a class="btn btn--glass" href="${center.address.mapsUrl}" target="_blank" rel="noopener"><span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}
+        </div>
+      </div>
+      <figure class="access__figure" data-reveal>
+        <div class="frame frame--tall">${photo(ctx, 'building', { sizes: '(min-width: 960px) 36vw, 90vw' })}${illustrationBadge(ctx, 'building')}</div>
+      </figure>
+    </div>
+  </section>
+</main>`;
+
+  return layout(ctx, {
+    bodyClass: 'page-home has-hero',
+    meta: {
+      title: d.meta.home.title,
+      description: d.meta.home.description,
+      ogImage: 'reception',
+      jsonLd: [clinicLd(ctx), doctorLd(ctx), websiteLd(ctx)],
+    },
+    body,
+  });
+}
