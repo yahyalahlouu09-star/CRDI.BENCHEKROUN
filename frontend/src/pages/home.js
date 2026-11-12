@@ -140,6 +140,7 @@ export default function home(ctx) {
       <p class="hero__lead">${h.hero.lead}</p>
       <div class="hero__actions">
         <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
+        <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
       </div>
     </div>
     <div class="container hero__foot">
@@ -273,7 +274,7 @@ ${tourHtml}`}
     </div>
   </section>
 
-  <section class="section access" aria-labelledby="access-title">
+  <section class="section access" id="contact" aria-labelledby="access-title">
     <div class="container access__grid">
       <div class="access__text">
         ${eyebrow(7, h.access.eyebrow, 'eyebrow--light')}

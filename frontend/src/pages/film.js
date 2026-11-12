@@ -42,6 +42,7 @@ export function film(ctx) {
       <p class="hero__lead">${h.hero.lead}</p>
       <div class="hero__actions">
         <button class="btn btn--glass btn--lg film__play" type="button" data-film-play hidden>${icon('play', { size: 18 })}<span>${t.play}</span></button>
+        <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
       </div>
       <p class="film__hint" data-film-hint aria-hidden="true"><span class="film__hint-line"></span>${t.scrollHint}</p>
     </div>

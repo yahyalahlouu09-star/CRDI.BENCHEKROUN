@@ -117,6 +117,7 @@ export default {
       title2: 'Care better.',
       lead: 'A bright, calming medical imaging center equipped by GE, where every exam is performed under the responsibility of Dr Zineb Benchekroun.',
       tour: 'Start the tour',
+      contact: 'Contact us',
       facts: [
         ['MRI', 'GE SIGNA Prime'],
         ['Mammography', 'GE equipment'],

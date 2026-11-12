@@ -121,6 +121,7 @@ export default {
       title2: 'Soigner mieux.',
       lead: 'Un centre d’imagerie médicale lumineux et apaisant, équipé en GE, où chaque examen est réalisé sous la responsabilité du Dr Zineb Benchekroun.',
       tour: 'Commencer la visite',
+      contact: 'Contactez-nous',
       facts: [
         ['IRM', 'GE SIGNA Prime'],
         ['Mammographie', 'Équipement GE'],
