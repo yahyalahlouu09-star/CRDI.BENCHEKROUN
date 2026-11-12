@@ -283,7 +283,9 @@ export function initBooking() {
       lang: data.lang,
       consent: true,
       website: f.website.value,
-      ...(file ? { prescription: true } : {}),
+      // Dépôt sur le serveur seulement s'il est activé (center.config.js → prescriptionUpload) ;
+      // sinon l'ordonnance est envoyée par le patient dans la conversation WhatsApp.
+      ...(file && data.prescriptionUpload ? { prescription: true } : {}),
     };
 
     setLoading(true);
@@ -303,6 +305,10 @@ export function initBooking() {
         }
         return showDone(payload, body.ref, false);
       }
+      // Site publié sans serveur (ex. Vercel) : pas d'enregistrement possible, on passe directement à WhatsApp.
+      if (res.status === 404 || res.status === 405 || !res.headers.get('content-type')?.includes('application/json')) {
+        return showDone(payload, null, false);
+      }
       if (res.status === 400 && body.error === 'validation' && body.details) {
         const errs = {};
         for (const key of Object.keys(body.details)) errs[key] = SERVER_FIELD_MSG[key] ?? b.errors.required;
@@ -318,8 +324,11 @@ export function initBooking() {
 
   /* ── Écran final : envoi sur WhatsApp ── */
   function showDone(payload, ref, attached) {
-    const url = whatsappUrl(buildWhatsAppMessage(payload, ref, attached));
+    // Ordonnance choisie mais non déposée sur le serveur : le patient l'envoie dans la conversation WhatsApp.
+    const viaWhatsApp = Boolean(file) && !attached;
+    const url = whatsappUrl(buildWhatsAppMessage(payload, ref, attached ? 'server' : viaWhatsApp ? 'whatsapp' : null));
     done.querySelector('[data-done-file]').hidden = !attached;
+    showPrescriptionStep(viaWhatsApp && Boolean(url));
     const refWrap = done.querySelector('[data-ref-wrap]');
     refWrap.hidden = !ref;
     done.querySelector('[data-ref]').textContent = ref ?? '';
@@ -333,7 +342,7 @@ export function initBooking() {
       [b.phone, payload.phone],
     ];
     if (payload.note) rows.push([b.note, payload.note]);
-    if (attached) rows.push([b.file.label, file?.name ?? '']);
+    if (file) rows.push([b.file.label, file.name]);
     for (const [k, v] of rows) {
       const div = document.createElement('div');
       const dt = document.createElement('dt');
@@ -357,6 +366,54 @@ export function initBooking() {
     // Ouverture automatique (peut être bloquée par le navigateur : le bouton reste disponible).
     if (url) window.open(url, '_blank', 'noopener');
   }
+
+  /* ── Étape 2 : envoi de l'ordonnance dans la conversation WhatsApp, par le patient lui-même ── */
+  const rxBox = done.querySelector('[data-done-rx]');
+  const rxShare = done.querySelector('[data-rx-share]');
+  const rxDownload = done.querySelector('[data-rx-download]');
+  const canShareFile = (f) => {
+    try {
+      return Boolean(f && navigator.canShare?.({ files: [f] }));
+    } catch {
+      return false;
+    }
+  };
+
+  function showPrescriptionStep(on) {
+    rxBox.hidden = !on;
+    done.querySelector('[data-rx-step1]').hidden = !on;
+    if (!on) return;
+    // Téléphone : feuille de partage avec le fichier déjà sélectionné (choisir WhatsApp, puis le centre).
+    // Ordinateur : le fichier se joint avec le trombone dans la conversation ouverte.
+    const share = canShareFile(file);
+    rxShare.hidden = !share;
+    rxDownload.hidden = share;
+    done.querySelector('[data-rx-share-text]').hidden = !share;
+    const desk = done.querySelector('[data-rx-desk-text]');
+    desk.hidden = share;
+    desk.textContent = b.file.waDesktop.replace('{name}', file.name);
+  }
+
+  rxShare.addEventListener('click', async () => {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        rxShare.hidden = true;
+        rxDownload.hidden = false;
+        done.querySelector('[data-rx-desk-text]').hidden = false;
+      }
+    }
+  });
+  rxDownload.addEventListener('click', () => {
+    if (!fileUrl) return;
+    const a = document.createElement('a');
+    a.href = fileUrl;
+    a.download = file.name;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.click();
+  });
 
   function reset() {
     form.reset();

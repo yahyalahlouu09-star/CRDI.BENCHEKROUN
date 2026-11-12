@@ -25,7 +25,7 @@ export default function privacyPage(ctx) {
       <div class="article__body">${p.sections.map(
         ([title, text], i) => html`<section class="article__section">
           <h2 class="article__title"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${title}</h2>
-          <p>${fmt(text, { days: center.retentionDays })}</p>
+          <p>${fmt(text, { days: center.retentionDays, rx: center.prescriptionUpload ? p.rxServer : p.rxWhatsApp })}</p>
         </section>`,
       )}</div>
     </div>

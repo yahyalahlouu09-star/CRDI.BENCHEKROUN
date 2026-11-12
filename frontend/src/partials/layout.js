@@ -11,6 +11,7 @@ function appData(ctx) {
   const data = {
     lang: ctx.lang,
     whatsapp: center.whatsapp,
+    prescriptionUpload: Boolean(center.prescriptionUpload),
     privacyUrl: ctx.url({ id: 'privacy' }),
     exams: Object.fromEntries([...center.exams.map((e) => e.id), 'other'].map((id) => [id, d.exams[id].name])),
     periods: Object.fromEntries(Object.entries(d.periods).map(([k, v]) => [k, `${v.label} (${v.hint})`])),
@@ -219,7 +220,7 @@ function bookingDialog(ctx) {
             </span>
             <span class="upload__progress" hidden data-upload-progress><span class="upload__bar" data-upload-bar></span></span>
           </div>
-          <p class="upload__secure" hidden data-upload-secure>${icon('lock', { size: 14 })}<span>${b.file.secure}</span></p>
+          <p class="upload__secure" hidden data-upload-secure>${icon('lock', { size: 14 })}<span>${center.prescriptionUpload ? b.file.secure : b.file.secureWa}</span></p>
           <p class="field__error" id="err-file" hidden></p>
         </div>
         <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -236,9 +237,17 @@ function bookingDialog(ctx) {
         <p class="done__text">${b.readyText}</p>
         <div class="done__ref" data-ref-wrap><span class="eyebrow">${b.reference}</span><strong class="done__ref-value" data-ref></strong></div>
         <dl class="done__summary" data-summary></dl>
+        <p class="done__rx-title" hidden data-rx-step1><span class="done__rx-n">1</span>${b.file.waStep1}</p>
         <a class="btn btn--wa btn--lg btn--block" href="#" target="_blank" rel="noopener" data-wa-link>${icon('whatsapp')}<span>${b.send}</span></a>
         <p class="done__missing" hidden data-wa-missing>${b.waMissing}</p>
         <p class="done__file" hidden data-done-file>${icon('lock', { size: 18 })}<span>${b.fileDone}</span></p>
+        <div class="done__rx" hidden data-done-rx>
+          <p class="done__rx-title"><span class="done__rx-n">2</span>${b.file.waTitle}</p>
+          <p class="done__rx-text" data-rx-share-text>${b.file.waShare}</p>
+          <p class="done__rx-text" hidden data-rx-desk-text>${b.file.waDesktop}</p>
+          <button class="btn btn--line btn--lg btn--block" type="button" data-rx-share>${icon('clip', { size: 20 })}<span>${b.file.waButton}</span></button>
+          <button class="btn btn--line btn--lg btn--block" type="button" hidden data-rx-download>${icon('doc', { size: 20 })}<span>${b.file.waDownload}</span></button>
+        </div>
         <p class="done__notice">${icon('clock', { size: 18 })}<span>${b.notConfirmed}</span></p>
         <p class="done__hint">${b.popupHint}</p>
         <div class="done__actions">

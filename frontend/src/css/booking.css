@@ -194,3 +194,11 @@
 .done__file { display: flex; gap: var(--s-3); margin-top: var(--s-5); padding: var(--s-4); border-radius: var(--r-sm); background: var(--lumen-soft); color: var(--brand); font-size: var(--fs-sm); text-align: start; }
 .done__file[hidden] { display: none; }
 .done__file .icon { flex: none; margin-top: 0.1rem; }
+.done__rx { display: grid; gap: var(--s-3); margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); text-align: start; }
+.done__rx[hidden] { display: none; }
+.done__rx-title { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); font-weight: 600; text-align: start; }
+.done__rx-title[hidden] { display: none; }
+.done__rx .done__rx-title { margin-bottom: 0; }
+.done__rx-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; border-radius: 50%; background: var(--brand); color: #fff; font-size: var(--fs-xs); }
+.done__rx-text { font-size: var(--fs-sm); color: var(--text-2); }
+.done__rx-text[hidden] { display: none; }

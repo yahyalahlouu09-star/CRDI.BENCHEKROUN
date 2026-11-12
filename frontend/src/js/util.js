@@ -9,8 +9,9 @@ export const fmt = (str, vars = {}) => String(str).replace(/\{(\w+)\}/g, (m, k) 
 export { normalizePhone } from './phone.js';
 
 /** Message WhatsApp prérempli, dans la langue du visiteur. */
-// L'ordonnance n'est JAMAIS transmise par WhatsApp : le message indique seulement si elle a été déposée sur le site.
-export function buildWhatsAppMessage(req, ref, attached = false) {
+// Le lien WhatsApp ne transporte que du texte : il indique si l'ordonnance a été déposée sur le site ('server'),
+// si le patient l'envoie dans la conversation ('whatsapp'), ou s'il n'y en a pas.
+export function buildWhatsAppMessage(req, ref, prescription = null) {
   const { wa, exams, periods, lang } = data;
   const sep = lang === 'fr' ? ' : ' : ': ';
   const lines = [wa.hello, ''];
@@ -20,7 +21,8 @@ export function buildWhatsAppMessage(req, ref, attached = false) {
   lines.push(`${wa.phone}${sep}${req.phone}`);
   lines.push(`${wa.period}${sep}${periods[req.period]}`);
   if (req.note) lines.push(`${wa.note}${sep}${req.note}`);
-  lines.push(`${wa.prescription}${sep}${attached ? wa.prescriptionYes : wa.prescriptionNo}`);
+  const rx = prescription === 'server' ? wa.prescriptionYes : prescription === 'whatsapp' ? wa.prescriptionWa : wa.prescriptionNo;
+  lines.push(`${wa.prescription}${sep}${rx}`);
   return lines.join('\n');
 }
 
