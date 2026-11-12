@@ -38,6 +38,7 @@ export function clinicLd(ctx) {
   if (a.geo) ld.geo = { '@type': 'GeoCoordinates', latitude: a.geo.lat, longitude: a.geo.lng };
   if (a.mapsUrl) ld.hasMap = a.mapsUrl;
   if (center.phone) ld.telephone = center.phone;
+  if (center.instagram) ld.sameAs = [center.instagram];
   if (center.email) ld.email = center.email;
   if (center.openingHours) {
     ld.openingHoursSpecification = center.openingHours.map((h) => ({

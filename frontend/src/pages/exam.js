@@ -29,9 +29,6 @@ export default function examPage(ctx) {
         <p class="eyebrow">${d.examPage.eyebrow} · ${exam.equipment}</p>
         <h1 class="display page-hero__title" id="page-title">${name}<em>${d.exams[exam.id].long}</em></h1>
         <p class="page-hero__lead">${t.lead}</p>
-        <div class="actions">
-          <button class="btn btn--primary btn--lg" type="button" data-book data-exam="${exam.id}">${icon('whatsapp')}<span>${d.exams[exam.id].bookCta}</span></button>
-        </div>
       </div>
       <figure class="page-hero__figure">
         <div class="frame frame--tall frame--reveal">${photo(ctx, exam.photo, { sizes: '(min-width: 960px) 40vw, 92vw', eager: true, priority: true })}</div>

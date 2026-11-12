@@ -1,7 +1,6 @@
 import { html } from '../lib/html.js';
 import { photo, illustrationBadge } from '../lib/photo.js';
 import { breadcrumbLd, doctorLd } from '../lib/seo.js';
-import { icon } from '../lib/icons.js';
 import { layout } from '../partials/layout.js';
 import { breadcrumb, ctaBand } from './shared.js';
 
@@ -23,9 +22,6 @@ export default function doctorPage(ctx) {
         <h1 class="display page-hero__title" id="page-title">${center.doctor.name}</h1>
         <p class="page-hero__role">${d.home.doctor.role} — ${d.home.doctor.specialty}</p>
         <p class="page-hero__lead">${p.lead}</p>
-        <div class="actions">
-          <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
-        </div>
       </div>
     </div>
   </section>

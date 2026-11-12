@@ -139,7 +139,7 @@ function footer(ctx) {
       <p class="site-footer__title">${d.footer.info}</p>
       <ul>
         <li><a href="${ctx.url({ id: 'privacy' })}">${d.footer.privacy}</a></li>
-        <li><button class="link-btn" type="button" data-book>${d.common.bookCta}</button></li>
+        ${center.instagram ? html`<li><a class="site-footer__social" href="${center.instagram}" target="_blank" rel="noopener">${icon('instagram', { size: 18 })}<span>${d.common.instagramHandle}</span></a></li>` : ''}
       </ul>
       ${langSwitch(ctx, 'lang-switch--footer')}
     </div>
@@ -240,7 +240,6 @@ ${head(ctx, meta)}
 ${header(ctx)}
 ${body}
 ${footer(ctx)}
-<button class="fab" type="button" data-book data-fab aria-label="${d.common.bookCta}">${icon('whatsapp', { size: 22 })}<span>${d.common.bookShort}</span></button>
 ${bookingDialog(ctx)}
 ${appData(ctx)}
 </body>

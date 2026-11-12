@@ -68,6 +68,7 @@ export default function contactPage(ctx) {
           <ul class="info-list">
             <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${addressLine || d.common.fez}</span></div></li>
             ${center.phone ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${center.phone.replace(/\s+/g, '')}" dir="ltr">${center.phone}</a></div></li>` : ''}
+            ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
             ${center.email ? html`<li>${icon('mail')}<div><span class="info-list__k">${d.common.email}</span><a class="info-list__v" href="mailto:${center.email}">${center.email}</a></div></li>` : ''}
           </ul>
           ${a.mapsUrl ? html`<a class="btn btn--line btn--sm" href="${a.mapsUrl}" target="_blank" rel="noopener"><span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}

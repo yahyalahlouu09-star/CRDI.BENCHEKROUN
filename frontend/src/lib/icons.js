@@ -4,6 +4,7 @@ import { raw } from './html.js';
 const PATHS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/>',
   arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.4"/>',

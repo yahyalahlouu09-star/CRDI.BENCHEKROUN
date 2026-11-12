@@ -51,6 +51,8 @@ export default {
   brand: { tagline: 'Radiologie · Fès' },
 
   common: {
+    instagram: 'Instagram',
+    instagramHandle: '@crdibenchekroun',
     illustration: 'Illustration',
     illustrationNote: 'Image retouchée par IA, présentée à titre d’illustration. Les photographies du bâtiment arrivent prochainement.',
     bookCta: 'Demander un rendez-vous',

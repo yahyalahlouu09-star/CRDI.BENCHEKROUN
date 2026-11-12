@@ -47,6 +47,8 @@ export default {
   brand: { tagline: 'الأشعة · فاس' },
 
   common: {
+    instagram: 'إنستغرام',
+    instagramHandle: '@crdibenchekroun',
     illustration: 'صورة توضيحية',
     illustrationNote: 'صورة معدّلة بالذكاء الاصطناعي، معروضة للتوضيح فقط. صور المبنى الحقيقية قريبًا.',
     bookCta: 'طلب موعد',

@@ -28,6 +28,9 @@ export default {
   phone: null,
   email: null,
 
+  /** Page Instagram du centre (null = masquée). */
+  instagram: 'https://www.instagram.com/crdibenchekroun/',
+
   address: {
     street: 'Health Plaza, RDC — Rond-point, Atlas',
     city: 'Fès',

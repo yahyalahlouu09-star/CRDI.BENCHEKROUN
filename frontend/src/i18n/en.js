@@ -47,6 +47,8 @@ export default {
   brand: { tagline: 'Radiology · Fez' },
 
   common: {
+    instagram: 'Instagram',
+    instagramHandle: '@crdibenchekroun',
     illustration: 'Illustration',
     illustrationNote: 'AI-retouched image, shown for illustration only. Photographs of the building are coming soon.',
     bookCta: 'Request an appointment',

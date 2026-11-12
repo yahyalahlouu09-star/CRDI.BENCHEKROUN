@@ -32,7 +32,7 @@ function hotspots(ctx, ref) {
     const exam = examId && ctx.center.exams.find((e) => e.id === examId);
     const cta = exam
       ? html`<a class="hotspot__cta" href="${ctx.url({ id: 'exam', exam })}">${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>`
-      : html`<button class="hotspot__cta" type="button" data-book>${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</button>`;
+      : html`<a class="hotspot__cta" href="#rendez-vous">${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>`;
     return html`<div class="hotspot" data-hotspot data-x="${h.x}" data-y="${h.y}">
       <button class="hotspot__dot" type="button" aria-expanded="false" aria-controls="${id}"><span class="sr-only">${fmt(ctx.d.home.tour.hotspot, { name: t.title })}</span></button>
       <div class="hotspot__card" id="${id}" role="group" aria-label="${t.title}" hidden><strong>${t.title}</strong><p>${t.text}</p>${cta}</div>
@@ -49,12 +49,12 @@ function scenes(ctx) {
     if (!sc[key]) throw new Error(`Texte manquant : home.tour.scenes.${key} (${ctx.lang})`);
     const exam = center.exams.find((e) => e.id === key);
     const actions = exam
-      ? [['book', d.exams[key].bookCta, { primary: true, exam: key }], [ctx.url({ id: 'exam', exam }), sc[key].cta, {}]]
+      ? [[ctx.url({ id: 'exam', exam }), sc[key].cta, {}]]
       : key === 'building'
         ? [[ctx.url({ id: 'contact' }), sc.building.cta, {}]]
         : key === 'doctor'
-          ? [['book', d.common.bookCta, { primary: true }], [ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]]
-          : [['book', sc[key].cta ?? d.common.bookCta, { primary: true }]];
+          ? [[ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]]
+          : [];
     return { key, actions, place: `tour.${key}` };
   });
   const total = pad(list.length);
@@ -97,7 +97,6 @@ export default function home(ctx) {
       <h1 class="display hero__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
       <p class="hero__lead">${h.hero.lead}</p>
       <div class="hero__actions">
-        <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
         <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
       </div>
     </div>
@@ -170,7 +169,6 @@ ${tourHtml}`}
             <p class="exam-card__long">${d.exams[e.id].long}</p>
             <p class="exam-card__text">${d.exams[e.id].short}</p>
             <div class="exam-card__actions">
-              <button class="btn btn--primary btn--sm" type="button" data-book data-exam="${e.id}">${icon('whatsapp', { size: 18 })}<span>${d.exams[e.id].bookCta}</span></button>
               <a class="btn btn--line btn--sm" href="${href}"><span>${d.common.discover}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
             </div>
           </div>
@@ -178,7 +176,7 @@ ${tourHtml}`}
       })}</div>
       <div class="exams__other" data-reveal>
         <p>${h.exams.other}</p>
-        <button class="btn btn--line" type="button" data-book data-exam="other"><span>${h.exams.otherCta}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</button>
+        <a class="btn btn--line" href="#rendez-vous"><span>${h.exams.otherCta}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
       </div>
     </div>
   </section>
@@ -225,7 +223,6 @@ ${tourHtml}`}
         <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
         <ul class="chips" data-reveal>${h.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
         <div class="actions" data-reveal>
-          <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
           <a class="btn btn--line" href="${ctx.url({ id: 'doctor' })}"><span>${h.doctor.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
         </div>
       </div>
@@ -242,6 +239,7 @@ ${tourHtml}`}
           <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${[center.address.street, [center.address.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</span></div></li>
           <li>${icon('clock')}<div><span class="info-list__k">${h.how.slots}</span><span class="info-list__v">${d.periods.morning.label} ${d.periods.morning.hint} · ${d.periods.afternoon.label} ${d.periods.afternoon.hint}</span></div></li>
           ${center.phone ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${center.phone.replace(/\s+/g, '')}" dir="ltr">${center.phone}</a></div></li>` : ''}
+          ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
         </ul>
         ${mapFrame(ctx, { cls: 'map--mini map--dark' })}
         <div class="actions" data-reveal>
