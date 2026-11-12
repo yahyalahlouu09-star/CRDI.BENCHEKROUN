@@ -44,7 +44,7 @@ export default {
     breadcrumb: 'Breadcrumb',
   },
 
-  brand: { tagline: 'Radiology · Fez' },
+  brand: { tagline: 'Diagnostic & interventional' },
 
   common: {
     instagram: 'Instagram',
@@ -121,8 +121,8 @@ export default {
       facts: [
         ['MRI', 'Powered by AI'],
         ['CT scanner', 'Latest generation'],
-        ['Ultrasound', 'Gentle, no radiation'],
-        ['Mammography', 'Gentle screening'],
+        ['Ultrasound', 'Precise, no radiation'],
+        ['Mammography', 'Early screening'],
       ],
       scroll: 'Scroll',
     },
@@ -147,11 +147,11 @@ export default {
         building: {
           name: 'The building',
           title: 'In the heart of Fez.',
-          text: 'Centre Benchekroun welcomes you on the ground floor of Health Plaza, at the roundabout in the Atlas district of Fez. Under one roof: MRI, CT scanner, ultrasound and mammography, under the responsibility of Dr Zineb Benchekroun.',
+          text: 'Centre Benchekroun welcomes you on the ground floor of Health Plaza, Rue Al Hoceima, at the Bouremana roundabout, opposite the bus terminus, in the Atlas district of Fez. Under one roof: MRI, CT scanner, ultrasound and mammography, under the responsibility of Dr Zineb Benchekroun.',
           meta: [
-            ['Address', 'Health Plaza, ground floor — Atlas'],
-            ['City', '30010 Fez'],
-            ['Access', 'Ground floor, at the roundabout'],
+            ['Address', 'Health Plaza, ground floor — Rue Al Hoceima'],
+            ['District', 'Atlas — 30010 Fez'],
+            ['Landmark', 'Bouremana roundabout, opposite the bus terminus'],
             ['Exams', 'MRI · CT · Ultrasound · Mammography'],
             ['Hours', '9:00 am – 5:00 pm'],
             ['Appointments', 'Confirmed on WhatsApp'],
@@ -245,17 +245,28 @@ export default {
         {
           id: 'us',
           name: 'Ultrasound',
-          tagline: 'A precise, gentle ultrasound, with no radiation.',
+          tagline: 'Precise, fast imaging with no radiation.',
           text: 'A small probe glides over the skin with a gel and sends ultrasound, sounds we cannot hear. The image appears live on screen. It is painless and radiation-free: ideal for the abdomen, thyroid, breasts, muscles or blood vessels.',
-          points: ['Painless', 'Live image'],
+          points: ['Fast', 'No radiation'],
         },
         {
           id: 'mammo',
           name: 'Mammography',
-          tagline: 'GE mammography, for gentle screening.',
+          tagline: 'Early screening, precision and breast health.',
           text: 'A low-dose X-ray of the breasts, performed in a dedicated, reassuring room. It detects small abnormalities very early, often before they can be felt: it is the key exam for breast cancer screening.',
           points: ['Low dose', 'Early detection'],
         },
+      ],
+    },
+    commitments: {
+      eyebrow: 'Commitments',
+      title: 'Our commitments to our patients.',
+      items: [
+        ['Your comfort, our priority', 'We adapt every exam to your needs: claustrophobic patients, young children, anxious people or those with reduced mobility. We take the time to support you.'],
+        ['Results as quickly as possible', 'We are committed to providing fast, precise and reliable reports.'],
+        ['Human, personalised care', 'Every patient is welcomed with attentiveness, kindness and respect, in a reassuring environment.'],
+        ['Diagnostic excellence', 'We put our medical expertise and advanced equipment at the service of a high-quality diagnosis.'],
+        ['Transparency at every step', 'We keep you informed and support you throughout your journey, before, during and after your exam.'],
       ],
     },
     exams: {
@@ -278,7 +289,7 @@ export default {
       loading: 'Loading video…',
       error: 'This video cannot be played on this device. The steps of the tour are listed below.',
       scenes: {
-        welcome: { name: 'Welcome', title: 'Welcome to Centre Benchekroun.', text: 'On the ground floor of Health Plaza, in the Atlas district of Fez.' },
+        welcome: { name: 'Welcome', title: 'Welcome to Centre Benchekroun.', text: 'On the ground floor of Health Plaza, Rue Al Hoceima, Bouremana roundabout, in the Atlas district of Fez.' },
         reception: { name: 'Reception', title: 'Discover our reception.', text: 'Light wood, marble and curved lines: a space designed for a calm wait.' },
         rooms: { name: 'The rooms', title: 'Our examination rooms.', text: 'Each examination has its own dedicated, quiet room.' },
         equipment: { name: 'Equipment', title: 'Our medical equipment.', text: 'A GE HealthCare technical platform, including a GE SIGNA Prime MRI and a GE mammography unit.' },

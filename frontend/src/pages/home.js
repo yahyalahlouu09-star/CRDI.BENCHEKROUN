@@ -244,12 +244,24 @@ ${tourHtml}`}
     </div>
   </section>
 
-  ${reviewsSection(ctx, eyebrow(5, h.reviews.eyebrow))}
+  <section class="section commit" id="engagements" aria-labelledby="commit-title">
+    <div class="container">
+      <div class="section-head">
+        ${eyebrow(5, h.commitments.eyebrow)}
+        <h2 class="section-title" id="commit-title" data-reveal>${h.commitments.title}</h2>
+      </div>
+      <ol class="commit-list">${h.commitments.items.map(
+        ([k, v], i) => html`<li class="commit-list__item" data-reveal><span class="commit-list__n">${i + 1}</span><div><h3 class="commit-list__title">${k}</h3><p>${v}</p></div></li>`,
+      )}</ol>
+    </div>
+  </section>
+
+  ${reviewsSection(ctx, eyebrow(6, h.reviews.eyebrow))}
 
   <section class="section how" id="rendez-vous" aria-labelledby="how-title">
     <div class="container how__grid">
       <div class="how__text">
-        ${eyebrow(6, h.how.eyebrow)}
+        ${eyebrow(7, h.how.eyebrow)}
         <h2 class="section-title" id="how-title" data-reveal>${h.how.title}</h2>
         <ol class="steps">${h.how.steps.map(
           ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
@@ -282,7 +294,7 @@ ${tourHtml}`}
         <div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
       </figure>
       <div class="doctor-teaser__text">
-        ${eyebrow(7, h.doctor.eyebrow)}
+        ${eyebrow(8, h.doctor.eyebrow)}
         <h2 class="display doctor-teaser__name" id="doctor-title" data-reveal>${center.doctor.name}</h2>
         <p class="doctor-teaser__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
         <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
@@ -297,7 +309,7 @@ ${tourHtml}`}
   <section class="section access" id="contact" aria-labelledby="access-title">
     <div class="container access__grid">
       <div class="access__text">
-        ${eyebrow(8, h.access.eyebrow, 'eyebrow--light')}
+        ${eyebrow(9, h.access.eyebrow, 'eyebrow--light')}
         <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
         <p class="access__lead" data-reveal>${h.access.text}</p>
         <ul class="info-list info-list--light" data-reveal>

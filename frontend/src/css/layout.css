@@ -117,7 +117,7 @@
 .brand__tag {
   font-family: var(--f-mono);
   font-size: 0.625rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   opacity: 0.7;
   margin-top: 0.15rem;

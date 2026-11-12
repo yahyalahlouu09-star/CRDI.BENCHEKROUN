@@ -446,6 +446,43 @@
   .equip-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ═════════════════════════ ENGAGEMENTS ═════════════════════════ */
+.commit { background: var(--stone); }
+.commit-list { display: grid; gap: var(--s-4); }
+.commit-list__item {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--s-4);
+  align-items: start;
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+}
+.commit-list__n {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-family: var(--f-display);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.commit-list__title { font-family: var(--f-display); font-size: var(--fs-lg); line-height: 1.2; }
+.commit-list__item p { margin-top: var(--s-2); color: var(--text-2); font-size: var(--fs-sm); }
+@media (min-width: 760px) {
+  .commit-list { grid-template-columns: repeat(2, 1fr); }
+  .commit-list__item:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .commit-list { grid-template-columns: repeat(6, 1fr); }
+  .commit-list__item { grid-column: span 2; }
+  .commit-list__item:nth-child(-n+2) { grid-column: span 3; }
+}
+
 /* ═════════════════════════ RENDEZ-VOUS ═════════════════════════ */
 .how { background: var(--stone); }
 .how__grid { display: grid; gap: var(--s-8); align-items: center; }

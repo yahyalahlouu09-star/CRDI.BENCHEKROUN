@@ -48,7 +48,7 @@ export default {
     breadcrumb: 'Fil d’Ariane',
   },
 
-  brand: { tagline: 'Radiologie · Fès' },
+  brand: { tagline: 'Diagnostique et interventionnelle' },
 
   common: {
     instagram: 'Instagram',
@@ -125,8 +125,8 @@ export default {
       facts: [
         ['IRM', 'Boostée par l’IA'],
         ['Scanner', 'Dernière génération'],
-        ['Échographie', 'Douce et sans rayons'],
-        ['Mammographie', 'Dépistage en douceur'],
+        ['Échographie', 'Précise et sans irradiation'],
+        ['Mammographie', 'Dépistage précoce'],
       ],
       scroll: 'Défiler',
     },
@@ -151,11 +151,11 @@ export default {
         building: {
           name: 'Le bâtiment',
           title: 'Au cœur de Fès.',
-          text: 'Le Centre Benchekroun vous accueille au rez-de-chaussée du Health Plaza, au rond-point, dans le quartier Atlas à Fès. Sous un même toit : IRM, scanner, échographie et mammographie, sous la responsabilité du Dr Zineb Benchekroun.',
+          text: 'Le Centre Benchekroun vous accueille au rez-de-chaussée du Health Plaza, rue Al Hoceima, au rond-point Bouremana, en face du terminus du bus, quartier Atlas à Fès. Sous un même toit : IRM, scanner, échographie et mammographie, sous la responsabilité du Dr Zineb Benchekroun.',
           meta: [
-            ['Adresse', 'Health Plaza, RDC — Atlas'],
-            ['Ville', '30010 Fès'],
-            ['Accès', 'Rez-de-chaussée, au rond-point'],
+            ['Adresse', 'Health Plaza, RDC — Rue Al Hoceima'],
+            ['Quartier', 'Atlas — 30010 Fès'],
+            ['Repère', 'Rond-point Bouremana, face au terminus du bus'],
             ['Examens', 'IRM · Scanner · Échographie · Mammographie'],
             ['Horaires', '9h00 – 17h00'],
             ['Rendez-vous', 'Confirmé sur WhatsApp'],
@@ -249,17 +249,28 @@ export default {
         {
           id: 'us',
           name: 'Échographie',
-          tagline: 'Une échographie précise, douce et sans rayons.',
+          tagline: 'Une imagerie précise, rapide et sans irradiation.',
           text: 'Une petite sonde glisse sur la peau avec un gel et envoie des ultrasons, des sons que l’on n’entend pas. L’image s’affiche en direct à l’écran. C’est indolore et sans aucun rayon : idéal pour le ventre, la thyroïde, les seins, les muscles ou les vaisseaux.',
-          points: ['Indolore', 'Image en direct'],
+          points: ['Rapide', 'Sans irradiation'],
         },
         {
           id: 'mammo',
           name: 'Mammographie',
-          tagline: 'Une mammographie GE, pour un dépistage en douceur.',
+          tagline: 'Dépistage précoce, précision et santé mammaire.',
           text: 'Une radiographie des seins à faible dose, réalisée dans une salle dédiée et rassurante. Elle repère très tôt de petites anomalies, souvent avant qu’on puisse les sentir au toucher : c’est l’examen clé du dépistage du cancer du sein.',
           points: ['Faible dose', 'Dépistage précoce'],
         },
+      ],
+    },
+    commitments: {
+      eyebrow: 'Engagements',
+      title: 'Nos engagements envers nos patients.',
+      items: [
+        ['Votre confort, notre priorité', 'Nous adaptons chaque examen à vos besoins : patients claustrophobes, jeunes enfants, personnes anxieuses ou à mobilité réduite. Nous prenons le temps de vous accompagner.'],
+        ['Des résultats dans les meilleurs délais', 'Nous nous engageons à vous fournir des comptes rendus rapides, précis et fiables.'],
+        ['Une prise en charge humaine et personnalisée', 'Chaque patient est accueilli avec écoute, bienveillance et respect, dans un environnement rassurant.'],
+        ['L’excellence diagnostique', 'Nous mettons notre expertise médicale et nos équipements de pointe au service d’un diagnostic de qualité.'],
+        ['Une transparence à chaque étape', 'Nous vous informons et vous accompagnons tout au long de votre parcours, avant, pendant et après votre examen.'],
       ],
     },
     exams: {
@@ -282,7 +293,7 @@ export default {
       loading: 'Chargement de la vidéo…',
       error: 'La vidéo ne peut pas être lue sur cet appareil. Les étapes de la visite restent présentées ci-dessous.',
       scenes: {
-        welcome: { name: 'Bienvenue', title: 'Bienvenue au Centre Benchekroun.', text: 'Au rez-de-chaussée du Health Plaza, dans le quartier Atlas à Fès.' },
+        welcome: { name: 'Bienvenue', title: 'Bienvenue au Centre Benchekroun.', text: 'Au rez-de-chaussée du Health Plaza, rue Al Hoceima, rond-point Bouremana, quartier Atlas à Fès.' },
         reception: { name: 'L’accueil', title: 'Découvrez notre accueil.', text: 'Bois clair, marbre et lignes courbes : un espace pensé pour une attente sereine.' },
         rooms: { name: 'Les salles', title: 'Nos salles d’examen.', text: 'Chaque examen dispose de sa salle dédiée, au calme.' },
         equipment: { name: 'Les équipements', title: 'Nos équipements médicaux.', text: 'Un plateau technique GE HealthCare, dont une IRM GE SIGNA Prime et un mammographe GE.' },

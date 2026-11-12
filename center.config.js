@@ -10,7 +10,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-const MAPS_QUERY = 'Health Plaza, Rond-point, Atlas, 30010 Fès, Maroc';
+const MAPS_QUERY = 'Health Plaza, Rue Al Hoceima, Rond-point Bouremana, Atlas, 30010 Fès, Maroc';
 
 export default {
   name: 'Centre Benchekroun',
@@ -39,7 +39,7 @@ export default {
   instagram: 'https://www.instagram.com/crdibenchekroun/',
 
   address: {
-    street: 'Health Plaza, RDC — Rond-point, Atlas',
+    street: 'Health Plaza, RDC — Rue Al Hoceima, rond-point Bouremana, Atlas',
     city: 'Fès',
     postalCode: '30010',
     country: 'MA',

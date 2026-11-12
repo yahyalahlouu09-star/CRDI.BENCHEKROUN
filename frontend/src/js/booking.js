@@ -112,6 +112,10 @@ export function initBooking() {
     document.documentElement.classList.add('dialog-open');
     const first = form.querySelector('input[name="exam"]:checked') ? form.querySelector('input[name="period"]') : form.querySelector('input[name="exam"]');
     first?.focus({ preventScroll: true });
+    // Filet de sécurité (navigateurs sans « overflow: clip ») : la fenêtre ne doit jamais rester défilée.
+    const unscroll = () => { dialog.scrollTop = 0; dialog.scrollLeft = 0; };
+    unscroll();
+    dialog.querySelector('.booking__panel')?.addEventListener('animationend', unscroll, { once: true });
   }
 
   document.addEventListener('click', (e) => {
