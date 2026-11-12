@@ -113,8 +113,8 @@ export default {
   home: {
     hero: {
       eyebrow: 'Diagnostic & interventional radiology — Fez',
-      title1: 'The right image,',
-      title2: 'attentive care.',
+      title1: 'See clearly.',
+      title2: 'Care better.',
       lead: 'A bright, calming medical imaging center equipped by GE, where every exam is performed under the responsibility of Dr Zineb Benchekroun.',
       tour: 'Start the tour',
       facts: [

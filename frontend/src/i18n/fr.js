@@ -117,8 +117,8 @@ export default {
   home: {
     hero: {
       eyebrow: 'Radiologie diagnostique & interventionnelle — Fès',
-      title1: 'L’image juste,',
-      title2: 'le soin attentif.',
+      title1: 'Voir juste.',
+      title2: 'Soigner mieux.',
       lead: 'Un centre d’imagerie médicale lumineux et apaisant, équipé en GE, où chaque examen est réalisé sous la responsabilité du Dr Zineb Benchekroun.',
       tour: 'Commencer la visite',
       facts: [
