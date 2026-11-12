@@ -123,9 +123,10 @@ export default {
       tour: 'Commencer la visite',
       contact: 'Contactez-nous',
       facts: [
-        ['IRM', 'GE SIGNA Prime'],
-        ['Mammographie', 'Équipement GE'],
-        ['Rendez-vous', 'Confirmé sur WhatsApp'],
+        ['IRM', 'Boostée par l’IA'],
+        ['Scanner', 'Dernière génération'],
+        ['Échographie', 'Douce et sans rayons'],
+        ['Mammographie', 'Dépistage en douceur'],
       ],
       scroll: 'Défiler',
     },

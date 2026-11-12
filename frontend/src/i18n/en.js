@@ -119,9 +119,10 @@ export default {
       tour: 'Start the tour',
       contact: 'Contact us',
       facts: [
-        ['MRI', 'GE SIGNA Prime'],
-        ['Mammography', 'GE equipment'],
-        ['Appointments', 'Confirmed on WhatsApp'],
+        ['MRI', 'Powered by AI'],
+        ['CT scanner', 'Latest generation'],
+        ['Ultrasound', 'Gentle, no radiation'],
+        ['Mammography', 'Gentle screening'],
       ],
       scroll: 'Scroll',
     },
