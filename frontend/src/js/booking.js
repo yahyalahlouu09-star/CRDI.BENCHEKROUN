@@ -22,6 +22,85 @@ export function initBooking() {
   const note = form.elements.note;
   let opener = null;
 
+  /* ── Ordonnance facultative : choix, aperçu, remplacement, retrait ── */
+  const MAX_FILE = 10 * 1024 * 1024;
+  const TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+  const up = {
+    input: form.elements.file,
+    pick: dialog.querySelector('[data-upload-pick]'),
+    card: dialog.querySelector('[data-upload-card]'),
+    thumb: dialog.querySelector('[data-upload-thumb]'),
+    name: dialog.querySelector('[data-upload-name]'),
+    size: dialog.querySelector('[data-upload-size]'),
+    progress: dialog.querySelector('[data-upload-progress]'),
+    bar: dialog.querySelector('[data-upload-bar]'),
+    secure: dialog.querySelector('[data-upload-secure]'),
+    actions: dialog.querySelectorAll('[data-upload-card] button'),
+  };
+  const pdfThumb = up.thumb.innerHTML;
+  let file = null;
+  let fileUrl = null;
+
+  const fmtSize = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} Mo`.replace('Mo', data.lang === 'en' ? 'MB' : data.lang === 'ar' ? 'ميغابايت' : 'Mo') : `${Math.max(1, Math.round(n / 1024))} ${data.lang === 'en' ? 'KB' : data.lang === 'ar' ? 'كيلوبايت' : 'Ko'}`);
+  const fileType = (f) => TYPES[f.name.split('.').pop().toLowerCase()] ?? null;
+
+  function checkFile(f) {
+    const type = fileType(f);
+    if (!type || (f.type && f.type !== type && !(type === 'image/jpeg' && f.type === 'image/jpg'))) return b.file.errors.type;
+    if (f.size === 0) return b.file.errors.empty;
+    if (f.size > MAX_FILE) return b.file.errors.size;
+    return null;
+  }
+
+  function setFile(f) {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    file = f;
+    fileUrl = f ? URL.createObjectURL(f) : null;
+    up.card.hidden = !f;
+    up.pick.hidden = Boolean(f);
+    up.secure.hidden = !f;
+    up.progress.hidden = true;
+    up.bar.style.transform = 'scaleX(0)';
+    if (!f) {
+      up.input.value = '';
+      return;
+    }
+    up.name.textContent = f.name;
+    up.size.textContent = `${fmtSize(f.size)} · ${fileType(f) === 'application/pdf' ? b.file.pdf : f.name.split('.').pop().toUpperCase()}`;
+    if (fileType(f) === 'application/pdf') up.thumb.innerHTML = pdfThumb;
+    else {
+      const img = document.createElement('img');
+      img.src = fileUrl;
+      img.alt = '';
+      up.thumb.replaceChildren(img);
+    }
+  }
+
+  up.input.addEventListener('change', () => {
+    const f = up.input.files?.[0];
+    if (!f) return;
+    const err = checkFile(f);
+    if (err) {
+      up.input.value = '';
+      return showErrors({ file: err }, { focus: false });
+    }
+    clearFieldError(up.input);
+    setFile(f);
+  });
+  dialog.querySelector('[data-upload-replace]').addEventListener('click', () => up.input.click());
+  dialog.querySelector('[data-upload-remove]').addEventListener('click', () => {
+    setFile(null);
+    up.pick.focus();
+  });
+  // Aperçu local : le fichier ne quitte pas l'appareil avant l'envoi de la demande.
+  dialog.querySelector('[data-upload-preview]').addEventListener('click', () => fileUrl && window.open(fileUrl, '_blank', 'noopener'));
+  up.pick.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      up.input.click();
+    }
+  });
+
   /* ── Ouverture / fermeture ── */
   function open(exam) {
     if (!done.hidden) reset();
@@ -67,7 +146,7 @@ export function initBooking() {
     return errors;
   }
 
-  function showErrors(errors) {
+  function showErrors(errors, { focus = true } = {}) {
     let first = null;
     form.querySelectorAll('[data-field]').forEach((field) => {
       const key = field.dataset.field;
@@ -80,7 +159,7 @@ export function initBooking() {
       controls.forEach((c) => (msg ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid')));
       if (msg && !first) first = controls[0];
     });
-    first?.focus();
+    if (focus) first?.focus();
   }
 
   function clearFieldError(target) {
@@ -98,6 +177,73 @@ export function initBooking() {
 
   /* ── Envoi ── */
   const SERVER_FIELD_MSG = { name: b.errors.name, phone: b.errors.phone, consent: b.errors.consent, note: b.errors.too_long };
+  const UPLOAD_ERRORS = { file_type: b.file.errors.type, file_too_large: b.file.errors.size, file_empty: b.file.errors.empty, file_unsafe: b.file.errors.unsafe, upload_expired: b.file.errors.expired };
+
+  /** Envoi du fichier brut avec progression (XMLHttpRequest : seule API qui la mesure à l'envoi). */
+  function uploadFile(ref, token) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/requests/${encodeURIComponent(ref)}/prescription`);
+      xhr.setRequestHeader('Content-Type', fileType(file));
+      xhr.setRequestHeader('X-Upload-Token', token);
+      xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+      xhr.upload.addEventListener('progress', (e) => {
+        if (!e.lengthComputable) return;
+        const pct = Math.round((e.loaded / e.total) * 100);
+        up.bar.style.transform = `scaleX(${e.loaded / e.total})`;
+        submitLabel.textContent = b.file.uploading.replace('{pct}', String(pct));
+      });
+      xhr.addEventListener('load', () => {
+        let body = {};
+        try {
+          body = JSON.parse(xhr.responseText || '{}');
+        } catch {}
+        if (xhr.status === 201 || body.error === 'already_uploaded') resolve();
+        else reject(new Error(body.error || 'upload_failed'));
+      });
+      xhr.addEventListener('error', () => reject(new Error('network')));
+      xhr.addEventListener('abort', () => reject(new Error('network')));
+      up.progress.hidden = false;
+      up.actions.forEach((btn) => (btn.disabled = true));
+      xhr.send(file);
+    });
+  }
+
+  /** Demande enregistrée, ordonnance à envoyer (ou à renvoyer après un échec). */
+  async function sendPrescription(payload, ref, token) {
+    setLoading(true);
+    try {
+      await uploadFile(ref, token);
+      showDone(payload, ref, true);
+    } catch (err) {
+      const msg = UPLOAD_ERRORS[err.message];
+      alertBox.replaceChildren();
+      const p = document.createElement('p');
+      p.textContent = `${b.file.errors.failed} ${msg ?? ''}`.trim();
+      alertBox.append(p);
+      const row = document.createElement('div');
+      row.className = 'booking__alert-actions';
+      if (!['file_type', 'file_too_large', 'file_empty', 'file_unsafe', 'upload_expired'].includes(err.message)) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn--line btn--sm';
+        retry.textContent = b.file.errors.retry;
+        retry.addEventListener('click', () => sendPrescription(payload, ref, token));
+        row.append(retry);
+      }
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'btn btn--wa btn--sm';
+      skip.textContent = b.file.errors.skip;
+      skip.addEventListener('click', () => showDone(payload, ref, false));
+      row.append(skip);
+      alertBox.append(row);
+      alertBox.hidden = false;
+      up.actions.forEach((btn) => (btn.disabled = false));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function setLoading(on) {
     submit.disabled = on;
@@ -115,7 +261,7 @@ export function initBooking() {
       btn.type = 'button';
       btn.className = 'btn btn--wa btn--sm';
       btn.textContent = b.errors.sendAnyway;
-      btn.addEventListener('click', () => showDone(payload, null));
+      btn.addEventListener('click', () => showDone(payload, null, false));
       alertBox.append(btn);
     }
     alertBox.hidden = false;
@@ -137,9 +283,11 @@ export function initBooking() {
       lang: data.lang,
       consent: true,
       website: f.website.value,
+      ...(file ? { prescription: true } : {}),
     };
 
     setLoading(true);
+    let handedOff = false; // l'envoi de l'ordonnance prend le relais (et gère lui-même l'état du bouton)
     try {
       const res = await fetch('/api/requests', {
         method: 'POST',
@@ -148,7 +296,13 @@ export function initBooking() {
         body: JSON.stringify(payload),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 201 && body.ref) return showDone(payload, body.ref);
+      if (res.status === 201 && body.ref) {
+        if (file && body.uploadToken) {
+          handedOff = true;
+          return void sendPrescription(payload, body.ref, body.uploadToken);
+        }
+        return showDone(payload, body.ref, false);
+      }
       if (res.status === 400 && body.error === 'validation' && body.details) {
         const errs = {};
         for (const key of Object.keys(body.details)) errs[key] = SERVER_FIELD_MSG[key] ?? b.errors.required;
@@ -158,13 +312,14 @@ export function initBooking() {
     } catch {
       showAlert(b.errors.server, payload);
     } finally {
-      setLoading(false);
+      if (!handedOff) setLoading(false);
     }
   });
 
   /* ── Écran final : envoi sur WhatsApp ── */
-  function showDone(payload, ref) {
-    const url = whatsappUrl(buildWhatsAppMessage(payload, ref));
+  function showDone(payload, ref, attached) {
+    const url = whatsappUrl(buildWhatsAppMessage(payload, ref, attached));
+    done.querySelector('[data-done-file]').hidden = !attached;
     const refWrap = done.querySelector('[data-ref-wrap]');
     refWrap.hidden = !ref;
     done.querySelector('[data-ref]').textContent = ref ?? '';
@@ -178,6 +333,7 @@ export function initBooking() {
       [b.phone, payload.phone],
     ];
     if (payload.note) rows.push([b.note, payload.note]);
+    if (attached) rows.push([b.file.label, file?.name ?? '']);
     for (const [k, v] of rows) {
       const div = document.createElement('div');
       const dt = document.createElement('dt');
@@ -204,6 +360,7 @@ export function initBooking() {
 
   function reset() {
     form.reset();
+    setFile(null);
     counter.textContent = '0 / 500';
     alertBox.hidden = true;
     showErrors({});

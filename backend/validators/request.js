@@ -25,6 +25,8 @@ export function validateNewRequest(body) {
   v.text('note', { max: 500, multiline: true });
   v.oneOf('lang', LANGS);
   if (v.body.consent !== true) v.fail('consent', 'required');
+  if (v.body.prescription !== undefined && typeof v.body.prescription !== 'boolean') v.fail('prescription', 'invalid');
+  else if (v.body.prescription === true) v.out.prescription = true;
 
   const out = v.done();
   out.lang ??= 'fr';

@@ -204,3 +204,11 @@ a.tile:hover { box-shadow: var(--shadow-2); }
   .table tr.is-new { box-shadow: inset 3px 0 0 var(--brand-2); }
   .hbars li { grid-template-columns: 6rem 1fr 2rem; }
 }
+
+/* Ordonnance jointe */
+.rx-flag { display: inline-flex; vertical-align: middle; margin-inline-start: 0.4rem; color: var(--brand); }
+.rx__card { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); }
+.rx__icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: var(--r-xs); background: var(--lumen-soft); color: var(--brand); }
+.rx__meta { display: grid; gap: 0.15rem; min-width: 0; }
+.rx__meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rx .row-actions { margin-top: 0.75rem; }

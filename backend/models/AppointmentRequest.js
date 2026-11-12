@@ -24,6 +24,11 @@ const requestSchema = new mongoose.Schema(
     statusChangedAt: { type: Date, default: null },
     handledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     ipHash: { type: String, default: null },
+    /** Une ordonnance est jointe (stockée à part, chiffrée : modèle Prescription). */
+    hasPrescription: { type: Boolean, default: false },
+    /** Jeton d'envoi de l'ordonnance : empreinte HMAC seulement, usage unique, valable 30 minutes. */
+    uploadTokenHash: { type: String, default: null, select: false },
+    uploadTokenExpiresAt: { type: Date, default: null, select: false },
     /** Suppression automatique par MongoDB (index TTL) à cette date. */
     expiresAt: { type: Date, required: true },
   },

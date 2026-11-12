@@ -18,6 +18,7 @@ const bcrypt = (await import('bcrypt')).default;
 const User = (await import('../models/User.js')).default;
 const AppointmentRequest = (await import('../models/AppointmentRequest.js')).default;
 const AuditLog = (await import('../models/AuditLog.js')).default;
+const Prescription = (await import('../models/Prescription.js')).default;
 const { COOKIE_NAME } = await import('../middleware/auth.js');
 
 initCrypto({ encryptionKey: env.DATA_ENCRYPTION_KEY, hashSecret: env.HASH_SECRET });
@@ -253,6 +254,78 @@ try {
     const r = await call('PATCH', `/admin/users/${me._id}`, { cookie: adminCookie, body: { role: 'staff' } });
     assert.equal(r.status, 400);
   });
+  console.log('Ordonnance');
+  const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n', 'latin1');
+  let rx = {};
+  const upload = (ref, body, { token = rx.token, type = 'application/pdf', name = 'Ordonnance.pdf', origin } = {}) =>
+    call('POST', `/requests/${ref}/prescription`, {
+      raw: body,
+      origin,
+      headers: { 'Content-Type': type, ...(token ? { 'X-Upload-Token': token } : {}), 'X-File-Name': encodeURIComponent(name) },
+    });
+  await step('demande avec ordonnance annoncée → jeton d’envoi (sans ordonnance : aucun jeton)', async () => {
+    const r = await call('POST', '/requests', { body: { ...valid, prescription: true } });
+    assert.equal(r.status, 201);
+    assert.ok(r.json.uploadToken?.length >= 40);
+    created.refs.push(r.json.ref);
+    rx = { ref: r.json.ref, token: r.json.uploadToken };
+    const plain = await call('POST', '/requests', { body: valid });
+    created.refs.push(plain.json.ref);
+    assert.equal(plain.json.uploadToken, undefined);
+    assert.equal((await upload(plain.json.ref, PDF, { token: rx.token })).status, 403, 'jeton d’une autre demande');
+  });
+  await step('envoi refusé : sans jeton, mauvais jeton, autre site', async () => {
+    assert.equal((await upload(rx.ref, PDF, { token: null })).status, 403);
+    assert.equal((await upload(rx.ref, PDF, { token: 'x'.repeat(43) })).status, 403);
+    assert.equal((await upload(rx.ref, PDF, { origin: 'https://evil.example' })).status, 403);
+  });
+  await step('envoi refusé : exécutable déguisé, PDF actif, format non accepté', async () => {
+    assert.equal((await upload(rx.ref, Buffer.concat([Buffer.from('MZ'), randomBytes(64)]))).status, 415);
+    assert.equal((await upload(rx.ref, Buffer.from('%PDF-1.7\n<< /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >>', 'latin1'))).status, 415);
+    assert.equal((await upload(rx.ref, Buffer.from('<svg/>'), { type: 'image/svg+xml', name: 'a.svg' })).status, 415);
+  });
+  await step('envoi valide → 201, jeton consommé (second envoi impossible)', async () => {
+    const r = await upload(rx.ref, PDF);
+    assert.equal(r.status, 201, JSON.stringify(r.json));
+    assert.ok([403, 409].includes((await upload(rx.ref, PDF)).status));
+  });
+  await step('ordonnance chiffrée en base, nom de stockage aléatoire, jeton effacé', async () => {
+    const req = await AppointmentRequest.findOne({ ref: rx.ref }).select('+uploadTokenHash').lean();
+    assert.equal(req.hasPrescription, true);
+    assert.equal(req.uploadTokenHash, null);
+    const p = await Prescription.findOne({ request: req._id }).select('+data').lean();
+    assert.match(p.storageName, /^[0-9a-f-]{36}\.pdf$/);
+    assert.ok(!Buffer.from(p.data.buffer).includes(Buffer.from('%PDF')), 'contenu chiffré');
+    assert.ok(p.originalNameEnc.startsWith('v1.') && !p.originalNameEnc.includes('Ordonnance'));
+    assert.ok(p.expiresAt.getTime() === req.expiresAt.getTime(), 'même échéance que la demande');
+    rx.id = req._id.toString();
+  });
+  await step('administration : métadonnées dans la fiche, fichier réservé au personnel connecté', async () => {
+    const d = await call('GET', `/admin/requests/${rx.id}`, { cookie: adminCookie });
+    assert.equal(d.json.item.prescription.name, 'Ordonnance.pdf');
+    assert.equal(d.json.item.prescription.mime, 'application/pdf');
+    assert.equal((await call('GET', `/admin/requests/${rx.id}/prescription`)).status, 401);
+    const res = await fetch(`${BASE}/api/admin/requests/${rx.id}/prescription?download=1`, { headers: { Cookie: `${COOKIE_NAME}=${adminCookie}` } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'application/pdf');
+    assert.match(res.headers.get('content-disposition'), /^attachment; filename="Ordonnance\.pdf"/);
+    assert.match(res.headers.get('cache-control'), /no-store/);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.ok(Buffer.from(await res.arrayBuffer()).equals(PDF), 'fichier déchiffré identique');
+    assert.equal(await AuditLog.countDocuments({ action: 'prescription_download', target: rx.ref }), 1, 'accès journalisé');
+  });
+  await step('suppression de l’ordonnance (admin) puis cascade avec la demande', async () => {
+    assert.equal((await call('DELETE', `/admin/requests/${rx.id}/prescription`, { cookie: adminCookie })).status, 204);
+    assert.equal((await call('GET', `/admin/requests/${rx.id}/prescription`, { cookie: adminCookie })).status, 404);
+    // Nouvelle demande avec ordonnance, supprimée en entier : l'ordonnance doit disparaître aussi.
+    const r = await call('POST', '/requests', { body: { ...valid, prescription: true } });
+    created.refs.push(r.json.ref);
+    assert.equal((await upload(r.json.ref, PDF, { token: r.json.uploadToken })).status, 201);
+    const doc = await AppointmentRequest.findOne({ ref: r.json.ref });
+    assert.equal(await Prescription.countDocuments({ request: doc._id }), 1);
+    assert.equal((await call('DELETE', `/admin/requests/${doc._id}`, { cookie: adminCookie })).status, 204);
+    assert.equal(await Prescription.countDocuments({ request: doc._id }), 0);
+  });
   await step('suppression d’une demande (admin)', async () => {
     const extra = await call('POST', '/requests', { body: { ...valid, exam: 'other', period: 'afternoon' } });
     created.refs.push(extra.json.ref);
@@ -268,6 +341,8 @@ try {
   // Nettoyage : tout ce que le test a créé est supprimé.
   // Pilote natif (pas de sanitizeFilter) : ces filtres sont écrits ici, jamais issus d'une requête.
   const users = await User.collection.find({ email: { $in: created.users } }, { projection: { _id: 1 } }).toArray();
+  const reqIds = (await AppointmentRequest.collection.find({ ref: { $in: created.refs } }, { projection: { _id: 1 } }).toArray()).map((d) => d._id);
+  await Prescription.collection.deleteMany({ request: { $in: reqIds } });
   await AppointmentRequest.collection.deleteMany({ ref: { $in: created.refs } });
   await AuditLog.collection.deleteMany({
     $or: [

@@ -14,7 +14,8 @@ const server = createApp().listen(env.PORT, () => {
   logger.info(`Serveur prêt sur http://localhost:${env.PORT}`);
 });
 server.headersTimeout = 30_000;
-server.requestTimeout = 30_000;
+// 2 minutes : laisse le temps d'envoyer une ordonnance de 10 Mo depuis un téléphone en 3G.
+server.requestTimeout = 120_000;
 
 let stopping = false;
 async function shutdown(signal) {

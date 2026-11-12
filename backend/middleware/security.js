@@ -11,7 +11,8 @@ export function securityHeaders() {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:'],
+        // blob: : aperçu local de l'ordonnance choisie, avant envoi (le fichier ne quitte pas le navigateur).
+        imgSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'"],
         connectSrc: ["'self'"],
         // Carte Google Maps : chargée uniquement après consentement explicite du visiteur.
@@ -51,7 +52,10 @@ export function sameOriginOnly(req, _res, next) {
   const expected = env.PUBLIC_ORIGIN || `${req.protocol}://${req.get('host')}`;
   if (!origin || origin !== expected) return next(new HttpError(403, 'bad_origin'));
   const hasBody = req.method !== 'DELETE' && Number(req.get('content-length') ?? 0) > 0;
-  if (hasBody && !req.is('application/json')) return next(new HttpError(415, 'json_only'));
+  // Seule exception au JSON : l'envoi d'ordonnance (PDF/JPEG/PNG). Ces types déclenchent eux aussi un pré-vol
+  // CORS depuis un autre site, et l'en-tête Origin reste vérifié ci-dessus.
+  const fileUpload = /^\/requests\/[^/]+\/prescription$/.test(req.path) && req.is(['application/pdf', 'image/jpeg', 'image/png']);
+  if (hasBody && !fileUpload && !req.is('application/json')) return next(new HttpError(415, 'json_only'));
   next();
 }
 

@@ -201,6 +201,27 @@ function bookingDialog(ctx) {
           <p class="field__hint" id="hint-note"><span>${b.noteHint}</span><span class="field__count" data-count aria-hidden="true">0 / 500</span></p>
           <p class="field__error" id="err-note" hidden></p>
         </div>
+        <div class="field upload" data-field="file" data-upload>
+          <p class="field__label" id="lbl-file">${b.file.label} <span class="field__opt">(${b.optional})</span></p>
+          <p class="field__hint" id="hint-file">${b.file.hint}</p>
+          <label class="upload__drop" data-upload-pick>
+            <input class="sr-only" id="bk-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-labelledby="lbl-file" aria-describedby="hint-file err-file">
+            <span class="upload__icon">${icon('clip', { size: 20 })}</span>
+            <span class="upload__text"><span class="upload__cta">${b.file.choose}</span><span class="upload__types">${b.file.types}</span></span>
+          </label>
+          <div class="upload__card" hidden data-upload-card>
+            <span class="upload__thumb" data-upload-thumb>${icon('doc', { size: 24 })}</span>
+            <span class="upload__meta"><span class="upload__name" data-upload-name dir="auto"></span><span class="upload__size" data-upload-size></span></span>
+            <span class="upload__actions">
+              <button class="upload__btn" type="button" data-upload-preview>${b.file.preview}</button>
+              <button class="upload__btn" type="button" data-upload-replace>${b.file.replace}</button>
+              <button class="upload__btn upload__btn--danger" type="button" data-upload-remove aria-label="${b.file.remove}">${icon('trash', { size: 16 })}<span>${b.file.remove}</span></button>
+            </span>
+            <span class="upload__progress" hidden data-upload-progress><span class="upload__bar" data-upload-bar></span></span>
+          </div>
+          <p class="upload__secure" hidden data-upload-secure>${icon('lock', { size: 14 })}<span>${b.file.secure}</span></p>
+          <p class="field__error" id="err-file" hidden></p>
+        </div>
         <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="field" data-field="consent">
           <label class="check"><input type="checkbox" name="consent" required aria-describedby="err-consent"><span>${b.consent} <a href="${ctx.url({ id: 'privacy' })}">${b.privacy}</a></span></label>
@@ -217,6 +238,7 @@ function bookingDialog(ctx) {
         <dl class="done__summary" data-summary></dl>
         <a class="btn btn--wa btn--lg btn--block" href="#" target="_blank" rel="noopener" data-wa-link>${icon('whatsapp')}<span>${b.send}</span></a>
         <p class="done__missing" hidden data-wa-missing>${b.waMissing}</p>
+        <p class="done__file" hidden data-done-file>${icon('lock', { size: 18 })}<span>${b.fileDone}</span></p>
         <p class="done__notice">${icon('clock', { size: 18 })}<span>${b.notConfirmed}</span></p>
         <p class="done__hint">${b.popupHint}</p>
         <div class="done__actions">

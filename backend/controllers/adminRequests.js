@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import AppointmentRequest, { STATUSES } from '../models/AppointmentRequest.js';
+import Prescription from '../models/Prescription.js';
 import { validateListQuery, validateRequestUpdate, EXAM_IDS } from '../validators/request.js';
 import { normalizePhone } from '../validators/common.js';
 import { decrypt, encrypt, hmac } from '../utils/crypto.js';
@@ -23,6 +24,7 @@ function serialize(doc, { full = false } = {}) {
     createdAt: doc.createdAt,
     statusChangedAt: doc.statusChangedAt,
     hasNote: Boolean(doc.noteEnc),
+    hasPrescription: Boolean(doc.hasPrescription),
   };
   if (!full) return base;
   return {
@@ -90,10 +92,18 @@ export async function listRequests(req, res) {
   res.json({ items, total, page: q.page, pages: Math.max(1, Math.ceil(total / q.limit)) });
 }
 
+/** Métadonnées de l'ordonnance (jamais son contenu) pour la fiche d'une demande. */
+async function prescriptionInfo(doc) {
+  if (!doc.hasPrescription) return null;
+  const p = await Prescription.findOne({ request: doc._id }).lean();
+  if (!p) return null;
+  return { name: decrypt(p.originalNameEnc), mime: p.mime, size: p.size, uploadedAt: p.createdAt, expiresAt: p.expiresAt };
+}
+
 /** GET /api/admin/requests/:id */
 export async function getRequest(req, res) {
   const doc = await findDoc(req.params.id);
-  res.json({ item: serialize(doc, { full: true }) });
+  res.json({ item: { ...serialize(doc, { full: true }), prescription: await prescriptionInfo(doc) } });
 }
 
 /** PATCH /api/admin/requests/:id — statut et/ou note interne. */
@@ -115,12 +125,13 @@ export async function updateRequest(req, res) {
     await audit(req, 'request_status', { target: doc.ref, meta: { from: before, to: changes.status } });
   }
   if ('staffNote' in changes) await audit(req, 'request_note', { target: doc.ref });
-  res.json({ item: serialize(doc, { full: true }) });
+  res.json({ item: { ...serialize(doc, { full: true }), prescription: await prescriptionInfo(doc) } });
 }
 
 /** DELETE /api/admin/requests/:id — suppression définitive (administrateur uniquement). */
 export async function deleteRequest(req, res) {
   const doc = await findDoc(req.params.id);
+  await Prescription.deleteOne({ request: doc._id }); // l'ordonnance disparaît avec la demande
   await doc.deleteOne();
   await audit(req, 'request_deleted', { target: doc.ref });
   res.status(204).end();

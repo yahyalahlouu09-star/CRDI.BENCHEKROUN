@@ -1,11 +1,13 @@
 import center from '../../center.config.js';
 import AppointmentRequest from '../models/AppointmentRequest.js';
 import { validateNewRequest } from '../validators/request.js';
-import { encrypt, hmac, newReference } from '../utils/crypto.js';
+import { encrypt, hmac, newReference, newToken } from '../utils/crypto.js';
 import { HttpError } from '../utils/httpError.js';
 import logger from '../utils/logger.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** Délai pour envoyer l'ordonnance après la création de la demande. */
+const UPLOAD_WINDOW = 30 * 60 * 1000;
 
 /**
  * POST /api/requests — enregistre une demande et renvoie sa référence.
@@ -19,6 +21,8 @@ export async function createRequest(req, res) {
   // Collision de référence improbable (31^6 ≈ 887 M) : quelques essais suffisent.
   for (let attempt = 0; attempt < 5; attempt++) {
     const ref = newReference();
+    // Ordonnance annoncée : jeton à usage unique pour l'envoyer (seule son empreinte est conservée).
+    const uploadToken = data.prescription ? newToken() : null;
     try {
       await AppointmentRequest.create({
         ref,
@@ -31,9 +35,10 @@ export async function createRequest(req, res) {
         noteEnc: encrypt(data.note),
         ipHash: req.ip ? hmac(req.ip) : null,
         expiresAt,
+        ...(uploadToken ? { uploadTokenHash: hmac(uploadToken), uploadTokenExpiresAt: new Date(Date.now() + UPLOAD_WINDOW) } : {}),
       });
       logger.info({ ref, exam: data.exam }, 'Nouvelle demande de rendez-vous');
-      return res.status(201).json({ ref, status: 'new', phone: data.phone });
+      return res.status(201).json({ ref, status: 'new', phone: data.phone, ...(uploadToken ? { uploadToken } : {}) });
     } catch (err) {
       if (err?.code === 11000) continue;
       throw err;

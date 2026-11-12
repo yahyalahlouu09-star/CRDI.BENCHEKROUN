@@ -9,7 +9,8 @@ export const fmt = (str, vars = {}) => String(str).replace(/\{(\w+)\}/g, (m, k) 
 export { normalizePhone } from './phone.js';
 
 /** Message WhatsApp prérempli, dans la langue du visiteur. */
-export function buildWhatsAppMessage(req, ref) {
+// L'ordonnance n'est JAMAIS transmise par WhatsApp : le message indique seulement si elle a été déposée sur le site.
+export function buildWhatsAppMessage(req, ref, attached = false) {
   const { wa, exams, periods, lang } = data;
   const sep = lang === 'fr' ? ' : ' : ': ';
   const lines = [wa.hello, ''];
@@ -19,6 +20,7 @@ export function buildWhatsAppMessage(req, ref) {
   lines.push(`${wa.phone}${sep}${req.phone}`);
   lines.push(`${wa.period}${sep}${periods[req.period]}`);
   if (req.note) lines.push(`${wa.note}${sep}${req.note}`);
+  lines.push(`${wa.prescription}${sep}${attached ? wa.prescriptionYes : wa.prescriptionNo}`);
   return lines.join('\n');
 }
 
