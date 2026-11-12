@@ -244,6 +244,7 @@ ${tourHtml}`}
         ${mapFrame(ctx, { cls: 'map--mini map--dark' })}
         <div class="actions" data-reveal>
           <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
+          ${center.instagram ? html`<a class="btn btn--glass" href="${center.instagram}" target="_blank" rel="noopener">${icon('instagram', { size: 18 })}<span>${d.common.instagram}</span></a>` : ''}
           <a class="btn btn--glass" href="${ctx.url({ id: 'contact' })}"><span>${h.access.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
           ${center.address.mapsUrl ? html`<a class="btn btn--glass" href="${center.address.mapsUrl}" target="_blank" rel="noopener"><span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}
         </div>
