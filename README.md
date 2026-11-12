@@ -235,6 +235,48 @@ Le test de bout en bout démarre sa propre instance de l'API et vérifie notamme
 6. Sauvegarder chaque jour la base (`mongodump` avec l'utilisateur root) et conserver la clé de chiffrement **ailleurs**.
 7. Déclarer le site dans Google Search Console (`/sitemap.xml`) et créer ou mettre à jour la fiche Google Business Profile du centre (même nom, adresse, téléphone que sur le site).
 
+## Hébergement sur Render (le plus simple)
+
+Le site seul est déjà publié sur Vercel, mais **sans serveur** : les demandes ne sont pas enregistrées et le dépôt
+d'ordonnance n'est pas possible. Le site bascule alors tout seul sur WhatsApp. Pour activer l'enregistrement,
+l'administration et le lien sécurisé vers l'ordonnance, il faut héberger le serveur. Render sert le site, l'API et
+l'administration sur une seule adresse HTTPS.
+
+1. **Base de données — MongoDB Atlas** (https://cloud.mongodb.com)
+   - créer un cluster dans une région européenne proche (Paris ou Francfort). L'offre gratuite (512 Mo) suffit
+     pour les demandes, mais pas pour des mois d'ordonnances : prévoir une offre payante si le dépôt est activé ;
+   - *Database Access* : créer un utilisateur avec le rôle « readWrite » sur la base `benchekroun` ;
+   - *Network Access* : autoriser `0.0.0.0/0` (Render n'a pas d'adresse IP fixe ; l'accès reste protégé par mot de passe et TLS) ;
+   - copier la chaîne de connexion : `mongodb+srv://utilisateur:motdepasse@cluster…/benchekroun?retryWrites=true&w=majority`.
+2. **Clé de chiffrement** : la générer sur votre ordinateur et la ranger dans un coffre-fort de mots de passe.
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+3. **Render** (https://render.com) : *New → Blueprint*, choisir ce dépôt GitHub. Render lit `render.yaml` et demande
+   `PUBLIC_ORIGIN`, `MONGODB_URI` et `DATA_ENCRYPTION_KEY`. Pour `PUBLIC_ORIGIN`, mettre l'adresse donnée par Render
+   (`https://crdi-benchekroun.onrender.com`) ou votre nom de domaine, une fois branché (*Settings → Custom Domains*).
+4. **Premier compte administrateur**, depuis votre ordinateur, avec les mêmes valeurs que sur Render :
+
+   ```bash
+   cat > .env.render <<'ENV'
+   NODE_ENV=production
+   PUBLIC_ORIGIN=https://crdi-benchekroun.onrender.com
+   MONGODB_URI=mongodb+srv://…
+   DATA_ENCRYPTION_KEY=…
+   HASH_SECRET=…   # copié depuis Render → Environment
+   JWT_SECRET=…    # copié depuis Render → Environment
+   ENV
+   node --env-file=.env.render backend/scripts/admin.js create email@exemple.ma "Nom"
+   rm .env.render
+   ```
+
+5. **Ouvrir** `https://…/admin/`, se connecter, puis faire une demande de test avec une ordonnance depuis le site Render.
+
+Le site à communiquer aux patients devient alors l'adresse Render (ou votre domaine). Le dépôt d'ordonnance
+(`prescriptionUpload: true`) ne doit être utilisé avec de vrais patients qu'après l'autorisation de la CNDP.
+
 ## À compléter par le centre
 
 - [ ] Numéro WhatsApp officiel → `center.config.js`

@@ -1,0 +1,36 @@
+# Hébergement sur Render (https://render.com) : site + API + administration sur une seule adresse HTTPS.
+# Render lit ce fichier via « New → Blueprint » en choisissant ce dépôt GitHub.
+# La base de données est hébergée à part (MongoDB Atlas) : voir README → « Hébergement sur Render ».
+services:
+  - type: web
+    name: crdi-benchekroun
+    runtime: node
+    region: frankfurt # la région la plus proche du Maroc
+    plan: starter # l'offre gratuite met le serveur en veille : premier chargement très lent pour les patients
+    branch: main
+    autoDeploy: true # chaque `git push` sur main redéploie
+    buildCommand: npm ci && NODE_ENV=production npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Render place un proxy HTTPS devant le serveur : nécessaire pour la vraie IP (limites de débit).
+      - key: TRUST_PROXY
+        value: "1"
+      # Adresse publique exacte du site, sans « / » final (ex. https://crdi-benchekroun.onrender.com
+      # ou https://www.votre-domaine.ma). Protège les formulaires contre le CSRF.
+      - key: PUBLIC_ORIGIN
+        sync: false
+      # Chaîne de connexion MongoDB Atlas (utilisateur applicatif, pas l'administrateur du cluster).
+      - key: MONGODB_URI
+        sync: false
+      # Clé de chiffrement des données patients et des ordonnances : à générer SOI-MÊME et à conserver
+      # dans un coffre-fort de mots de passe. La perdre = perdre l'accès à toutes les données.
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: HASH_SECRET
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
