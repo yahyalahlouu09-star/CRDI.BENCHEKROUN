@@ -71,6 +71,7 @@ export default function contactPage(ctx) {
             ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
             ${center.email ? html`<li>${icon('mail')}<div><span class="info-list__k">${d.common.email}</span><a class="info-list__v" href="mailto:${center.email}">${center.email}</a></div></li>` : ''}
           </ul>
+          ${center.phone ? html`<a class="btn btn--primary btn--sm" href="tel:${center.phone.replace(/\s+/g, '')}">${icon('phone', { size: 16 })}<span>${d.common.call}</span></a>` : ''}
           ${a.mapsUrl ? html`<a class="btn btn--line btn--sm" href="${a.mapsUrl}" target="_blank" rel="noopener"><span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}
         </article>
         <p class="notice notice--alert" data-reveal>${c.emergency}</p>

@@ -25,7 +25,7 @@ export default {
   whatsapp: '212661282651',
 
   /** Téléphone fixe affiché (facultatif), ex. '+212 5 35 00 00 00'. */
-  phone: null,
+  phone: '+212 5 35 93 19 09',
   email: null,
 
   /**
