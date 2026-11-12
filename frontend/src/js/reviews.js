@@ -95,12 +95,29 @@ export function initReviews() {
     avatar.className = 'review__avatar';
     avatar.setAttribute('aria-hidden', 'true');
     avatar.textContent = r.author ? initials(r.author).toUpperCase() : 'G';
+    // Photo de l'auteur fournie par Google (attribution exigée par Google Maps Platform).
+    if (r.authorPhoto) {
+      const img = document.createElement('img');
+      img.src = r.authorPhoto;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => img.remove());
+      avatar.append(img);
+    }
     const who = document.createElement('div');
     who.className = 'review__who';
     const name = document.createElement('p');
     name.className = 'review__name';
-    name.textContent = r.author ?? t.anonymous;
     name.dir = 'auto';
+    if (r.authorUri) {
+      const a = document.createElement('a');
+      a.href = r.authorUri;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = r.author ?? t.anonymous;
+      name.append(a);
+    } else name.textContent = r.author ?? t.anonymous;
     const date = document.createElement('p');
     date.className = 'review__date';
     const time = document.createElement('time');
@@ -116,6 +133,15 @@ export function initReviews() {
     text.textContent = r.comment;
 
     art.append(head, stars(r.rating, 'review__stars'), text);
+    if (r.reviewUri) {
+      const link = document.createElement('a');
+      link.className = 'review__source';
+      link.href = r.reviewUri;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = t.viewOnMaps;
+      art.append(link);
+    }
 
     if (r.reply?.comment) {
       const reply = document.createElement('div');
@@ -143,6 +169,7 @@ export function initReviews() {
       $('[data-reviews-count]').textContent = p.totalReviewCount === 1 ? t.countOne : fmt(t.count, { n: p.totalReviewCount });
       $('[data-reviews-score]').hidden = false;
     }
+    if (p.source === 'places') $('[data-reviews-source]').textContent = t.sourcePlaces;
     setLink('[data-reviews-all]', p.mapsUri || fallback);
     setLink('[data-reviews-write]', p.newReviewUri);
     $('[data-reviews-foot]').hidden = false;

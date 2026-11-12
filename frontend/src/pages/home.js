@@ -113,7 +113,7 @@ function reviewsSection(ctx, eyebrowHtml) {
           <button class="icon-btn" type="button" data-reviews-prev aria-label="${r.prev}">${icon('arrow', { size: 18, cls: 'icon--flip reviews__prev-icon' })}</button>
           <button class="icon-btn" type="button" data-reviews-next aria-label="${r.next}">${icon('arrow', { size: 18, cls: 'icon--flip' })}</button>
         </div>
-        <p class="reviews__source">${r.source}</p>
+        <p class="reviews__source" data-reviews-source>${r.source}</p>
         <div class="reviews__links">
           <a class="btn btn--line btn--sm" href="${link ?? '#'}" target="_blank" rel="noopener" data-reviews-all${link ? '' : html` hidden`}><span>${r.all}</span>${icon('external', { size: 16 })}</a>
           <a class="btn btn--ghost btn--sm" href="#" target="_blank" rel="noopener" data-reviews-write hidden><span>${r.write}</span>${icon('external', { size: 16 })}</a>

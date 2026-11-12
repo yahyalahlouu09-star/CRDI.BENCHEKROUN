@@ -237,8 +237,41 @@ Le test de bout en bout démarre sa propre instance de l'API et vérifie notamme
 
 ## Avis Google
 
-La section « Ils nous font confiance » affiche les **vrais avis** de la fiche Google du centre, obtenus par
-l'API officielle Google Business Profile. Elle n'utilise ni scraping, ni API non officielle, et n'invente aucun avis.
+Deux sources officielles sont possibles. Le site choisit seul : Business Profile si une copie est disponible,
+sinon Places, sinon le simple lien `googleReviewsUrl`.
+
+### Option rapide : API Places (New), fonctionne sur Vercel
+
+Cette option donne la **note**, le **nombre total d'avis** et **au plus 5 avis**, choisis par Google par pertinence.
+Elle n'exige ni serveur ni demande d'accès : les fonctions Vercel `api/reviews` et `api/reviews/summary` appellent
+Google directement.
+
+1. [Google Cloud Console](https://console.cloud.google.com) : créer un projet et **activer la facturation**.
+   Places est payant au-delà de l'usage gratuit mensuel ; consulter la tarification de *Place Details — Enterprise + Atmosphere*.
+2. Activer **Places API (New)**.
+3. *APIs & Services → Credentials → Create credentials → API key*, puis la restreindre à *Places API (New)*
+   (*API restrictions*).
+4. **Plafonner l'usage** : *Places API (New) → Quotas*, limiter les requêtes par jour (par exemple 300), et créer
+   une alerte de budget. Les règles Google interdisent de mettre les avis en cache : chaque affichage de la section
+   fait un appel.
+5. Trouver l'identifiant de la fiche :
+
+   ```bash
+   GOOGLE_PLACES_API_KEY=… npm run places:find -- "Centre Benchekroun radiologie Fès"
+   ```
+
+6. Sur **Vercel** : *Project → Settings → Environment Variables*, ajouter `GOOGLE_PLACES_API_KEY` et `GOOGLE_PLACE_ID`
+   (Production), puis redéployer. Sur un serveur Express, mettre les mêmes variables dans `.env`.
+
+Le site affiche les attributions exigées par Google : photo, nom et profil de l'auteur ; lien vers chaque avis sur
+Google Maps ; mention « Google Maps » et explication de l'ordre des avis. Les réponses du centre ne sont pas fournies
+par cette API.
+
+### Option complète : API Google Business Profile
+
+
+Cette option affiche **tous** les avis avec texte et les **réponses du centre**. Ils sont obtenus par l'API officielle
+Google Business Profile. Elle n'utilise ni scraping, ni API non officielle, et n'invente aucun avis.
 Tant que l'intégration n'est pas active, la section affiche seulement le lien `googleReviewsUrl` de `center.config.js`
 s'il est renseigné ; sinon, elle reste masquée.
 

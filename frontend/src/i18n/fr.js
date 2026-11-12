@@ -270,6 +270,8 @@ export default {
       all: 'Voir tous les avis sur Google',
       write: 'Laisser un avis',
       source: 'Avis publiés par des patients sur Google',
+      sourcePlaces: 'Avis Google Maps : note et nombre d’avis fournis par Google, avec au plus 5 avis classés par pertinence par Google, affichés tels que publiés.',
+      viewOnMaps: 'Voir sur Google Maps',
       empty: 'Aucun avis avec commentaire pour le moment.',
       error: 'Les avis Google ne peuvent pas être affichés pour le moment.',
       loading: 'Chargement des avis…',

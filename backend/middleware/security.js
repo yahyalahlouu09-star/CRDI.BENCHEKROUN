@@ -12,7 +12,8 @@ export function securityHeaders() {
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
         // blob: : aperçu local de l'ordonnance choisie, avant envoi (le fichier ne quitte pas le navigateur).
-        imgSrc: ["'self'", 'data:', 'blob:'],
+        // googleusercontent.com : photos des auteurs d'avis Google (attribution exigée par Google).
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com'],
         fontSrc: ["'self'"],
         connectSrc: ["'self'"],
         // Carte Google Maps : chargée uniquement après consentement explicite du visiteur.

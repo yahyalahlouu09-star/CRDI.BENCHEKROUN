@@ -266,6 +266,8 @@ export default {
       all: 'See all reviews on Google',
       write: 'Write a review',
       source: 'Reviews posted by patients on Google',
+      sourcePlaces: 'Google Maps reviews: rating and review count provided by Google, with up to 5 reviews ranked by relevance by Google, shown as published.',
+      viewOnMaps: 'View on Google Maps',
       empty: 'No written reviews yet.',
       error: 'Google reviews cannot be displayed right now.',
       loading: 'Loading reviews…',

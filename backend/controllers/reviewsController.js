@@ -15,6 +15,7 @@ import {
 import { audit } from '../utils/audit.js';
 import { HttpError } from '../utils/httpError.js';
 import logger from '../utils/logger.js';
+import { PlacesError, fetchPlaceReviews, placesConfig, summaryOnly } from '../services/placesReviews.js';
 
 /* ───────────── Public ───────────── */
 
@@ -33,11 +34,31 @@ function summaryOf(settings, cache) {
   };
 }
 
+/**
+ * Repli : sans copie Business Profile disponible, lecture en direct par l'API Places (New) si elle est
+ * configurée (GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID). Jamais mise en cache (règles Google Maps Platform).
+ */
+async function placesFallback(res, { summary }) {
+  if (!placesConfig().configured) return false;
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const data = await fetchPlaceReviews();
+    res.json(summary ? summaryOnly(data) : data);
+  } catch (err) {
+    const code = err instanceof PlacesError ? err.code : 'internal';
+    logger.warn({ code, status: err.status ?? null }, 'Places API indisponible');
+    res.json({ enabled: true, available: false, error: code, reviews: [] });
+  }
+  return true;
+}
+
 /** GET /api/reviews/summary — note moyenne et nombre d'avis fournis par Google (jamais recalculés). */
 export async function reviewsSummary(_req, res) {
   const { settings, cache } = await getCachedReviews();
+  if (!settings.enabled) return res.json({ enabled: false, available: false });
+  if (!cache && (await placesFallback(res, { summary: true }))) return;
   publicCache(res);
-  res.json(settings.enabled ? summaryOf(settings, cache) : { enabled: false, available: false });
+  res.json(summaryOf(settings, cache));
 }
 
 /**
@@ -47,8 +68,9 @@ export async function reviewsSummary(_req, res) {
 export async function listReviews(req, res) {
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit ?? '20', 10) || 20, 1), 50);
   const { settings, cache } = await getCachedReviews();
-  publicCache(res);
   if (!settings.enabled) return res.json({ enabled: false, available: false, reviews: [] });
+  if (!cache && (await placesFallback(res, { summary: false }))) return;
+  publicCache(res);
   const reviews = (cache?.reviews ?? [])
     .filter((r) => r.comment)
     .slice(0, limit)
@@ -62,7 +84,7 @@ export async function listReviews(req, res) {
       updated: r.updateTime,
       reply: r.reply ? { comment: r.reply, date: r.replyTime } : null,
     }));
-  res.json({ ...summaryOf(settings, cache), reviews });
+  res.json({ ...summaryOf(settings, cache), source: 'business_profile', reviews });
 }
 
 /* ───────────── OAuth ───────────── */

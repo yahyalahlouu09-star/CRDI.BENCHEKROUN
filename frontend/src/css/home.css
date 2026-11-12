@@ -618,3 +618,10 @@
 .reviews__links { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .reviews__links [hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .review, .review--skeleton span { animation: none; } }
+.review__avatar { position: relative; overflow: hidden; }
+.review__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.review__name a { color: inherit; text-decoration: none; }
+.review__name a:hover { text-decoration: underline; }
+.review__source { align-self: flex-start; margin-top: auto; font-size: var(--fs-xs); color: var(--text-3); text-decoration: underline; text-underline-offset: 3px; }
+.review__source:hover { color: var(--brand); }
+.review__reply + .review__source, .review__more + .review__source { margin-top: 0; }
