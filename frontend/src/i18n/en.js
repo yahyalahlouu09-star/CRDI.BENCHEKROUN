@@ -146,8 +146,15 @@ export default {
         building: {
           name: 'The building',
           title: 'In the heart of Fez.',
-          text: 'Centre Benchekroun welcomes you on the ground floor of Health Plaza, at the roundabout in the Atlas district of Fez.',
-          meta: [['Address', 'Health Plaza, ground floor — Atlas'], ['City', '30010 Fez']],
+          text: 'Centre Benchekroun welcomes you on the ground floor of Health Plaza, at the roundabout in the Atlas district of Fez. Under one roof: MRI, CT scanner, ultrasound and mammography, under the responsibility of Dr Zineb Benchekroun.',
+          meta: [
+            ['Address', 'Health Plaza, ground floor — Atlas'],
+            ['City', '30010 Fez'],
+            ['Access', 'Ground floor, at the roundabout'],
+            ['Exams', 'MRI · CT · Ultrasound · Mammography'],
+            ['Hours', '9:00 am – 5:00 pm'],
+            ['Appointments', 'Confirmed on WhatsApp'],
+          ],
           cta: 'Contact & directions',
         },
         reception: {
@@ -204,7 +211,7 @@ export default {
           title: 'Dr Zineb Benchekroun.',
           text: 'A radiologist, Dr Benchekroun oversees the performance and interpretation of the center’s exams.',
           meta: [['Specialty', 'Diagnostic and interventional radiology']],
-          cta: 'Meet the doctor',
+          cta: 'Get to know her',
         },
       },
       hs: {
@@ -213,6 +220,42 @@ export default {
         mammo: { title: 'GE mammography unit', text: 'Low-dose breast X-ray, in a dedicated room.', cta: 'See mammography' },
       },
       hotspot: 'Learn more: {name}',
+    },
+    equipment: {
+      eyebrow: 'Equipment',
+      title: 'Advanced equipment, explained simply.',
+      lead: 'What each machine does and how the exam goes, in a few words.',
+      more: 'About this exam',
+      items: [
+        {
+          id: 'mri',
+          name: 'MRI',
+          tagline: 'An MRI powered by artificial intelligence, for your comfort.',
+          text: 'MRI uses a large magnet and radio waves, with no X-rays at all, to picture the inside of the body: brain, spine, joints, abdomen… Artificial intelligence makes the images sharper in less time, so you spend less time lying still.',
+          points: ['No X-rays', 'Shorter exam'],
+        },
+        {
+          id: 'ct',
+          name: 'CT scanner',
+          tagline: 'A latest-generation CT scanner, to capture the invisible.',
+          text: 'The scanner rotates around you in a few seconds and rebuilds the body as thin “slices”, like a sliced loaf of bread. It shows details a standard X-ray cannot: bones, lungs, abdomen, blood vessels. The radiation dose is kept to the strict minimum.',
+          points: ['A few seconds', 'Controlled dose'],
+        },
+        {
+          id: 'us',
+          name: 'Ultrasound',
+          tagline: 'A precise, gentle ultrasound, with no radiation.',
+          text: 'A small probe glides over the skin with a gel and sends ultrasound, sounds we cannot hear. The image appears live on screen. It is painless and radiation-free: ideal for the abdomen, thyroid, breasts, muscles or blood vessels.',
+          points: ['Painless', 'Live image'],
+        },
+        {
+          id: 'mammo',
+          name: 'Mammography',
+          tagline: 'GE mammography, for gentle screening.',
+          text: 'A low-dose X-ray of the breasts, performed in a dedicated, reassuring room. It detects small abnormalities very early, often before they can be felt: it is the key exam for breast cancer screening.',
+          points: ['Low dose', 'Early detection'],
+        },
+      ],
     },
     exams: {
       eyebrow: 'Exams',
@@ -293,7 +336,7 @@ export default {
       specialty: 'Diagnostic and interventional radiology',
       text: 'Every exam at the center is performed under the responsibility of Dr Zineb Benchekroun, who writes the report.',
       areas: ['Diagnostic radiology', 'Interventional radiology', 'MRI', 'Mammography'],
-      more: 'Meet the doctor',
+      more: 'Get to know her',
     },
     access: {
       eyebrow: 'Directions',

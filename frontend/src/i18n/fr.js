@@ -150,8 +150,15 @@ export default {
         building: {
           name: 'Le bâtiment',
           title: 'Au cœur de Fès.',
-          text: 'Le Centre Benchekroun vous accueille au rez-de-chaussée du Health Plaza, au rond-point, dans le quartier Atlas à Fès.',
-          meta: [['Adresse', 'Health Plaza, RDC — Atlas'], ['Ville', '30010 Fès']],
+          text: 'Le Centre Benchekroun vous accueille au rez-de-chaussée du Health Plaza, au rond-point, dans le quartier Atlas à Fès. Sous un même toit : IRM, scanner, échographie et mammographie, sous la responsabilité du Dr Zineb Benchekroun.',
+          meta: [
+            ['Adresse', 'Health Plaza, RDC — Atlas'],
+            ['Ville', '30010 Fès'],
+            ['Accès', 'Rez-de-chaussée, au rond-point'],
+            ['Examens', 'IRM · Scanner · Échographie · Mammographie'],
+            ['Horaires', '9h00 – 17h00'],
+            ['Rendez-vous', 'Confirmé sur WhatsApp'],
+          ],
           cta: 'Contact et accès',
         },
         reception: {
@@ -208,7 +215,7 @@ export default {
           title: 'Dr Zineb Benchekroun.',
           text: 'Radiologue, le Dr Benchekroun assure la réalisation et l’interprétation des examens du centre.',
           meta: [['Spécialité', 'Radiologie diagnostique et interventionnelle']],
-          cta: 'Découvrir le médecin',
+          cta: 'Faire connaissance',
         },
       },
       hs: {
@@ -217,6 +224,42 @@ export default {
         mammo: { title: 'Mammographe GE', text: 'Radiographie des seins à faible dose, en salle dédiée.', cta: 'Voir la mammographie' },
       },
       hotspot: 'En savoir plus : {name}',
+    },
+    equipment: {
+      eyebrow: 'Équipements',
+      title: 'Des appareils de pointe, expliqués simplement.',
+      lead: 'À quoi sert chaque appareil et comment se passe l’examen, en quelques mots.',
+      more: 'Découvrir l’examen',
+      items: [
+        {
+          id: 'mri',
+          name: 'IRM',
+          tagline: 'Une IRM boostée par l’intelligence artificielle, pour votre confort.',
+          text: 'L’IRM utilise un grand aimant et des ondes radio, sans aucun rayon X, pour photographier l’intérieur du corps : cerveau, colonne, articulations, ventre… L’intelligence artificielle rend les images plus nettes en moins de temps : vous restez allongé moins longtemps.',
+          points: ['Sans rayons X', 'Examen plus court'],
+        },
+        {
+          id: 'ct',
+          name: 'Scanner',
+          tagline: 'Un scanner de dernière génération, pour capter l’invisible.',
+          text: 'Le scanner tourne autour de vous en quelques secondes et reconstitue le corps en fines « tranches », comme un pain coupé. Il montre des détails invisibles sur une radio classique : os, poumons, ventre, vaisseaux. La dose de rayons est réglée au strict nécessaire.',
+          points: ['Quelques secondes', 'Dose maîtrisée'],
+        },
+        {
+          id: 'us',
+          name: 'Échographie',
+          tagline: 'Une échographie précise, douce et sans rayons.',
+          text: 'Une petite sonde glisse sur la peau avec un gel et envoie des ultrasons, des sons que l’on n’entend pas. L’image s’affiche en direct à l’écran. C’est indolore et sans aucun rayon : idéal pour le ventre, la thyroïde, les seins, les muscles ou les vaisseaux.',
+          points: ['Indolore', 'Image en direct'],
+        },
+        {
+          id: 'mammo',
+          name: 'Mammographie',
+          tagline: 'Une mammographie GE, pour un dépistage en douceur.',
+          text: 'Une radiographie des seins à faible dose, réalisée dans une salle dédiée et rassurante. Elle repère très tôt de petites anomalies, souvent avant qu’on puisse les sentir au toucher : c’est l’examen clé du dépistage du cancer du sein.',
+          points: ['Faible dose', 'Dépistage précoce'],
+        },
+      ],
     },
     exams: {
       eyebrow: 'Examens',
@@ -297,7 +340,7 @@ export default {
       specialty: 'Radiologie diagnostique et interventionnelle',
       text: 'Chaque examen réalisé au centre l’est sous la responsabilité du Dr Zineb Benchekroun, qui en établit le compte rendu.',
       areas: ['Radiologie diagnostique', 'Radiologie interventionnelle', 'IRM', 'Mammographie'],
-      more: 'Découvrir le médecin',
+      more: 'Faire connaissance',
     },
     access: {
       eyebrow: 'Accès',
