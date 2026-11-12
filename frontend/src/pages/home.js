@@ -81,6 +81,48 @@ function scenes(ctx) {
   })}`;
 }
 
+/**
+ * Avis Google : contenu chargé par le navigateur (frontend/src/js/reviews.js) depuis /api/reviews, copie en base
+ * des avis renvoyés par l'API Google Business Profile. Aucun avis n'est écrit dans la page : sans données
+ * réelles, la section n'affiche que le lien vers la page Google officielle (ou disparaît).
+ */
+function reviewsSection(ctx, eyebrowHtml) {
+  const { d, center } = ctx;
+  const r = d.home.reviews;
+  const link = center.googleReviewsUrl;
+  return html`<section class="section reviews" id="avis" aria-labelledby="reviews-title" data-reviews${link ? html` data-fallback="${link}"` : ''} hidden>
+    <div class="container">
+      <div class="reviews__head">
+        <div>
+          ${eyebrowHtml}
+          <h2 class="section-title" id="reviews-title">${r.title}</h2>
+          <p class="section-lead">${r.lead}</p>
+        </div>
+        <div class="reviews__score" data-reviews-score hidden>
+          <p class="reviews__avg"><span data-reviews-avg></span><small>${r.outOf}</small></p>
+          <span class="stars stars--lg" data-reviews-stars aria-hidden="true"><span class="stars__fill"></span></span>
+          <p class="reviews__count" data-reviews-count></p>
+        </div>
+      </div>
+      <div class="reviews__body" data-reviews-body aria-live="polite" aria-busy="true">
+        <div class="reviews__track reviews__track--skeleton" aria-hidden="true">${[1, 2, 3].map(() => html`<div class="review review--skeleton"><span></span><span></span><span></span><span></span></div>`)}</div>
+        <p class="sr-only">${r.loading}</p>
+      </div>
+      <div class="reviews__foot" data-reviews-foot hidden>
+        <div class="reviews__nav" data-reviews-nav hidden>
+          <button class="icon-btn" type="button" data-reviews-prev aria-label="${r.prev}">${icon('arrow', { size: 18, cls: 'icon--flip reviews__prev-icon' })}</button>
+          <button class="icon-btn" type="button" data-reviews-next aria-label="${r.next}">${icon('arrow', { size: 18, cls: 'icon--flip' })}</button>
+        </div>
+        <p class="reviews__source">${r.source}</p>
+        <div class="reviews__links">
+          <a class="btn btn--line btn--sm" href="${link ?? '#'}" target="_blank" rel="noopener" data-reviews-all${link ? '' : html` hidden`}><span>${r.all}</span>${icon('external', { size: 16 })}</a>
+          <a class="btn btn--ghost btn--sm" href="#" target="_blank" rel="noopener" data-reviews-write hidden><span>${r.write}</span>${icon('external', { size: 16 })}</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
 export default function home(ctx) {
   const { d, center } = ctx;
   const h = d.home;
@@ -181,10 +223,12 @@ ${tourHtml}`}
     </div>
   </section>
 
+  ${reviewsSection(ctx, eyebrow(4, h.reviews.eyebrow))}
+
   <section class="section how" id="rendez-vous" aria-labelledby="how-title">
     <div class="container how__grid">
       <div class="how__text">
-        ${eyebrow(4, h.how.eyebrow)}
+        ${eyebrow(5, h.how.eyebrow)}
         <h2 class="section-title" id="how-title" data-reveal>${h.how.title}</h2>
         <ol class="steps">${h.how.steps.map(
           ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
@@ -217,7 +261,7 @@ ${tourHtml}`}
         <div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
       </figure>
       <div class="doctor-teaser__text">
-        ${eyebrow(5, h.doctor.eyebrow)}
+        ${eyebrow(6, h.doctor.eyebrow)}
         <h2 class="display doctor-teaser__name" id="doctor-title" data-reveal>${center.doctor.name}</h2>
         <p class="doctor-teaser__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
         <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
@@ -232,7 +276,7 @@ ${tourHtml}`}
   <section class="section access" aria-labelledby="access-title">
     <div class="container access__grid">
       <div class="access__text">
-        ${eyebrow(6, h.access.eyebrow, 'eyebrow--light')}
+        ${eyebrow(7, h.access.eyebrow, 'eyebrow--light')}
         <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
         <p class="access__lead" data-reveal>${h.access.text}</p>
         <ul class="info-list info-list--light" data-reveal>

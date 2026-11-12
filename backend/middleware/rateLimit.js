@@ -18,6 +18,9 @@ export const requestLimiter = rateLimit({ ...common, windowMs: 60 * 60 * 1000, l
 /** Envois d'ordonnance : 10 par heure et par IP (chaque envoi exige aussi un jeton à usage unique). */
 export const uploadLimiter = rateLimit({ ...common, windowMs: 60 * 60 * 1000, limit: 10 });
 
+/** Synchronisations manuelles des avis Google : 10 par heure (préserve le quota de l'API Google). */
+export const syncLimiter = rateLimit({ ...common, windowMs: 60 * 60 * 1000, limit: 10 });
+
 /** Tentatives de connexion : 10 par 15 minutes et par IP (en plus du verrouillage par compte). */
 export const loginLimiter = rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 10 });
 

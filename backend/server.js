@@ -4,9 +4,13 @@ import { connectDb, disconnectDb } from './config/db.js';
 import { initCrypto } from './utils/crypto.js';
 import logger from './utils/logger.js';
 import { createApp, DIST } from './app.js';
+import { startReviewsSync } from './services/googleReviewsService.js';
 
 initCrypto({ encryptionKey: env.DATA_ENCRYPTION_KEY, hashSecret: env.HASH_SECRET });
 await connectDb(env.MONGODB_URI);
+
+// Avis Google : synchronisation périodique (inactive tant que l'intégration n'est pas configurée).
+startReviewsSync();
 
 if (!existsSync(DIST)) logger.warn('frontend/dist introuvable : lancez `npm run build` pour générer le site.');
 

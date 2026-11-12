@@ -18,6 +18,7 @@ function appData(ctx) {
     booking: d.booking,
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
+    reviews: d.home.reviews,
     film: ctx.film ? (({ goTo, pause, resume, loading, error }) => ({ goTo, pause, resume, loading, error }))(d.home.film) : undefined,
   };
   // « </ » neutralisé : impossible de fermer la balise <script> depuis les données.

@@ -12,54 +12,57 @@ const I18N = {
   fr: {
     appName: 'Administration', loading: 'Chargement…',
     login: { title: 'Espace d’administration', lead: 'Réservé à l’équipe du Centre Benchekroun.', email: 'E-mail', password: 'Mot de passe', submit: 'Se connecter', invalid: 'E-mail ou mot de passe incorrect.', locked: 'Compte temporairement verrouillé après plusieurs échecs. Réessayez dans {min} min.', rate: 'Trop de tentatives. Réessayez dans quelques minutes.' },
-    nav: { dashboard: 'Tableau de bord', requests: 'Demandes', users: 'Comptes', audit: 'Journal', account: 'Mon compte', logout: 'Se déconnecter', site: 'Voir le site', menu: 'Menu' },
+    nav: { dashboard: 'Tableau de bord', requests: 'Demandes', users: 'Comptes', audit: 'Journal', account: 'Mon compte', google: 'Avis Google', logout: 'Se déconnecter', site: 'Voir le site', menu: 'Menu' },
     roles: { admin: 'Administrateur', staff: 'Secrétariat' },
     status: { new: 'Nouvelle', confirmed: 'Confirmée', done: 'Terminée', cancelled: 'Annulée', no_reply: 'Sans suite' },
     period: { morning: 'Matin (dès 9h)', afternoon: 'Après-midi (jusqu’à 17h)' },
     langs: { fr: 'Français', ar: 'Arabe', en: 'Anglais' },
     dash: { title: 'Tableau de bord', today: 'Aujourd’hui', month: 'Ce mois-ci', total: 'Total', last14: '14 derniers jours', last12: '12 derniers mois', byExam: 'Par examen', recent: 'Dernières demandes', seeAll: 'Toutes les demandes', empty: 'Aucune demande pour le moment.' },
+    g: { title: 'Avis Google', intro: 'Avis de la fiche Google officielle du centre, affichés sur la page d’accueil. Ils sont montrés tels que publiés sur Google : ils ne peuvent pas être modifiés ici.', connection: 'Connexion à Google', notConfigured: 'Non configuré', notConnected: 'Non connecté', connectedAdmin: 'Connecté le {date}', connectedEnv: 'Connecté (jeton fourni par le serveur)', setup: 'Renseignez GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET et GOOGLE_REDIRECT_URI sur le serveur (voir README → « Avis Google »).', redirect: 'Adresse de retour à déclarer dans Google Cloud :', connect: 'Connecter le compte Google', reconnect: 'Reconnecter', disconnect: 'Déconnecter', confirmDisconnect: 'Oublier la connexion Google ? Les avis déjà copiés restent affichés jusqu’à leur expiration (30 jours au plus).', location: 'Établissement', noLocation: 'Aucun établissement choisi.', choose: 'Choisir l’établissement', loadingLocations: 'Recherche des établissements…', noLocations: 'Aucun établissement accessible avec ce compte Google.', save: 'Enregistrer', sync: 'Synchronisation', every: 'Automatique toutes les {n} h.', lastSuccess: 'Dernière synchronisation réussie : {date}', never: 'Jamais synchronisé.', lastError: 'Dernière erreur ({date}) : {msg}', cache: '{n} avis copiés ({c} avec commentaire) · note Google {r} · {t} avis au total · copie valable jusqu’au {d}', noCache: 'Aucun avis en mémoire.', syncNow: 'Synchroniser maintenant', syncing: 'Synchronisation…', syncOk: 'Synchronisation réussie : {n} avis.', display: 'Affichage sur le site', enabled: 'Afficher la section « Ils nous font confiance » sur la page d’accueil', openMaps: 'Voir la fiche sur Google', back: { connected: 'Compte Google connecté. Choisissez maintenant l’établissement.' }, err: { not_configured: 'L’intégration n’est pas configurée sur le serveur.', not_connected: 'Aucun compte Google connecté.', reconnect_required: 'L’autorisation Google a expiré ou a été retirée : reconnectez le compte.', oauth_failed: 'La connexion à Google a échoué.', oauth_state: 'Lien de connexion expiré : recommencez.', oauth_denied: 'Autorisation refusée sur Google.', no_refresh_token: 'Google n’a pas fourni d’autorisation durable : retirez l’accès dans votre compte Google puis reconnectez.', scope_missing: 'L’autorisation « Business Profile » n’a pas été accordée.', permission_denied: 'Ce compte Google n’a pas accès à cet établissement (propriétaire ou gestionnaire requis).', api_not_enabled: 'API Google Business Profile non activée ou accès non approuvé pour ce projet Google Cloud.', quota: 'Quota Google atteint ou accès à l’API pas encore approuvé (quota 0).', location_not_found: 'Établissement introuvable (ou non vérifié) sur Google.', location_missing: 'Choisissez d’abord l’établissement.', network: 'Google est injoignable pour le moment.', invalid_response: 'Réponse inattendue de Google.', google_error: 'Erreur renvoyée par Google.', internal: 'Erreur interne.' } },
     rx: { title: 'Ordonnance médicale', none: 'Aucune ordonnance jointe.', received: 'Déposée le {date}', open: 'Ouvrir', download: 'Télécharger', delete: 'Supprimer l’ordonnance', confirmDelete: 'Supprimer définitivement l’ordonnance de la demande {ref} ? Le patient devra la présenter le jour de l’examen.', private: 'Document médical confidentiel : chaque consultation est enregistrée dans le journal.', badge: 'Ordonnance jointe', pdf: 'PDF', image: 'Image' },
     req: { title: 'Demandes de rendez-vous', search: 'Rechercher', searchPh: 'Nom, téléphone ou référence', all: 'Tous', status: 'Statut', exam: 'Examen', period: 'Préférence', from: 'Du', to: 'Au', reset: 'Réinitialiser', date: 'Reçue le', ref: 'Référence', patient: 'Patient', phone: 'Téléphone', none: 'Aucune demande ne correspond.', count: '{n} demande(s)', prev: 'Précédent', next: 'Suivant', page: 'Page {p} / {n}', note: 'Remarque' },
     detail: { title: 'Demande {ref}', received: 'Reçue le {date}', lang: 'Langue du patient', note: 'Remarque du patient', noNote: 'Aucune remarque.', status: 'Statut', staffNote: 'Note interne', staffNotePh: 'Visible uniquement par l’équipe.', save: 'Enregistrer la note', saved: 'Enregistré.', whatsapp: 'Écrire au patient sur WhatsApp', call: 'Appeler', delete: 'Supprimer définitivement', confirmDelete: 'Supprimer définitivement la demande {ref} ? Cette action est irréversible.', handled: 'Dernière mise à jour par {name}', expires: 'Suppression automatique le {date}', close: 'Fermer', reminder: 'Rappel : la demande n’est confirmée au patient que par votre message WhatsApp.', waTemplate: 'Bonjour {name}, ici le Centre Benchekroun, au sujet de votre demande {ref} ({exam}).' },
     users: { title: 'Comptes', add: 'Nouveau compte', name: 'Nom', email: 'E-mail', role: 'Rôle', state: 'État', lastLogin: 'Dernière connexion', active: 'Actif', inactive: 'Désactivé', locked: 'Verrouillé', mustChange: 'Mot de passe à changer', never: 'Jamais', edit: 'Modifier', resetPw: 'Nouveau mot de passe', unlock: 'Déverrouiller', deactivate: 'Désactiver', activate: 'Réactiver', create: 'Créer le compte', save: 'Enregistrer', tempPw: 'Mot de passe temporaire', tempHint: 'À transmettre de vive voix ; il devra être changé à la première connexion.', generate: 'Générer', copy: 'Copier', copied: 'Copié', you: 'vous', cancel: 'Annuler' },
     audit: { title: 'Journal d’activité', when: 'Date', who: 'Utilisateur', action: 'Action', target: 'Cible', empty: 'Aucune entrée.' },
-    actions: { login: 'Connexion', login_failed: 'Échec de connexion', login_locked: 'Connexion refusée (verrouillé)', account_locked: 'Compte verrouillé', logout: 'Déconnexion', password_changed: 'Mot de passe changé', request_status: 'Statut modifié', request_note: 'Note interne modifiée', request_deleted: 'Demande supprimée', prescription_view: 'Ordonnance consultée', prescription_download: 'Ordonnance téléchargée', prescription_deleted: 'Ordonnance supprimée', user_created: 'Compte créé', user_updated: 'Compte modifié', user_password_reset: 'Mot de passe réinitialisé' },
+    actions: { login: 'Connexion', login_failed: 'Échec de connexion', login_locked: 'Connexion refusée (verrouillé)', account_locked: 'Compte verrouillé', logout: 'Déconnexion', password_changed: 'Mot de passe changé', request_status: 'Statut modifié', request_note: 'Note interne modifiée', request_deleted: 'Demande supprimée', prescription_view: 'Ordonnance consultée', prescription_download: 'Ordonnance téléchargée', prescription_deleted: 'Ordonnance supprimée', google_connected: 'Google connecté', google_disconnected: 'Google déconnecté', google_settings: 'Réglages avis Google', google_sync: 'Avis Google synchronisés', user_created: 'Compte créé', user_updated: 'Compte modifié', user_password_reset: 'Mot de passe réinitialisé' },
     account: { title: 'Mon compte', current: 'Mot de passe actuel', new: 'Nouveau mot de passe', confirm: 'Confirmer le nouveau mot de passe', submit: 'Changer le mot de passe', done: 'Mot de passe changé. Les autres sessions ont été déconnectées.', forcedTitle: 'Choisissez votre mot de passe', forcedLead: 'Pour sécuriser votre compte, remplacez le mot de passe temporaire avant de continuer.', policy: '12 caractères minimum. Une phrase de passe est idéale (ex. : « Trois cafés au soleil de Fès »). Évitez votre nom ou votre e-mail.' },
     errors: { required: 'Champ requis.', invalid: 'Valeur invalide.', too_short: '12 caractères minimum.', too_long: 'Trop long.', weak: 'Mot de passe trop courant.', personal: 'Ne doit pas contenir votre nom ou e-mail.', same: 'Doit être différent de l’actuel.', wrong: 'Mot de passe actuel incorrect.', mismatch: 'Les mots de passe ne correspondent pas.', email_taken: 'Un compte existe déjà avec cet e-mail.', last_admin: 'Impossible : il doit rester au moins un administrateur actif.', cannot_demote_self: 'Vous ne pouvez pas retirer vos propres droits.', forbidden: 'Action non autorisée.', server: 'Erreur du serveur. Réessayez.', network: 'Connexion impossible. Vérifiez le réseau.', session_expired: 'Session expirée : reconnectez-vous.' },
   },
   en: {
     appName: 'Administration', loading: 'Loading…',
     login: { title: 'Administration', lead: 'Restricted to the Centre Benchekroun team.', email: 'Email', password: 'Password', submit: 'Sign in', invalid: 'Incorrect email or password.', locked: 'Account temporarily locked after several failures. Try again in {min} min.', rate: 'Too many attempts. Try again in a few minutes.' },
-    nav: { dashboard: 'Dashboard', requests: 'Requests', users: 'Accounts', audit: 'Activity log', account: 'My account', logout: 'Sign out', site: 'View site', menu: 'Menu' },
+    nav: { dashboard: 'Dashboard', requests: 'Requests', users: 'Accounts', audit: 'Activity log', account: 'My account', google: 'Google reviews', logout: 'Sign out', site: 'View site', menu: 'Menu' },
     roles: { admin: 'Administrator', staff: 'Front desk' },
     status: { new: 'New', confirmed: 'Confirmed', done: 'Completed', cancelled: 'Cancelled', no_reply: 'No follow-up' },
     period: { morning: 'Morning (from 9am)', afternoon: 'Afternoon (until 5pm)' },
     langs: { fr: 'French', ar: 'Arabic', en: 'English' },
     dash: { title: 'Dashboard', today: 'Today', month: 'This month', total: 'Total', last14: 'Last 14 days', last12: 'Last 12 months', byExam: 'By exam', recent: 'Latest requests', seeAll: 'All requests', empty: 'No requests yet.' },
+    g: { title: 'Google reviews', intro: 'Reviews from the center’s official Google profile, shown on the home page. They are displayed exactly as published on Google and cannot be edited here.', connection: 'Google connection', notConfigured: 'Not configured', notConnected: 'Not connected', connectedAdmin: 'Connected on {date}', connectedEnv: 'Connected (token provided by the server)', setup: 'Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI on the server (see README → “Google reviews”).', redirect: 'Redirect URI to register in Google Cloud:', connect: 'Connect Google account', reconnect: 'Reconnect', disconnect: 'Disconnect', confirmDisconnect: 'Forget the Google connection? Reviews already copied stay visible until they expire (30 days at most).', location: 'Business location', noLocation: 'No location selected.', choose: 'Choose location', loadingLocations: 'Looking for locations…', noLocations: 'No location is accessible with this Google account.', save: 'Save', sync: 'Synchronization', every: 'Automatic every {n} h.', lastSuccess: 'Last successful sync: {date}', never: 'Never synchronized.', lastError: 'Last error ({date}): {msg}', cache: '{n} reviews copied ({c} with text) · Google rating {r} · {t} reviews in total · copy valid until {d}', noCache: 'No reviews in memory.', syncNow: 'Sync now', syncing: 'Synchronizing…', syncOk: 'Sync successful: {n} reviews.', display: 'Display on the website', enabled: 'Show the “They trust us” section on the home page', openMaps: 'View the profile on Google', back: { connected: 'Google account connected. Now choose the location.' }, err: { not_configured: 'The integration is not configured on the server.', not_connected: 'No Google account connected.', reconnect_required: 'Google authorization expired or was revoked: reconnect the account.', oauth_failed: 'Google sign-in failed.', oauth_state: 'Connection link expired: please start again.', oauth_denied: 'Authorization denied on Google.', no_refresh_token: 'Google did not provide lasting authorization: remove access in your Google account, then reconnect.', scope_missing: 'The “Business Profile” permission was not granted.', permission_denied: 'This Google account cannot access this location (owner or manager required).', api_not_enabled: 'Google Business Profile API not enabled or access not approved for this Google Cloud project.', quota: 'Google quota reached or API access not yet approved (quota 0).', location_not_found: 'Location not found (or not verified) on Google.', location_missing: 'Choose the location first.', network: 'Google is unreachable right now.', invalid_response: 'Unexpected response from Google.', google_error: 'Error returned by Google.', internal: 'Internal error.' } },
     rx: { title: 'Medical prescription', none: 'No prescription attached.', received: 'Uploaded {date}', open: 'Open', download: 'Download', delete: 'Delete prescription', confirmDelete: 'Permanently delete the prescription for request {ref}? The patient will need to bring it on the day of the examination.', private: 'Confidential medical document: every access is recorded in the audit log.', badge: 'Prescription attached', pdf: 'PDF', image: 'Image' },
     req: { title: 'Appointment requests', search: 'Search', searchPh: 'Name, phone or reference', all: 'All', status: 'Status', exam: 'Exam', period: 'Preference', from: 'From', to: 'To', reset: 'Reset', date: 'Received', ref: 'Reference', patient: 'Patient', phone: 'Phone', none: 'No matching requests.', count: '{n} request(s)', prev: 'Previous', next: 'Next', page: 'Page {p} / {n}', note: 'Note' },
     detail: { title: 'Request {ref}', received: 'Received {date}', lang: 'Patient language', note: 'Patient note', noNote: 'No note.', status: 'Status', staffNote: 'Internal note', staffNotePh: 'Visible to the team only.', save: 'Save note', saved: 'Saved.', whatsapp: 'Message the patient on WhatsApp', call: 'Call', delete: 'Delete permanently', confirmDelete: 'Permanently delete request {ref}? This cannot be undone.', handled: 'Last updated by {name}', expires: 'Automatic deletion on {date}', close: 'Close', reminder: 'Reminder: the patient’s appointment is only confirmed by your WhatsApp message.', waTemplate: 'Hello {name}, this is Centre Benchekroun regarding your request {ref} ({exam}).' },
     users: { title: 'Accounts', add: 'New account', name: 'Name', email: 'Email', role: 'Role', state: 'Status', lastLogin: 'Last sign-in', active: 'Active', inactive: 'Deactivated', locked: 'Locked', mustChange: 'Must change password', never: 'Never', edit: 'Edit', resetPw: 'New password', unlock: 'Unlock', deactivate: 'Deactivate', activate: 'Reactivate', create: 'Create account', save: 'Save', tempPw: 'Temporary password', tempHint: 'Share it in person; it must be changed at first sign-in.', generate: 'Generate', copy: 'Copy', copied: 'Copied', you: 'you', cancel: 'Cancel' },
     audit: { title: 'Activity log', when: 'Date', who: 'User', action: 'Action', target: 'Target', empty: 'No entries.' },
-    actions: { login: 'Sign-in', login_failed: 'Failed sign-in', login_locked: 'Sign-in refused (locked)', account_locked: 'Account locked', logout: 'Sign-out', password_changed: 'Password changed', request_status: 'Status changed', request_note: 'Internal note changed', request_deleted: 'Request deleted', prescription_view: 'Prescription viewed', prescription_download: 'Prescription downloaded', prescription_deleted: 'Prescription deleted', user_created: 'Account created', user_updated: 'Account updated', user_password_reset: 'Password reset' },
+    actions: { login: 'Sign-in', login_failed: 'Failed sign-in', login_locked: 'Sign-in refused (locked)', account_locked: 'Account locked', logout: 'Sign-out', password_changed: 'Password changed', request_status: 'Status changed', request_note: 'Internal note changed', request_deleted: 'Request deleted', prescription_view: 'Prescription viewed', prescription_download: 'Prescription downloaded', prescription_deleted: 'Prescription deleted', google_connected: 'Google connected', google_disconnected: 'Google disconnected', google_settings: 'Google reviews settings', google_sync: 'Google reviews synced', user_created: 'Account created', user_updated: 'Account updated', user_password_reset: 'Password reset' },
     account: { title: 'My account', current: 'Current password', new: 'New password', confirm: 'Confirm new password', submit: 'Change password', done: 'Password changed. Other sessions have been signed out.', forcedTitle: 'Choose your password', forcedLead: 'To secure your account, replace the temporary password before continuing.', policy: 'At least 12 characters. A passphrase is ideal (e.g. “Three coffees in the Fez sun”). Avoid your name or email.' },
     errors: { required: 'Required.', invalid: 'Invalid value.', too_short: 'At least 12 characters.', too_long: 'Too long.', weak: 'Password too common.', personal: 'Must not contain your name or email.', same: 'Must differ from the current one.', wrong: 'Current password is incorrect.', mismatch: 'Passwords do not match.', email_taken: 'An account already uses this email.', last_admin: 'Not possible: at least one active administrator must remain.', cannot_demote_self: 'You cannot remove your own rights.', forbidden: 'Action not allowed.', server: 'Server error. Please retry.', network: 'Cannot connect. Check the network.', session_expired: 'Session expired: please sign in again.' },
   },
   ar: {
     appName: 'الإدارة', loading: 'جارٍ التحميل…',
     login: { title: 'فضاء الإدارة', lead: 'مخصّص لفريق مركز بنشقرون.', email: 'البريد الإلكتروني', password: 'كلمة المرور', submit: 'تسجيل الدخول', invalid: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', locked: 'الحساب مقفل مؤقتًا بعد عدة محاولات فاشلة. أعد المحاولة بعد {min} دقيقة.', rate: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.' },
-    nav: { dashboard: 'لوحة القيادة', requests: 'الطلبات', users: 'الحسابات', audit: 'سجل النشاط', account: 'حسابي', logout: 'تسجيل الخروج', site: 'عرض الموقع', menu: 'القائمة' },
+    nav: { dashboard: 'لوحة القيادة', requests: 'الطلبات', users: 'الحسابات', audit: 'سجل النشاط', account: 'حسابي', google: 'تقييمات Google', logout: 'تسجيل الخروج', site: 'عرض الموقع', menu: 'القائمة' },
     roles: { admin: 'مدير', staff: 'الكتابة' },
     status: { new: 'جديد', confirmed: 'مؤكَّد', done: 'منجز', cancelled: 'ملغى', no_reply: 'دون متابعة' },
     period: { morning: 'صباحًا (من 9:00)', afternoon: 'بعد الظهر (إلى 17:00)' },
     langs: { fr: 'الفرنسية', ar: 'العربية', en: 'الإنجليزية' },
     dash: { title: 'لوحة القيادة', today: 'اليوم', month: 'هذا الشهر', total: 'المجموع', last14: 'آخر 14 يومًا', last12: 'آخر 12 شهرًا', byExam: 'حسب الفحص', recent: 'آخر الطلبات', seeAll: 'كل الطلبات', empty: 'لا توجد طلبات حاليًا.' },
+    g: { title: 'تقييمات Google', intro: 'تقييمات الملف الرسمي للمركز على Google، المعروضة في الصفحة الرئيسية. تُعرض كما نُشرت على Google ولا يمكن تعديلها هنا.', connection: 'الاتصال بـ Google', notConfigured: 'غير مُهيّأ', notConnected: 'غير متصل', connectedAdmin: 'متصل منذ {date}', connectedEnv: 'متصل (رمز مقدَّم من الخادم)', setup: 'أدخلوا GOOGLE_CLIENT_ID وGOOGLE_CLIENT_SECRET وGOOGLE_REDIRECT_URI في الخادم (انظر README).', redirect: 'عنوان الرجوع الواجب تسجيله في Google Cloud:', connect: 'ربط حساب Google', reconnect: 'إعادة الربط', disconnect: 'فصل', confirmDisconnect: 'نسيان الاتصال بـ Google؟ تبقى التقييمات المنسوخة معروضة حتى انتهاء صلاحيتها (30 يومًا كحد أقصى).', location: 'المؤسسة', noLocation: 'لم تُختر أي مؤسسة.', choose: 'اختيار المؤسسة', loadingLocations: 'جارٍ البحث عن المؤسسات…', noLocations: 'لا توجد مؤسسة متاحة بهذا الحساب.', save: 'حفظ', sync: 'المزامنة', every: 'تلقائية كل {n} ساعة.', lastSuccess: 'آخر مزامنة ناجحة: {date}', never: 'لم تتم أي مزامنة.', lastError: 'آخر خطأ ({date}): {msg}', cache: '{n} تقييم منسوخ ({c} بتعليق) · تقييم Google {r} · {t} تقييم إجمالًا · صالحة حتى {d}', noCache: 'لا توجد تقييمات محفوظة.', syncNow: 'مزامنة الآن', syncing: 'جارٍ المزامنة…', syncOk: 'تمت المزامنة: {n} تقييم.', display: 'العرض على الموقع', enabled: 'عرض قسم «يثقون بنا» في الصفحة الرئيسية', openMaps: 'عرض الملف على Google', back: { connected: 'تم ربط حساب Google. اختاروا الآن المؤسسة.' }, err: { not_configured: 'التكامل غير مُهيّأ على الخادم.', not_connected: 'لا يوجد حساب Google مرتبط.', reconnect_required: 'انتهى تفويض Google أو سُحب: أعيدوا ربط الحساب.', oauth_failed: 'فشل الاتصال بـ Google.', oauth_state: 'انتهت صلاحية رابط الاتصال: أعيدوا المحاولة.', oauth_denied: 'رُفض التفويض على Google.', no_refresh_token: 'لم يمنح Google تفويضًا دائمًا: أزيلوا الوصول من حسابكم ثم أعيدوا الربط.', scope_missing: 'لم يُمنح إذن «Business Profile».', permission_denied: 'لا يملك هذا الحساب صلاحية الوصول إلى هذه المؤسسة.', api_not_enabled: 'واجهة Google Business Profile غير مفعّلة أو الوصول غير معتمد لهذا المشروع.', quota: 'تم بلوغ حصة Google أو لم يُعتمد الوصول بعد (الحصة 0).', location_not_found: 'المؤسسة غير موجودة (أو غير موثّقة) على Google.', location_missing: 'اختاروا المؤسسة أولًا.', network: 'تعذّر الوصول إلى Google حاليًا.', invalid_response: 'ردّ غير متوقع من Google.', google_error: 'خطأ من Google.', internal: 'خطأ داخلي.' } },
     rx: { title: 'الوصفة الطبية', none: 'لا توجد وصفة مرفقة.', received: 'أُرسلت في {date}', open: 'فتح', download: 'تنزيل', delete: 'حذف الوصفة', confirmDelete: 'حذف وصفة الطلب {ref} نهائيًا؟ سيتعيّن على المريض إحضارها يوم الفحص.', private: 'وثيقة طبية سرية: يُسجَّل كل اطلاع في السجل.', badge: 'وصفة مرفقة', pdf: 'PDF', image: 'صورة' },
     req: { title: 'طلبات المواعيد', search: 'بحث', searchPh: 'الاسم أو الهاتف أو المرجع', all: 'الكل', status: 'الحالة', exam: 'الفحص', period: 'التفضيل', from: 'من', to: 'إلى', reset: 'إعادة تعيين', date: 'تاريخ الاستلام', ref: 'المرجع', patient: 'المريض', phone: 'الهاتف', none: 'لا توجد طلبات مطابقة.', count: '{n} طلب', prev: 'السابق', next: 'التالي', page: 'صفحة {p} / {n}', note: 'ملاحظة' },
     detail: { title: 'الطلب {ref}', received: 'استُلم في {date}', lang: 'لغة المريض', note: 'ملاحظة المريض', noNote: 'لا توجد ملاحظة.', status: 'الحالة', staffNote: 'ملاحظة داخلية', staffNotePh: 'مرئية للفريق فقط.', save: 'حفظ الملاحظة', saved: 'تم الحفظ.', whatsapp: 'مراسلة المريض عبر واتساب', call: 'اتصال', delete: 'حذف نهائي', confirmDelete: 'حذف الطلب {ref} نهائيًا؟ لا يمكن التراجع.', handled: 'آخر تحديث بواسطة {name}', expires: 'حذف تلقائي في {date}', close: 'إغلاق', reminder: 'تذكير: لا يُؤكَّد موعد المريض إلا برسالتكم عبر واتساب.', waTemplate: 'السلام عليكم {name}، معكم مركز بنشقرون بخصوص طلبكم {ref} ({exam}).' },
     users: { title: 'الحسابات', add: 'حساب جديد', name: 'الاسم', email: 'البريد الإلكتروني', role: 'الدور', state: 'الحالة', lastLogin: 'آخر دخول', active: 'نشط', inactive: 'معطّل', locked: 'مقفل', mustChange: 'يجب تغيير كلمة المرور', never: 'أبدًا', edit: 'تعديل', resetPw: 'كلمة مرور جديدة', unlock: 'فتح القفل', deactivate: 'تعطيل', activate: 'إعادة التفعيل', create: 'إنشاء الحساب', save: 'حفظ', tempPw: 'كلمة مرور مؤقتة', tempHint: 'تُبلَّغ شفهيًا، ويجب تغييرها عند أول دخول.', generate: 'توليد', copy: 'نسخ', copied: 'تم النسخ', you: 'أنت', cancel: 'إلغاء' },
     audit: { title: 'سجل النشاط', when: 'التاريخ', who: 'المستخدم', action: 'الإجراء', target: 'الهدف', empty: 'لا توجد عناصر.' },
-    actions: { login: 'تسجيل الدخول', login_failed: 'فشل تسجيل الدخول', login_locked: 'رفض الدخول (مقفل)', account_locked: 'قفل الحساب', logout: 'تسجيل الخروج', password_changed: 'تغيير كلمة المرور', request_status: 'تغيير الحالة', request_note: 'تعديل الملاحظة الداخلية', request_deleted: 'حذف طلب', prescription_view: 'الاطلاع على وصفة', prescription_download: 'تنزيل وصفة', prescription_deleted: 'حذف وصفة', user_created: 'إنشاء حساب', user_updated: 'تعديل حساب', user_password_reset: 'إعادة تعيين كلمة المرور' },
+    actions: { login: 'تسجيل الدخول', login_failed: 'فشل تسجيل الدخول', login_locked: 'رفض الدخول (مقفل)', account_locked: 'قفل الحساب', logout: 'تسجيل الخروج', password_changed: 'تغيير كلمة المرور', request_status: 'تغيير الحالة', request_note: 'تعديل الملاحظة الداخلية', request_deleted: 'حذف طلب', prescription_view: 'الاطلاع على وصفة', prescription_download: 'تنزيل وصفة', prescription_deleted: 'حذف وصفة', google_connected: 'ربط Google', google_disconnected: 'فصل Google', google_settings: 'إعدادات تقييمات Google', google_sync: 'مزامنة تقييمات Google', user_created: 'إنشاء حساب', user_updated: 'تعديل حساب', user_password_reset: 'إعادة تعيين كلمة المرور' },
     account: { title: 'حسابي', current: 'كلمة المرور الحالية', new: 'كلمة المرور الجديدة', confirm: 'تأكيد كلمة المرور الجديدة', submit: 'تغيير كلمة المرور', done: 'تم تغيير كلمة المرور، وتم إنهاء الجلسات الأخرى.', forcedTitle: 'اختر كلمة مرورك', forcedLead: 'لتأمين حسابك، استبدل كلمة المرور المؤقتة قبل المتابعة.', policy: '12 حرفًا على الأقل. عبارة مرور طويلة مثالية. تجنّب اسمك أو بريدك الإلكتروني.' },
     errors: { required: 'حقل مطلوب.', invalid: 'قيمة غير صالحة.', too_short: '12 حرفًا على الأقل.', too_long: 'طويل جدًا.', weak: 'كلمة مرور شائعة جدًا.', personal: 'يجب ألا تحتوي على اسمك أو بريدك.', same: 'يجب أن تختلف عن الحالية.', wrong: 'كلمة المرور الحالية غير صحيحة.', mismatch: 'كلمتا المرور غير متطابقتين.', email_taken: 'يوجد حساب بهذا البريد.', last_admin: 'غير ممكن: يجب أن يبقى مدير نشط واحد على الأقل.', cannot_demote_self: 'لا يمكنك سحب صلاحياتك.', forbidden: 'إجراء غير مسموح.', server: 'خطأ في الخادم. أعد المحاولة.', network: 'تعذّر الاتصال. تحقّق من الشبكة.', session_expired: 'انتهت الجلسة: سجّل الدخول من جديد.' },
   },
@@ -110,6 +113,7 @@ const ICON = {
   phone: 'M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
   doc: 'M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zM14 3.5V8h4.5M8.5 12.5h7M8.5 16h5',
   down: 'M12 4v12M7 11l5 5 5-5M5 20h14',
 };
@@ -188,7 +192,7 @@ function route() {
   // Lien reçu dans le message WhatsApp d'un patient : #/r/BK-XXXXXX → fiche de la demande.
   if (page === 'r') return void openByRef(id);
   const isAdmin = state.user.role === 'admin';
-  const views = { '': viewDashboard, requests: viewRequests, users: isAdmin ? viewUsers : null, audit: isAdmin ? viewAudit : null, account: viewAccount };
+  const views = { '': viewDashboard, requests: viewRequests, users: isAdmin ? viewUsers : null, audit: isAdmin ? viewAudit : null, google: isAdmin ? viewGoogle : null, account: viewAccount };
   const view = views[page] ?? viewDashboard;
   renderShell(page in views && views[page] ? page : '', view, id);
 }
@@ -379,6 +383,7 @@ function renderShell(page, view, id) {
     ['requests', 'inbox', t('nav.requests')],
     isAdmin && ['users', 'users', t('nav.users')],
     isAdmin && ['audit', 'list', t('nav.audit')],
+    isAdmin && ['google', 'star', t('nav.google')],
     ['account', 'user', t('nav.account')],
   ].filter(Boolean);
   const nav = h(
@@ -709,6 +714,137 @@ function prescriptionSection(r, reload) {
     h('p', { class: 'muted small' }, t('rx.private')),
   );
   return sec;
+}
+
+
+/* ═════════════════════════ Avis Google ═════════════════════════ */
+/**
+ * Connexion OAuth, choix de l'établissement, synchronisation et affichage. Les avis eux-mêmes ne sont
+ * jamais modifiables : ils sont affichés tels que renvoyés par l'API Google Business Profile.
+ */
+async function viewGoogle(main, back) {
+  let st = await api('GET', '/admin/google');
+  const gErr = (code) => t(`g.err.${code}`) || code;
+  const card = (title, ...children) => h('section', { class: 'card gcard' }, h('h2', { class: 'gcard__title' }, title), ...children);
+  const msg = h('p', { class: 'muted small', role: 'status' });
+
+  function connection() {
+    const state = !st.configured ? t('g.notConfigured') : !st.connected ? t('g.notConnected') : st.connectionSource === 'env' ? t('g.connectedEnv') : t('g.connectedAdmin', { date: fmtDate(st.connectedAt) });
+    const ok = st.configured && st.connected;
+    const items = [h('p', {}, h('span', { class: `pill ${ok ? 'pill--ok' : 'pill--off'}` }, state))];
+    if (!st.configured) items.push(h('p', { class: 'muted' }, t('g.setup')));
+    if (st.redirectUri) items.push(h('p', { class: 'muted small' }, t('g.redirect'), ' ', h('code', {}, st.redirectUri)));
+    if (st.configured) {
+      items.push(
+        h(
+          'div',
+          { class: 'row-actions' },
+          h('button', { class: 'btn btn--primary', type: 'button', onclick: async (e) => {
+            busy(e.currentTarget, true);
+            try {
+              const { url } = await api('GET', '/admin/google/connect');
+              location.href = url; // page de consentement Google
+            } catch (err) {
+              busy(e.currentTarget, false);
+              alert(gErr(err.code));
+            }
+          } }, icon('ext'), st.connected ? t('g.reconnect') : t('g.connect')),
+          st.connectionSource === 'admin'
+            ? h('button', { class: 'btn btn--ghost', type: 'button', onclick: async () => {
+                if (!confirm(t('g.confirmDisconnect'))) return;
+                st = await api('DELETE', '/admin/google/connection');
+                draw();
+              } }, t('g.disconnect'))
+            : null,
+        ),
+      );
+    }
+    return card(t('g.connection'), ...items);
+  }
+
+  function locationCard() {
+    const list = h('div', { class: 'glist' });
+    const current = st.locationTitle
+      ? h('p', {}, h('strong', {}, st.locationTitle), h('span', { class: 'muted small mono' }, ` · accounts/${st.accountId}/locations/${st.locationId}`))
+      : h('p', { class: 'muted' }, t('g.noLocation'));
+    const choose = h('button', { class: 'btn btn--line', type: 'button', disabled: !st.connected || !st.configured, onclick: async (e) => {
+      busy(e.currentTarget, true);
+      list.replaceChildren(h('p', { class: 'muted' }, t('g.loadingLocations')));
+      try {
+        const { items } = await api('GET', '/admin/google/locations');
+        if (!items.length) return list.replaceChildren(h('p', { class: 'muted' }, t('g.noLocations')));
+        const form = h('form', { class: 'glist__form' });
+        for (const l of items) {
+          form.append(h('label', { class: 'glist__item' },
+            h('input', { type: 'radio', name: 'loc', value: `${l.accountId}/${l.locationId}`, checked: l.locationId === st.locationId && l.accountId === st.accountId }),
+            h('span', {}, h('strong', {}, l.title), h('span', { class: 'muted small' }, [l.address, l.accountName].filter(Boolean).join(' · ')))));
+        }
+        form.append(h('button', { class: 'btn btn--primary', type: 'submit' }, t('g.save')));
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const v = form.elements.loc?.value;
+          if (!v) return;
+          const [accountId, locationId] = v.split('/');
+          try {
+            st = await api('PUT', '/admin/google/settings', { accountId, locationId });
+            draw();
+          } catch (err) {
+            alert(gErr(err.code));
+          }
+        });
+        list.replaceChildren(form);
+      } catch (err) {
+        list.replaceChildren(h('p', { class: 'alert' }, gErr(err.code)));
+      } finally {
+        busy(e.currentTarget, false);
+      }
+    } }, t('g.choose'));
+    return card(t('g.location'), current, st.mapsUri ? h('p', {}, h('a', { class: 'link', href: st.mapsUri, target: '_blank', rel: 'noopener noreferrer' }, t('g.openMaps'))) : null, h('div', { class: 'row-actions' }, choose), list);
+  }
+
+  function syncCard() {
+    const c = st.cache;
+    const btn = h('button', { class: 'btn btn--primary', type: 'button', disabled: !st.locationId || !st.connected, onclick: async () => {
+      busy(btn, true);
+      msg.textContent = t('g.syncing');
+      try {
+        const r = await api('POST', '/admin/google/sync');
+        st = r.status;
+        draw(r.result.ok ? t('g.syncOk', { n: r.result.count }) : gErr(r.result.error));
+      } catch (err) {
+        busy(btn, false);
+        msg.textContent = gErr(err.code) || errText(err);
+      }
+    } }, t('g.syncNow'));
+    return card(
+      t('g.sync'),
+      h('p', { class: 'muted small' }, t('g.every', { n: st.syncHours })),
+      h('p', {}, st.lastSuccessAt ? t('g.lastSuccess', { date: fmtDate(st.lastSuccessAt) }) : t('g.never')),
+      st.lastError ? h('p', { class: 'alert' }, t('g.lastError', { date: fmtDate(st.lastErrorAt), msg: gErr(st.lastError) })) : null,
+      h('p', { class: 'muted small' }, c ? t('g.cache', { n: c.reviews, c: c.withComment, r: c.averageRating ?? '—', t: c.totalReviewCount, d: fmtDate(c.expiresAt, { dateStyle: 'long' }) }) : t('g.noCache')),
+      h('div', { class: 'row-actions' }, btn, msg),
+    );
+  }
+
+  function displayCard() {
+    const box = h('input', { type: 'checkbox', checked: st.enabled, id: 'g-enabled', onchange: async () => {
+      try {
+        st = await api('PUT', '/admin/google/settings', { enabled: box.checked });
+      } catch (err) {
+        box.checked = !box.checked;
+        alert(errText(err));
+      }
+    } });
+    return card(t('g.display'), h('label', { class: 'check', for: 'g-enabled' }, box, h('span', {}, t('g.enabled'))));
+  }
+
+  function draw(note) {
+    msg.textContent = note ?? '';
+    const banner = back === 'connected' ? h('p', { class: 'hint-box' }, t('g.back.connected')) : back ? h('p', { class: 'alert' }, gErr(back)) : null;
+    back = null;
+    main.replaceChildren(pageHead(t('g.title')), h('p', { class: 'muted gintro' }, t('g.intro')), banner ?? '', connection(), locationCard(), syncCard(), displayCard());
+  }
+  draw();
 }
 
 /* ═════════════════════════ Comptes ═════════════════════════ */

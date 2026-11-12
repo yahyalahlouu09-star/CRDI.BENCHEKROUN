@@ -2,6 +2,7 @@ import { reducedMotion } from './util.js';
 import { initTour } from './tour.js';
 import { initBooking } from './booking.js';
 import { initFilm } from './film.js';
+import { initReviews } from './reviews.js';
 
 document.documentElement.classList.add('js');
 
@@ -160,4 +161,5 @@ initParallax();
 initToc();
 initTour();
 initFilm();
+initReviews();
 initBooking();

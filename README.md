@@ -235,6 +235,52 @@ Le test de bout en bout démarre sa propre instance de l'API et vérifie notamme
 6. Sauvegarder chaque jour la base (`mongodump` avec l'utilisateur root) et conserver la clé de chiffrement **ailleurs**.
 7. Déclarer le site dans Google Search Console (`/sitemap.xml`) et créer ou mettre à jour la fiche Google Business Profile du centre (même nom, adresse, téléphone que sur le site).
 
+## Avis Google
+
+La section « Ils nous font confiance » affiche les **vrais avis** de la fiche Google du centre, obtenus par
+l'API officielle Google Business Profile. Elle n'utilise ni scraping, ni API non officielle, et n'invente aucun avis.
+Tant que l'intégration n'est pas active, la section affiche seulement le lien `googleReviewsUrl` de `center.config.js`
+s'il est renseigné ; sinon, elle reste masquée.
+
+**API utilisées** (autorisation OAuth `https://www.googleapis.com/auth/business.manage`) :
+
+| Rôle | Appel |
+| --- | --- |
+| Comptes | `GET mybusinessaccountmanagement.googleapis.com/v1/accounts` |
+| Établissements | `GET mybusinessbusinessinformation.googleapis.com/v1/accounts/{id}/locations?readMask=…` |
+| Avis, note moyenne, total | `GET mybusiness.googleapis.com/v4/accounts/{id}/locations/{id}/reviews` (50 par page) |
+
+**Ce que Google exige avant que cela fonctionne** (rien ne peut être contourné côté site) :
+
+1. Une fiche Google Business Profile **vérifiée et active depuis plus de 60 jours**, dont vous êtes propriétaire ou gestionnaire.
+2. Un projet **Google Cloud** : noter son *numéro de projet*.
+3. **Demander l'accès à l'API** : formulaire de contact Google Business Profile API → *Application for Basic API Access*,
+   avec l'adresse e-mail propriétaire ou gestionnaire de la fiche et le numéro de projet. Tant que la demande n'est pas
+   acceptée, le quota vaut **0** : l'administration affiche alors « accès à l'API pas encore approuvé ».
+4. Après acceptation, activer dans Google Cloud : *My Business Account Management API*, *My Business Business Information API*
+   et *Google My Business API* (avis).
+5. *APIs & Services → Credentials* : créer un identifiant OAuth de type **Application Web**, avec pour URI de redirection
+   autorisée `https://<votre-site>/api/google/oauth/callback`. Configurer l'écran de consentement OAuth.
+6. Renseigner sur le serveur `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `GOOGLE_REDIRECT_URI` (voir `.env.example`).
+7. Dans l'administration, menu **Avis Google** (administrateurs) : *Connecter le compte Google*, puis *Choisir
+   l'établissement*. La première synchronisation démarre aussitôt.
+
+**Fonctionnement**
+
+- Les patients ne déclenchent **jamais** d'appel à Google. Le site lit une copie en base (`review_cache`), renouvelée
+  automatiquement toutes les `REVIEWS_SYNC_HOURS` heures (12 par défaut) ou à la demande (*Synchroniser maintenant*).
+- Les règles de l'API Google limitent la conservation à **30 jours** : la copie expire d'elle-même, et chaque
+  synchronisation la remplace entièrement (un avis retiré de Google disparaît du site).
+- La note moyenne et le nombre total d'avis sont ceux **fournis par Google**, jamais recalculés. Les avis avec texte sont
+  affichés du plus récent au plus ancien, **sans tri ni filtre selon la note**. Aucun avis ne peut être modifié dans
+  l'administration ; on peut seulement masquer toute la section.
+- Si Google est indisponible (réseau, quota, autorisation retirée), l'erreur est affichée dans l'administration et la
+  dernière copie valide reste visible.
+- Sécurité : le secret OAuth reste sur le serveur ; le jeton de rafraîchissement est chiffré (AES-256-GCM) en base,
+  le jeton d'accès n'est gardé qu'en mémoire. Aucun jeton n'est renvoyé par l'API ni écrit dans les journaux. La connexion
+  est protégée par un `state` à usage unique, et chaque action d'administration est journalisée.
+- Test sans compte Google : `npm run test:e2e:google`. Il utilise un simulateur local des API Google, au format documenté.
+
 ## Hébergement sur Render (le plus simple)
 
 Le site seul est déjà publié sur Vercel, mais **sans serveur** : les demandes ne sont pas enregistrées et le dépôt

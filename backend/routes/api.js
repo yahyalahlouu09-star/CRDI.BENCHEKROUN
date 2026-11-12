@@ -8,6 +8,7 @@ import { apiNotFound } from '../middleware/error.js';
 import { createRequest } from '../controllers/requests.js';
 import { deletePrescription, readPrescription, uploadPrescription } from '../controllers/prescriptions.js';
 import { ACCEPTED_MIME, MAX_BYTES } from '../utils/prescriptionFile.js';
+import { adminGoogle, publicReviews } from './reviews.js';
 import { changePassword, login, logout, me } from '../controllers/auth.js';
 import { deleteRequest, getRequest, listRequests, stats, updateRequest } from '../controllers/adminRequests.js';
 import { createUser, listAudit, listUsers, setUserPassword, updateUser } from '../controllers/users.js';
@@ -28,6 +29,9 @@ api.post(
   express.raw({ type: ACCEPTED_MIME, limit: MAX_BYTES }),
   h(uploadPrescription),
 );
+
+// Avis Google (lecture de la copie en base) et retour de connexion OAuth.
+api.use(publicReviews);
 
 /* ── Authentification ───────────────────────────────────── */
 api.post('/auth/login', loginLimiter, h(login));
@@ -50,6 +54,7 @@ admin.post('/users', requireRole('admin'), h(createUser));
 admin.patch('/users/:id', requireRole('admin'), h(updateUser));
 admin.post('/users/:id/password', requireRole('admin'), h(setUserPassword));
 admin.get('/audit', requireRole('admin'), h(listAudit));
+admin.use(adminGoogle);
 api.use('/admin', admin);
 
 api.use(apiNotFound);

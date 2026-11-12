@@ -28,6 +28,13 @@ export default {
   phone: null,
   email: null,
 
+  /**
+   * Avis Google — lien officiel vers les avis du centre (Google Maps ou fiche Google), affiché aux patients
+   * (« Voir tous les avis sur Google »), et utilisé seul si les avis ne peuvent pas être chargés.
+   * Les avis eux-mêmes viennent de l'API Google Business Profile : voir README → « Avis Google ».
+   */
+  googleReviewsUrl: null,
+
   /** Page Instagram du centre (null = masquée). */
   instagram: 'https://www.instagram.com/crdibenchekroun/',
 

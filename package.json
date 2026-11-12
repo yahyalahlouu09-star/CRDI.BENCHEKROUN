@@ -16,6 +16,7 @@
     "start": "NODE_ENV=production node --env-file-if-exists=.env backend/server.js",
     "test": "node --test backend/tests/*.test.js frontend/tests/*.test.js",
     "test:e2e": "node --env-file-if-exists=.env backend/tests/e2e.js",
+    "test:e2e:google": "node --env-file-if-exists=.env backend/tests/e2e-google.js",
     "admin:create": "node --env-file-if-exists=.env backend/scripts/admin.js create",
     "admin:reset": "node --env-file-if-exists=.env backend/scripts/admin.js reset"
   },
