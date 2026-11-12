@@ -1,6 +1,7 @@
 import { reducedMotion } from './util.js';
 import { initTour } from './tour.js';
 import { initBooking } from './booking.js';
+import { initFilm } from './film.js';
 
 document.documentElement.classList.add('js');
 
@@ -8,7 +9,10 @@ document.documentElement.classList.add('js');
 function initHeader() {
   const header = document.querySelector('[data-header]');
   if (!header) return;
-  const update = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  // Au-dessus de la visite filmée, l'en-tête reste transparent (comme sur une photo d'ouverture).
+  const film = document.querySelector('[data-film]');
+  const update = () =>
+    header.classList.toggle('is-scrolled', window.scrollY > 24 && !(film && film.getBoundingClientRect().bottom > header.offsetHeight));
   update();
   window.addEventListener('scroll', update, { passive: true });
 }
@@ -155,4 +159,5 @@ initFab();
 initParallax();
 initToc();
 initTour();
+initFilm();
 initBooking();

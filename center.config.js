@@ -128,15 +128,28 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
   ],
 
   /**
-   * PHOTOS — remplacer une image sans toucher au code :
-   *   1. déposer le nouveau fichier dans frontend/public/images/ (JPG, PNG ou WEBP, la plus grande définition possible) ;
-   *   2. mettre à jour `file` ci-dessous ;
-   *   3. ajuster si besoin `focus` (point qui reste visible quand l'image est recadrée, en % largeur/hauteur),
-   *      `crop` (zone conservée, en %) et la position des `hotspots` (en % de l'image recadrée) ;
-   *   4. `npm run build` : les tailles optimisées (WebP, plusieurs largeurs) sont générées automatiquement.
+   * ─── PHOTOS ────────────────────────────────────────────────────────────────
+   * Deux tables : `photos` (les fichiers disponibles) et `placements` (où chacun apparaît).
    *
-   * `illustration: true` affiche un badge « Illustration » : à utiliser pour toute image qui n'est pas
-   * une photographie réelle du centre. À retirer quand une vraie photo la remplace.
+   * AJOUTER OU REMPLACER UNE PHOTO — sans toucher au code ni au design :
+   *   1. déposer le fichier dans frontend/public/images/ (JPG, PNG ou WEBP, la plus grande définition possible) ;
+   *   2. le déclarer ci-dessous dans `photos` (ou changer le `file` d'une photo existante) ;
+   *   3. le placer : dans `placements`, mettre son nom en face de l'emplacement voulu ;
+   *   4. `npm run build` : tailles optimisées (WebP), aperçu flouté et image de partage sont générés automatiquement.
+   *
+   * Réglages d'une photo :
+   *   - `focus`  : point qui reste visible quand l'image est recadrée par le design (en % largeur / hauteur) ;
+   *   - `crop`   : zone conservée du fichier d'origine (en %), pour retirer un élément indésirable ;
+   *   - `views`  : recadrages nommés tirés de la même photo, utilisables comme photos à part entière
+   *                (« reception:lounge ») — pour montrer plusieurs plans réels d'un même lieu ;
+   *   - `hotspots` : repères interactifs de la visite (position en % de l'image recadrée) ;
+   *   - `alt`    : texte alternatif par langue { fr, ar, en } (sinon : fichiers de traduction, rubrique `photos`) ;
+   *   - `illustration: true` : affiche un badge « Illustration ». Obligatoire pour toute image qui n'est pas
+   *     une photographie réelle du centre ; à retirer quand une vraie photo la remplace.
+   *
+   * Basse définition : une photo de moins de 900 px de large (après recadrage) n'est jamais étirée dans
+   * les grandes scènes de la visite : elle y est présentée en arche, sur un fond flou tiré d'elle-même.
+   * Une photo haute définition qui la remplace passe automatiquement en plein cadre.
    */
   photos: {
     reception: {
@@ -145,14 +158,26 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       crop: { x: 12, y: 0, w: 88, h: 93 },
       focus: { x: 40, y: 50 },
       hotspots: [{ x: 26, y: 46, link: 'book', label: 'tour.hs.reception' }],
+      views: {
+        // Salon d'attente : chaises, plante et mur courbe (cadrage vertical).
+        lounge: { crop: { x: 52, y: 8, w: 48, h: 85 }, focus: { x: 50, y: 60 } },
+        // Comptoir d'accueil et enseigne complète.
+        desk: { crop: { x: 6, y: 14, w: 42, h: 62 }, focus: { x: 50, y: 45 } },
+        // Panorama : enseigne, comptoir et salon d'attente sur une seule bande (format 2:1).
+        panorama: { crop: { x: 10, y: 15, w: 90, h: 60 }, focus: { x: 45, y: 50 } },
+      },
     },
     mri: {
-      file: 'mri.webp',
+      file: 'irm.jpg',
+      enhance: true,
       focus: { x: 52, y: 58 },
       hotspots: [{ x: 50, y: 52, link: 'exam:mri', label: 'tour.hs.mri' }],
     },
     mammo: {
-      file: 'mammo.webp',
+      file: 'mammographie.jpg',
+      enhance: true,
+      // Recadrage : retire le carton visible sur le bord gauche.
+      crop: { x: 3, y: 0, w: 97, h: 100 },
       focus: { x: 40, y: 45 },
       hotspots: [{ x: 47, y: 30, link: 'exam:mammo', label: 'tour.hs.mammo' }],
     },
@@ -162,11 +187,33 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       focus: { x: 45, y: 45 },
     },
     building: {
-      file: 'exterior.webp',
-      // Image fournie marquée « Contenu généré par l'IA » : présentée comme illustration.
+      file: 'facade.jpg',
+      enhance: true,
+      // Même prise de vue que l'image précédente, marquée « Contenu généré par l'IA » : présentée comme
+      // illustration. Retirer cette ligne seulement s'il s'agit d'une photographie réelle non retouchée.
       illustration: true,
-      crop: { x: 0, y: 0, w: 100, h: 92 },
-      focus: { x: 45, y: 55 },
+      crop: { x: 0, y: 4, w: 100, h: 88 },
+      focus: { x: 50, y: 36 },
+    },
+    ct: {
+      file: 'scanner.jpg',
+      enhance: true,
+      focus: { x: 62, y: 62 },
+    },
+    xray: {
+      file: 'radiographie.jpg',
+      enhance: true,
+      focus: { x: 42, y: 58 },
+    },
+    panoramic: {
+      file: 'panoramique.jpg',
+      enhance: true,
+      focus: { x: 40, y: 50 },
+    },
+    care: {
+      file: 'salle-soins.jpg',
+      enhance: true,
+      focus: { x: 55, y: 62 },
     },
     doctor: {
       file: 'doctor.jpg',
@@ -174,6 +221,90 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       crop: { x: 0, y: 0, w: 100, h: 91 },
       focus: { x: 64, y: 38 },
     },
+  },
+
+  /**
+   * EMPLACEMENTS — quelle photo apparaît où. Valeur : nom d'une photo (« mri ») ou d'un recadrage (« reception:desk »).
+   * Les photos des examens se règlent dans `exams` (champ `photo`).
+   * Le format de chaque emplacement est fixé par le design ; `focus` décide de ce qui reste visible.
+   */
+  placements: {
+    // Accueil
+    'home.hero': 'reception', //          plein écran, sous le titre (paysage, très grand)
+    'home.intro': 'reception:lounge', //  « Le centre » : grande arche (portrait)
+    'home.introDetail': 'sign', //        « Le centre » : vignette posée sur l'arche (carré)
+    'home.doctor': 'doctor', //           encart médecin (portrait en arche)
+    'home.access': 'building', //         « Nous rendre visite » (portrait en arche)
+    // Visite en photos de l'accueil, une scène par lieu (ordre : `tour` ci-dessous)
+    'tour.building': 'building',
+    'tour.reception': 'reception',
+    'tour.ct': 'ct',
+    'tour.mri': 'mri',
+    'tour.xray': 'xray',
+    'tour.mammo': 'mammo',
+    'tour.panoramic': 'panoramic',
+    'tour.care': 'care',
+    'tour.doctor': 'doctor',
+    // Page médecin
+    'doctor.portrait': 'doctor', //       portrait en arche, en tête de page
+    'doctor.band': 'reception:panorama', // bandeau panoramique sous le parcours (format 2:1)
+    // Page contact
+    'contact.hero': 'reception:desk', //  en tête de page (portrait en arche)
+    'contact.side': 'building', //        sous la carte (portrait)
+  },
+
+  /**
+   * Visite en photos (page d'accueil, tant que `film.src` est vide) : ordre des scènes.
+   * Chaque scène a sa photo (`placements` → 'tour.<scène>') et ses textes (`home.tour.scenes.<scène>`
+   * dans les fichiers de traduction). Retirer une ligne retire la scène.
+   */
+  tour: ['building', 'reception', 'ct', 'mri', 'xray', 'mammo', 'panoramic', 'care', 'doctor'],
+
+  /**
+   * ─── VISITE FILMÉE ─────────────────────────────────────────────────────────
+   * Une seule vidéo continue du centre, pilotée par le défilement : la page s'ouvre sur sa première image
+   * (l'extérieur), chaque tour de molette avance dans le centre, remonter la page rembobine.
+   *
+   * Tant que `src` vaut null, la page d'accueil garde la visite en photos (rien n'est cassé ni vide).
+   *
+   * METTRE LA VIDÉO EN LIGNE :
+   *   1. préparer le fichier : `npm run video:prepare -- chemin/vers/visite.mov`
+   *      (nécessite ffmpeg — `brew install ffmpeg`). Le script produit, dans frontend/public/videos/ :
+   *        - visite.mp4        1920 px, une image clé toutes les 6 images : défilement image par image fluide ;
+   *        - visite-mobile.mp4 1280 px, plus léger, pour les téléphones ;
+   *      et affiche la durée de la vidéo, utile pour régler `scenes` ci-dessous ;
+   *   2. renseigner `src` (et `srcMobile`) ci-dessous ;
+   *   3. caler les `scenes` sur la vidéo (secondes) ; leurs textes sont dans frontend/src/i18n/*.js
+   *      (rubrique `home.film.scenes.<id>`) ;
+   *   4. `npm run build`.
+   */
+  film: {
+    /** Fichier dans frontend/public/videos/ (MP4 H.264). null = visite en photos. */
+    src: null,
+    /** Version allégée pour les écrans de moins de 960 px (facultatif). */
+    srcMobile: null,
+    /** Image affichée pendant le chargement : idéalement la première image de la vidéo (photo ou emplacement). */
+    poster: 'home.hero',
+    /** Longueur du parcours au défilement, en hauteurs d'écran pour toute la vidéo (4 à 8 conseillé). */
+    scrollScreens: 6,
+    /**
+     * Mode sur téléphone et tablette : 'play' (lecture classique avec chapitres, recommandé : la synchronisation
+     * au défilement est exigeante pour les téléphones) ou 'scroll' (même expérience que sur ordinateur).
+     * Les visiteurs qui ont activé « réduire les animations » ont toujours la lecture classique.
+     */
+    mobile: 'play',
+    /**
+     * Moments de la vidéo (en secondes) où s'affichent les textes de la visite, dans l'ordre chronologique.
+     * Chaque texte reste affiché jusqu'au moment suivant. Pour ajouter un moment : une ligne ici
+     * + ses textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
+     */
+    scenes: [
+      { id: 'welcome', at: 0 },
+      { id: 'reception', at: 8 },
+      { id: 'rooms', at: 18 },
+      { id: 'equipment', at: 28 },
+      { id: 'expertise', at: 40 },
+    ],
   },
 
   /** Durée de conservation des demandes de rendez-vous avant suppression automatique (jours). */

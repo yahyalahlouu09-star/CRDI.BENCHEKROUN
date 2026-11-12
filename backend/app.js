@@ -47,7 +47,7 @@ export function createApp() {
       dotfiles: 'ignore',
       setHeaders(res, filePath) {
         const rel = path.relative(DIST, filePath).split(path.sep).join('/');
-        if (/^(assets|images)\//.test(rel)) res.setHeader('Cache-Control', `public, max-age=${YEAR}, immutable`);
+        if (/^(assets|images|videos)\//.test(rel)) res.setHeader('Cache-Control', `public, max-age=${YEAR}, immutable`);
         else if (rel.startsWith('fonts/')) res.setHeader('Cache-Control', `public, max-age=${30 * 24 * 3600}`);
         else if (rel.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
         else res.setHeader('Cache-Control', 'public, max-age=86400');

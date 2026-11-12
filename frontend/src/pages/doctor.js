@@ -1,5 +1,5 @@
 import { html } from '../lib/html.js';
-import { photo } from '../lib/photo.js';
+import { photo, illustrationBadge } from '../lib/photo.js';
 import { breadcrumbLd, doctorLd } from '../lib/seo.js';
 import { icon } from '../lib/icons.js';
 import { layout } from '../partials/layout.js';
@@ -15,7 +15,7 @@ export default function doctorPage(ctx) {
   <section class="page-hero page-hero--doctor" aria-labelledby="page-title">
     <div class="container page-hero__grid page-hero__grid--doctor">
       <figure class="page-hero__figure">
-        <div class="frame frame--portal frame--reveal">${photo(ctx, 'doctor', { sizes: '(min-width: 960px) 34vw, 80vw', eager: true, priority: true })}</div>
+        <div class="frame frame--portal frame--reveal">${photo(ctx, 'doctor.portrait', { sizes: '(min-width: 960px) 34vw, 80vw', eager: true, priority: true })}</div>
       </figure>
       <div class="page-hero__text">
         ${breadcrumb(ctx, [[d.nav.homeShort, home], [d.nav.doctor, null]])}
@@ -58,6 +58,13 @@ export default function doctorPage(ctx) {
     </div>
   </section>
 
+  <section class="band" aria-label="${p.bandCaption}">
+    <figure class="container band__figure" data-reveal>
+      <div class="frame band__frame">${photo(ctx, 'doctor.band', { sizes: '(min-width: 1280px) 1200px, 100vw' })}${illustrationBadge(ctx, 'doctor.band')}</div>
+      <figcaption class="caption band__caption"><span class="band__line" aria-hidden="true"></span>${p.bandCaption}</figcaption>
+    </figure>
+  </section>
+
   ${ctaBand(ctx, { title: p.ctaTitle, text: p.ctaText })}
 </main>`;
 
@@ -66,7 +73,7 @@ export default function doctorPage(ctx) {
     meta: {
       title: d.meta.doctor.title,
       description: d.meta.doctor.description,
-      ogImage: 'doctor',
+      ogImage: 'doctor.portrait',
       jsonLd: [doctorLd(ctx), breadcrumbLd(ctx, [[d.meta.siteName, home], [center.doctor.name, ctx.url(ctx.page)]])],
     },
     body,

@@ -4,6 +4,12 @@ import { raw } from './html.js';
 const PATHS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.4"/>',
+  // Coupe d'imagerie : cercle et lignes de balayage (examens).
+  scan: '<circle cx="12" cy="12" r="8.5"/><path d="M7 9.5h10M6 12h12M7 14.5h10"/>',
+  chat: '<path d="M4.5 18.5V6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   menu: '<path d="M4 8h16M4 16h16"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',

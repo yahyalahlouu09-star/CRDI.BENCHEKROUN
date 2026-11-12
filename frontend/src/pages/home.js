@@ -1,9 +1,10 @@
 import { html, fmt, get, lines } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
-import { photo, illustrationBadge } from '../lib/photo.js';
+import { photo, photoData, isFullBleed, illustrationBadge } from '../lib/photo.js';
 import { clinicLd, doctorLd, websiteLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
 import { mapFrame } from './shared.js';
+import { film } from './film.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -20,8 +21,9 @@ function action(ctx, link, label, { primary = false, exam } = {}) {
   return html`<a class="${cls}" href="${link}"><span>${label}</span>${icon('arrow', { size: 18, cls: 'icon--flip' })}</a>`;
 }
 
-function hotspots(ctx, slot) {
-  const hs = ctx.center.photos[slot]?.hotspots ?? [];
+function hotspots(ctx, ref) {
+  const slot = photoData(ctx, ref).id;
+  const hs = photoData(ctx, ref).hotspots;
   return hs.map((h, i) => {
     const t = get(ctx.d.home, h.label); // ex. 'tour.hs.mri' → d.home.tour.hs.mri
     if (!t) throw new Error(`Texte de repère introuvable : home.${h.label}`);
@@ -41,22 +43,32 @@ function hotspots(ctx, slot) {
 function scenes(ctx) {
   const { d, center } = ctx;
   const sc = d.home.tour.scenes;
-  const examUrl = (id) => ctx.url({ id: 'exam', exam: center.exams.find((e) => e.id === id) });
-  const list = [
-    { key: 'building', slot: 'building', actions: [[ctx.url({ id: 'contact' }), sc.building.cta, {}]] },
-    { key: 'reception', slot: 'reception', actions: [['book', sc.reception.cta, { primary: true }]] },
-    { key: 'mri', slot: 'mri', actions: [['book', d.exams.mri.bookCta, { primary: true, exam: 'mri' }], [examUrl('mri'), sc.mri.cta, {}]] },
-    { key: 'mammo', slot: 'mammo', actions: [['book', d.exams.mammo.bookCta, { primary: true, exam: 'mammo' }], [examUrl('mammo'), sc.mammo.cta, {}]] },
-    { key: 'doctor', slot: 'doctor', actions: [['book', d.common.bookCta, { primary: true }], [ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]] },
-  ].filter((s) => !['mri', 'mammo'].includes(s.key) || center.exams.some((e) => e.id === s.key));
+  // Scènes dans l'ordre de center.config.js → tour. Boutons : examen publié → demande + page de l'examen ;
+  // bâtiment → contact ; médecin → page du médecin ; autre lieu → demande de rendez-vous.
+  const list = (center.tour ?? []).map((key) => {
+    if (!sc[key]) throw new Error(`Texte manquant : home.tour.scenes.${key} (${ctx.lang})`);
+    const exam = center.exams.find((e) => e.id === key);
+    const actions = exam
+      ? [['book', d.exams[key].bookCta, { primary: true, exam: key }], [ctx.url({ id: 'exam', exam }), sc[key].cta, {}]]
+      : key === 'building'
+        ? [[ctx.url({ id: 'contact' }), sc.building.cta, {}]]
+        : key === 'doctor'
+          ? [['book', d.common.bookCta, { primary: true }], [ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]]
+          : [['book', sc[key].cta ?? d.common.bookCta, { primary: true }]];
+    return { key, actions, place: `tour.${key}` };
+  });
   const total = pad(list.length);
 
-  return html`${list.map(
-    (s, i) => html`<article class="scene" id="scene-${s.key}" data-scene="${s.key}" data-name="${sc[s.key].name}" aria-labelledby="scene-${s.key}-title">
-      <figure class="scene__figure scene__figure--${s.slot}" data-figure>
-        ${photo(ctx, s.slot, { sizes: '(min-width: 960px) 58vw, 100vw', cls: 'scene__img' })}
-        ${hotspots(ctx, s.slot)}
-        ${illustrationBadge(ctx, s.slot)}
+  return html`${list.map((s, i) => {
+    // Photo en basse définition et sans repère : présentée en arche sur un fond flou tiré d'elle-même,
+    // plutôt qu'étirée. Une photo HD qui la remplace repasse automatiquement en plein cadre.
+    const framed = !isFullBleed(ctx, s.place) && !photoData(ctx, s.place).hotspots.length;
+    return html`<article class="scene" id="scene-${s.key}" data-scene="${s.key}" data-name="${sc[s.key].name}" aria-labelledby="scene-${s.key}-title">
+      <figure class="scene__figure scene__figure--${s.key}${framed ? ' scene__figure--framed' : ''}" data-figure>
+        ${framed ? photo(ctx, s.place, { sizes: '30vw', cls: 'scene__backdrop', alt: '' }) : ''}
+        ${photo(ctx, s.place, { sizes: framed ? '(min-width: 960px) 30vw, 70vw' : '(min-width: 960px) 58vw, 100vw', cls: 'scene__img' })}
+        ${hotspots(ctx, s.place)}
+        ${illustrationBadge(ctx, s.place)}
       </figure>
       <div class="scene__text">
         <p class="scene__index"><span>${pad(i + 1)}</span><span class="scene__total">/ ${total}</span><span class="scene__name">${sc[s.key].name}</span></p>
@@ -65,18 +77,17 @@ function scenes(ctx) {
         <dl class="meta">${sc[s.key].meta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
         <div class="scene__actions">${s.actions.map(([link, label, opts]) => action(ctx, link, label, opts))}</div>
       </div>
-    </article>`,
-  )}`;
+    </article>`;
+  })}`;
 }
 
 export default function home(ctx) {
   const { d, center } = ctx;
   const h = d.home;
 
-  const body = html`<main id="main">
-  <section class="hero" aria-labelledby="hero-title">
+  const heroHtml = html`  <section class="hero" aria-labelledby="hero-title">
     <div class="hero__media">
-      ${photo(ctx, 'reception', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
+      ${photo(ctx, 'home.hero', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__scan" aria-hidden="true"></div>
       <div class="hero__grid" aria-hidden="true"></div>
@@ -94,9 +105,9 @@ export default function home(ctx) {
       <dl class="hero__facts">${h.hero.facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
       <a class="hero__scroll" href="#centre"><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
     </div>
-  </section>
+  </section>`;
 
-  <section class="section intro" id="centre" aria-labelledby="intro-title">
+  const introHtml = html`  <section class="section intro" id="centre" aria-labelledby="intro-title">
     <div class="container intro__grid">
       <div class="intro__text">
         ${eyebrow(1, h.intro.eyebrow)}
@@ -106,14 +117,18 @@ export default function home(ctx) {
           ([k, v], i) => html`<li class="pillars__item" data-reveal><span class="pillars__n">${pad(i + 1)}</span><h3 class="pillars__title">${k}</h3><p>${v}</p></li>`,
         )}</ol>
       </div>
-      <figure class="intro__figure" data-reveal>
-        <div class="frame frame--arch" data-parallax>${photo(ctx, 'sign', { sizes: '(min-width: 960px) 34vw, 90vw' })}</div>
-        <figcaption class="caption">${h.intro.caption}</figcaption>
+      <figure class="intro__figure compo" data-reveal>
+        <div class="compo__stage">
+          <div class="frame frame--arch compo__main" data-parallax>${photo(ctx, 'home.intro', { sizes: '(min-width: 960px) 30vw, 72vw' })}${illustrationBadge(ctx, 'home.intro')}</div>
+          <div class="frame compo__detail">${photo(ctx, 'home.introDetail', { sizes: '(min-width: 960px) 16vw, 42vw' })}${illustrationBadge(ctx, 'home.introDetail')}</div>
+          <span class="compo__arc" aria-hidden="true"></span>
+        </div>
+        <figcaption class="caption compo__caption">${h.intro.caption}</figcaption>
       </figure>
     </div>
-  </section>
+  </section>`;
 
-  <section class="tour" id="visite" aria-labelledby="tour-title" data-tour>
+  const tourHtml = html`  <section class="tour" id="visite" aria-labelledby="tour-title" data-tour>
     <div class="container tour__head">
       ${eyebrow(2, h.tour.eyebrow, 'eyebrow--light')}
       <h2 class="section-title section-title--light" id="tour-title" data-reveal>${h.tour.title}</h2>
@@ -130,7 +145,13 @@ export default function home(ctx) {
       </div>
       <div class="tour__scenes">${scenes(ctx)}</div>
     </div>
-  </section>
+  </section>`;
+
+  const body = html`<main id="main">
+${ctx.film ? html`${film(ctx)}
+${introHtml}` : html`${heroHtml}
+${introHtml}
+${tourHtml}`}
 
   <section class="section exams" id="examens" aria-labelledby="exams-title">
     <div class="container">
@@ -195,7 +216,7 @@ export default function home(ctx) {
   <section class="section doctor-teaser" aria-labelledby="doctor-title">
     <div class="container doctor-teaser__grid">
       <figure class="doctor-teaser__figure" data-reveal>
-        <div class="frame frame--portal">${photo(ctx, 'doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
+        <div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
       </figure>
       <div class="doctor-teaser__text">
         ${eyebrow(5, h.doctor.eyebrow)}
@@ -230,18 +251,18 @@ export default function home(ctx) {
         </div>
       </div>
       <figure class="access__figure" data-reveal>
-        <div class="frame frame--tall">${photo(ctx, 'building', { sizes: '(min-width: 960px) 36vw, 90vw' })}${illustrationBadge(ctx, 'building')}</div>
+        <div class="frame frame--tall">${photo(ctx, 'home.access', { sizes: '(min-width: 960px) 36vw, 90vw' })}${illustrationBadge(ctx, 'home.access')}</div>
       </figure>
     </div>
   </section>
 </main>`;
 
   return layout(ctx, {
-    bodyClass: 'page-home has-hero',
+    bodyClass: ctx.film ? 'page-home has-hero has-film' : 'page-home has-hero',
     meta: {
       title: d.meta.home.title,
       description: d.meta.home.description,
-      ogImage: 'reception',
+      ogImage: 'home.hero',
       jsonLd: [clinicLd(ctx), doctorLd(ctx), websiteLd(ctx)],
     },
     body,

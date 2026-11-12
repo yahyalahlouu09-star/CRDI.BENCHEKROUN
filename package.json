@@ -11,6 +11,7 @@
     "db:up": "docker compose up -d mongo",
     "db:down": "docker compose down",
     "build": "node frontend/build.js",
+    "video:prepare": "node scripts/prepare-video.js",
     "dev": "node scripts/dev.js",
     "start": "NODE_ENV=production node --env-file-if-exists=.env backend/server.js",
     "test": "node --test backend/tests/*.test.js frontend/tests/*.test.js",

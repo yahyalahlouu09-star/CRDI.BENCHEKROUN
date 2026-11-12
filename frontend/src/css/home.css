@@ -150,7 +150,36 @@
 .pillars__n { font-family: var(--f-mono); font-size: var(--fs-xs); color: var(--brand); }
 .pillars__title { margin-top: var(--s-2); font-family: var(--f-display); font-size: var(--fs-lg); }
 .pillars__item p { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--text-2); }
-.intro__figure { width: 100%; max-width: 30rem; justify-self: center; }
+.intro__figure { width: 100%; max-width: 32rem; justify-self: center; }
+/* Composition : grande arche (un lieu) + vignette posée dessus (un détail), comme une planche d'architecte. */
+.compo { display: grid; }
+.compo__stage { position: relative; }
+.compo__main { width: 80%; margin-inline-start: auto; }
+.compo__detail {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -1.5rem;
+  z-index: 2;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: var(--r-md);
+  outline: 0.4rem solid var(--ivory);
+  box-shadow: var(--shadow-3);
+}
+.compo__detail > .ph { position: absolute; inset: 0; }
+/* Arc fin qui prolonge la courbe de l'arche (rappel des murs courbes de l'accueil). */
+.compo__arc {
+  position: absolute;
+  top: -1.25rem;
+  inset-inline-end: -1.25rem;
+  width: calc(80% + 2.5rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
+  pointer-events: none;
+}
+.compo__caption { width: 80%; margin-inline-start: auto; margin-top: calc(1.5rem + var(--s-4)); }
 @media (min-width: 720px) {
   .pillars { grid-template-columns: repeat(3, 1fr); }
   .pillars__item { border-bottom: 0; padding-inline-end: var(--s-5); }
@@ -294,18 +323,36 @@
 .stage__rail button.is-done::before { background: rgb(255 255 255 / 0.7); }
 .stage__rail button[aria-current='step']::before { background: var(--lumen); box-shadow: 0 0 10px rgb(143 227 178 / 0.8); }
 .stage__frame .badge-illustration { z-index: 7; }
-/* Portrait du médecin : présenté dans une arche (photo actuelle en basse définition). */
-.stage__frame .scene__figure--doctor { background: radial-gradient(ellipse 60% 55% at 50% 45%, rgb(143 227 178 / 0.16), transparent 70%), var(--ink-2); }
-.stage__frame .scene__figure--doctor > .ph {
+/* Photo en basse définition (moins de 900 px) : arche nette sur un fond flou tiré de la même photo,
+   plutôt qu'une image étirée. Une photo HD la remplace en plein cadre sans changement de code. */
+.scene__figure--framed { background: var(--ink-2); }
+.scene__figure--framed > .scene__backdrop {
+  filter: blur(28px) saturate(1.1) brightness(0.55);
+  transform: scale(1.25);
+}
+.scene__figure--framed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, rgb(143 227 178 / 0.14), transparent 70%), linear-gradient(to top, rgb(13 20 18 / 0.55), transparent 45%);
+  pointer-events: none;
+}
+.scene__figure--framed > .scene__img {
+  z-index: 2;
   inset: 50% auto auto 50%;
-  width: min(58%, 24rem);
-  height: auto;
+  width: auto;
+  height: 80%;
+  max-width: 82%;
   aspect-ratio: 4 / 5;
   translate: -50% -52%;
   border-radius: 999px 999px var(--r-md) var(--r-md);
-  box-shadow: 0 0 0 1px var(--line-ink), 0 30px 80px -20px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 40px 90px -25px rgb(0 0 0 / 0.75);
 }
-@media (max-width: 959px) { .stage__frame .scene__figure--doctor > .ph { width: auto; height: 78%; } }
+.stage__frame .scene__figure--framed > .scene__img { transform: none; }
+.stage__frame .scene__figure--framed > .scene__img { opacity: 0; scale: 0.94; transition: opacity 900ms var(--ease-out) 250ms, scale 1400ms var(--ease-out) 250ms; }
+.stage__frame .scene__figure--framed.is-active > .scene__img { opacity: 1; scale: 1; }
+.scene__figure--framed .badge-illustration { z-index: 7; }
 .stage__frame .hotspot { z-index: 8; }
 .stage__frame .scene__figure:not(.is-active) .hotspot { display: none; }
 

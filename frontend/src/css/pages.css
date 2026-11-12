@@ -164,3 +164,16 @@
   .contact__visual { position: sticky; top: calc(var(--header-h) + 2rem); }
 }
 .article__body .bullets { margin-block: var(--s-4); }
+
+/* Bandeau photo panoramique (page médecin) */
+.band { padding-bottom: var(--section); }
+.band__figure { margin-block: 0; }
+.band__frame { aspect-ratio: 2 / 1; border-radius: var(--r-md); }
+.band__caption { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4); }
+.band__line { width: 2rem; height: 1px; background: var(--brand); }
+@media (max-width: 719px) { .band__frame { aspect-ratio: 4 / 3; } }
+
+/* Photo d'en-tête de la page contact */
+.page-hero__figure--contact { max-width: 24rem; }
+@media (min-width: 960px) { .page-hero__figure--contact { justify-self: end; } }
+@media (max-width: 959px) { .page-hero__figure--contact { max-width: 18rem; } }

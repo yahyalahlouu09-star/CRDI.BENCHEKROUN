@@ -3,7 +3,7 @@ import { icon } from '../lib/icons.js';
 import { photo, illustrationBadge } from '../lib/photo.js';
 import { breadcrumbLd, clinicLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
-import { breadcrumb, mapEmbedUrl, mapFrame, waDirectUrl } from './shared.js';
+import { breadcrumb, mapFrame, waDirectUrl } from './shared.js';
 
 export default function contactPage(ctx) {
   const { d, center } = ctx;
@@ -12,16 +12,20 @@ export default function contactPage(ctx) {
   const home = ctx.url({ id: 'home' });
   const wa = waDirectUrl(ctx);
   const addressLine = [a.street, [a.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const mapSrc = mapEmbedUrl(ctx);
   const hours = center.openingHours;
 
   const body = html`<main id="main">
   <section class="page-hero page-hero--plain" aria-labelledby="page-title">
-    <div class="container">
-      ${breadcrumb(ctx, [[d.nav.homeShort, home], [d.nav.contact, null]])}
-      <p class="eyebrow">${c.eyebrow}</p>
-      <h1 class="display page-hero__title" id="page-title">${c.title}</h1>
-      <p class="page-hero__lead">${c.lead}</p>
+    <div class="container page-hero__grid">
+      <div class="page-hero__text">
+        ${breadcrumb(ctx, [[d.nav.homeShort, home], [d.nav.contact, null]])}
+        <p class="eyebrow">${c.eyebrow}</p>
+        <h1 class="display page-hero__title" id="page-title">${c.title}</h1>
+        <p class="page-hero__lead">${c.lead}</p>
+      </div>
+      <figure class="page-hero__figure page-hero__figure--contact">
+        <div class="frame frame--arch frame--reveal">${photo(ctx, 'contact.hero', { sizes: '(min-width: 960px) 30vw, 80vw', eager: true, priority: true })}${illustrationBadge(ctx, 'contact.hero')}</div>
+      </figure>
     </div>
   </section>
 
@@ -74,7 +78,7 @@ export default function contactPage(ctx) {
       <div class="contact__visual">
         ${mapFrame(ctx)}
         <figure class="contact__figure" data-reveal>
-          <div class="frame frame--tall">${photo(ctx, mapSrc ? 'reception' : 'building', { sizes: '(min-width: 960px) 40vw, 92vw' })}${mapSrc ? '' : illustrationBadge(ctx, 'building')}</div>
+          <div class="frame frame--tall">${photo(ctx, 'contact.side', { sizes: '(min-width: 960px) 40vw, 92vw' })}${illustrationBadge(ctx, 'contact.side')}</div>
         </figure>
       </div>
     </div>
@@ -86,7 +90,7 @@ export default function contactPage(ctx) {
     meta: {
       title: d.meta.contact.title,
       description: d.meta.contact.description,
-      ogImage: 'reception',
+      ogImage: 'contact.hero',
       jsonLd: [clinicLd(ctx), breadcrumbLd(ctx, [[d.meta.siteName, home], [d.nav.contact, ctx.url(ctx.page)]])],
     },
     body,

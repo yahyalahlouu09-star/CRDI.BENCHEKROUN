@@ -1,3 +1,4 @@
+import { photoData } from './photo.js';
 /**
  * Données structurées Schema.org (JSON-LD) pour le référencement local à Fès.
  * Seules les informations renseignées dans center.config.js sont publiées : rien n'est inventé.
@@ -14,7 +15,7 @@ export function clinicLd(ctx) {
     name: center.name,
     description: d.meta.home.description,
     url: `${siteUrl}${ctx.url({ id: 'home' })}`,
-    image: `${siteUrl}${ctx.photos.reception.og}`,
+    image: `${siteUrl}${photoData(ctx, 'home.hero').og}`,
     logo: `${siteUrl}/favicon.svg`,
     medicalSpecialty: 'Radiography',
     inLanguage: ['fr', 'ar', 'en'],
@@ -58,7 +59,7 @@ export function doctorLd(ctx) {
     name: center.doctor.name,
     jobTitle: d.home.doctor.role,
     description: d.meta.doctor.description,
-    image: `${siteUrl}${ctx.photos.doctor.og}`,
+    image: `${siteUrl}${photoData(ctx, 'doctor.portrait').og}`,
     url: `${siteUrl}${ctx.url({ id: 'doctor' })}`,
     worksFor: { '@id': `${siteUrl}/#clinic` },
   };
@@ -74,7 +75,7 @@ export function examLd(ctx, exam) {
     description: d.examPage[exam.id].lead,
     imagingTechnique: exam.technique,
     url: `${siteUrl}${ctx.url({ id: 'exam', exam })}`,
-    image: `${siteUrl}${ctx.photos[exam.photo].og}`,
+    image: `${siteUrl}${photoData(ctx, exam.photo).og}`,
     provider: { '@id': `${siteUrl}/#clinic` },
   };
 }

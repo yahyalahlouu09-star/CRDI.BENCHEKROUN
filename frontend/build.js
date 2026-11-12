@@ -24,7 +24,7 @@ const PUB = path.join(FE, 'public');
 const DIST = path.join(FE, 'dist');
 const CACHE = path.join(ROOT, '.cache', 'images');
 const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
-const CSS_FILES = ['tokens', 'base', 'layout', 'components', 'home', 'pages', 'booking'];
+const CSS_FILES = ['tokens', 'base', 'layout', 'components', 'home', 'film', 'pages', 'booking'];
 const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
 const sha = (data, n = 10) => createHash('sha256').update(data).digest('hex').slice(0, n);
@@ -87,12 +87,13 @@ async function build() {
   await fs.rm(OUT, { recursive: true, force: true });
   await fs.mkdir(OUT, { recursive: true });
 
-  // 1. Photos
+  // 1. Photos et vidéo de la visite
   const photos = await processPhotos(center, OUT);
+  const film = await processFilm(center, OUT);
 
   // 2. CSS + JS versionnés (un dossier par version : les imports relatifs entre modules restent valides)
   const photoCss = Object.entries(photos)
-    .map(([slot, p]) => `.ph--${slot}{object-position:${p.focus.x}% ${p.focus.y}%;background-image:url("${p.lqip}")}`)
+    .map(([, p]) => `.ph--${p.id}{object-position:${p.focus.x}% ${p.focus.y}%;background-image:url("${p.lqip}")}`)
     .join('\n');
   const cssSrc = await Promise.all(CSS_FILES.map((f) => fs.readFile(path.join(SRC, 'css', `${f}.css`), 'utf8')));
   const siteCss = minifyCss([...cssSrc, photoCss].join('\n'));
@@ -128,6 +129,7 @@ async function build() {
         d: dicts[lang],
         center,
         photos,
+        film,
         page,
         siteUrl,
         assets,
@@ -201,9 +203,38 @@ function validateConfig(center) {
   for (const exam of center.exams) {
     if (!center.photos[exam.photo]) problems.push(`Examen ${exam.id} : photo « ${exam.photo} » absente de center.photos.`);
   }
+  const badCrop = (c) => c && !(c.w > 0 && c.h > 0 && c.x >= 0 && c.y >= 0 && c.x + c.w <= 100 && c.y + c.h <= 100);
   for (const [slot, p] of Object.entries(center.photos)) {
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(slot)) problems.push(`Photo « ${slot} » : nom invalide (lettres et chiffres, sans espace ni tiret).`);
     if (!existsSync(path.join(PUB, 'images', p.file))) problems.push(`Photo ${slot} : fichier introuvable frontend/public/images/${p.file}`);
-    if (p.crop && !(p.crop.w > 0 && p.crop.h > 0 && p.crop.x + p.crop.w <= 100 && p.crop.y + p.crop.h <= 100)) problems.push(`Photo ${slot} : recadrage invalide.`);
+    if (badCrop(p.crop)) problems.push(`Photo ${slot} : recadrage invalide.`);
+    for (const [view, v] of Object.entries(p.views ?? {})) {
+      if (!/^[a-z][a-zA-Z0-9]*$/.test(view)) problems.push(`Photo ${slot} : nom de recadrage « ${view} » invalide.`);
+      if (badCrop(v.crop)) problems.push(`Photo ${slot}:${view} : recadrage invalide.`);
+    }
+  }
+  if (center.film?.src) {
+    const f = center.film;
+    for (const key of ['src', 'srcMobile']) {
+      if (f[key] && !existsSync(path.join(PUB, 'videos', f[key]))) problems.push(`Visite filmée : fichier introuvable frontend/public/videos/${f[key]}`);
+      if (f[key] && !/\.mp4$/i.test(f[key])) problems.push(`Visite filmée : ${f[key]} doit être un fichier MP4 (H.264), lisible par tous les navigateurs.`);
+    }
+    if (!Array.isArray(f.scenes) || !f.scenes.length) problems.push('Visite filmée : `scenes` doit contenir au moins un moment.');
+    else {
+      f.scenes.forEach((sc, i) => {
+        if (!/^[a-z][a-zA-Z0-9]*$/.test(sc.id ?? '')) problems.push(`Visite filmée : moment n°${i + 1} sans identifiant valide.`);
+        if (!(sc.at >= 0)) problems.push(`Visite filmée : moment « ${sc.id} » sans horodatage valide (secondes).`);
+        if (i && !(sc.at > f.scenes[i - 1].at)) problems.push(`Visite filmée : les moments doivent être dans l'ordre chronologique (« ${sc.id} »).`);
+      });
+    }
+    if (!['play', 'scroll'].includes(f.mobile ?? 'play')) problems.push("Visite filmée : `mobile` vaut 'play' ou 'scroll'.");
+  }
+  const refs = new Set(Object.entries(center.photos).flatMap(([slot, p]) => [slot, ...Object.keys(p.views ?? {}).map((v) => `${slot}:${v}`)]));
+  if (center.film?.src && center.film.poster && !refs.has(center.placements?.[center.film.poster] ?? center.film.poster)) {
+    problems.push(`Visite filmée : image d'attente « ${center.film.poster} » introuvable.`);
+  }
+  for (const [place, ref] of Object.entries(center.placements ?? {})) {
+    if (!refs.has(ref)) problems.push(`Emplacement ${place} : photo « ${ref} » introuvable (photos disponibles : ${[...refs].join(', ')}).`);
   }
   for (const w of warn) console.warn(`[build] ⚠ ${w}`);
   if (problems.length) throw new Error(`Configuration invalide :\n  - ${problems.join('\n  - ')}`);
@@ -220,10 +251,29 @@ async function processPhotos(center, out) {
   await fs.mkdir(CACHE, { recursive: true });
   await fs.mkdir(path.join(out, 'images'), { recursive: true });
 
+  // Chaque photo, puis chacun de ses recadrages nommés (`views`), devient une image optimisée.
+  // Un recadrage se mesure toujours sur le fichier d'origine.
+  const entries = Object.entries(center.photos).flatMap(([slot, cfg]) => [
+    { ref: slot, id: slot, source: slot, file: cfg.file, crop: cfg.crop, focus: cfg.focus, hotspots: cfg.hotspots, alt: cfg.alt, illustration: cfg.illustration, enhance: cfg.enhance },
+    ...Object.entries(cfg.views ?? {}).map(([view, v]) => ({
+      ref: `${slot}:${view}`,
+      id: `${slot}-${view}`,
+      source: slot,
+      file: cfg.file,
+      crop: v.crop,
+      focus: v.focus,
+      hotspots: v.hotspots,
+      alt: v.alt,
+      illustration: cfg.illustration,
+      enhance: cfg.enhance,
+    })),
+  ]);
+
   const result = {};
-  for (const [slot, cfg] of Object.entries(center.photos)) {
+  for (const cfg of entries) {
+    const slot = cfg.id;
     const buf = await fs.readFile(path.join(PUB, 'images', cfg.file));
-    const key = sha(Buffer.concat([buf, Buffer.from(JSON.stringify({ crop: cfg.crop ?? null, WIDTHS, v: 2 }))]));
+    const key = sha(Buffer.concat([buf, Buffer.from(JSON.stringify({ crop: cfg.crop ?? null, enhance: Boolean(cfg.enhance), WIDTHS, v: 3 }))]));
     const meta = await sharp(buf).metadata();
     const rotated = (meta.orientation ?? 1) >= 5;
     const W0 = rotated ? meta.height : meta.width;
@@ -235,16 +285,23 @@ async function processPhotos(center, out) {
       width: Math.round((c.w / 100) * W0),
       height: Math.round((c.h / 100) * H0),
     };
+    // `enhance` : photo de smartphone ou compressée → agrandissement Lanczos (jusqu'à ×1,5), léger contraste
+    // et netteté. Les fichiers d'origine ne sont jamais modifiés.
+    const maxW = cfg.enhance ? Math.min(Math.round(region.width * 1.5), 1920) : region.width;
     const base = () => sharp(buf).rotate().extract(region);
-    const W = region.width;
-    const H = region.height;
+    const resized = (w, opts = {}) => {
+      const img = base().resize({ width: w, kernel: 'lanczos3', withoutEnlargement: !cfg.enhance, ...opts });
+      return cfg.enhance ? img.modulate({ saturation: 1.05 }).linear(1.04, -4).sharpen({ sigma: 0.9, m1: 0.6, m2: 2.5 }) : img;
+    };
+    const W = maxW;
+    const H = Math.round((region.height * maxW) / region.width);
 
     const widths = [...new Set([...WIDTHS.filter((w) => w < W), Math.min(W, WIDTHS.at(-1))])].sort((a, b) => a - b);
     const variants = [];
     for (const w of widths) {
       const name = `${slot}-${w}-${key}.webp`;
       const cached = path.join(CACHE, name);
-      if (!existsSync(cached)) await atomicWrite(cached, (tmp) => base().resize({ width: w }).webp({ quality: 78, effort: 5 }).toFile(tmp));
+      if (!existsSync(cached)) await atomicWrite(cached, (tmp) => resized(w).webp({ quality: cfg.enhance ? 82 : 78, effort: 5 }).toFile(tmp));
       await fs.copyFile(cached, path.join(out, 'images', name));
       variants.push({ w, url: `/images/${name}` });
     }
@@ -252,15 +309,16 @@ async function processPhotos(center, out) {
     const ogName = `${slot}-og-${key}.jpg`;
     const ogCached = path.join(CACHE, ogName);
     if (!existsSync(ogCached)) {
-      await atomicWrite(ogCached, (tmp) => base().resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' }).jpeg({ quality: 82, mozjpeg: true }).toFile(tmp));
+      await atomicWrite(ogCached, (tmp) => resized(1200, { height: 630, fit: 'cover', position: 'attention', withoutEnlargement: false }).jpeg({ quality: 82, mozjpeg: true }).toFile(tmp));
     }
     await fs.copyFile(ogCached, path.join(out, 'images', ogName));
 
     const lqip = await base().resize({ width: 24 }).webp({ quality: 40 }).toBuffer();
     const preferred = variants.find((v) => v.w >= 1080) ?? variants.at(-1);
 
-    result[slot] = {
-      slot,
+    result[cfg.ref] = {
+      id: cfg.id,
+      source: cfg.source,
       w: W,
       h: H,
       variants,
@@ -269,10 +327,36 @@ async function processPhotos(center, out) {
       lqip: `data:image/webp;base64,${lqip.toString('base64')}`,
       focus: { x: cfg.focus?.x ?? 50, y: cfg.focus?.y ?? 50 },
       hotspots: cfg.hotspots ?? [],
+      alt: cfg.alt ?? null,
       illustration: Boolean(cfg.illustration),
     };
   }
   return result;
+}
+
+/* ───────────────────────── Vidéo de la visite ───────────────────────── */
+/* Copiée telle quelle (elle est préparée par `npm run video:prepare`), avec une empreinte dans son nom :
+   le navigateur peut la garder en cache longtemps, et une nouvelle vidéo change d'adresse. */
+async function processFilm(center, out) {
+  const f = center.film;
+  if (!f?.src) return null;
+  await fs.mkdir(path.join(out, 'videos'), { recursive: true });
+  const copy = async (file) => {
+    if (!file) return null;
+    const src = path.join(PUB, 'videos', file);
+    const { size, mtimeMs } = await fs.stat(src);
+    const name = `${path.basename(file, path.extname(file))}-${sha(`${file}:${size}:${mtimeMs}`)}.mp4`;
+    await fs.copyFile(src, path.join(out, 'videos', name));
+    return { url: `/videos/${name}`, size };
+  };
+  return {
+    src: await copy(f.src),
+    srcMobile: await copy(f.srcMobile),
+    poster: f.poster ?? 'home.hero',
+    scrollScreens: Math.min(Math.max(Number(f.scrollScreens) || 6, 2), 12),
+    mobile: f.mobile ?? 'play',
+    scenes: f.scenes,
+  };
 }
 
 /* Écrit un fichier sous un nom temporaire puis le renomme : jamais de fichier à moitié écrit dans le cache. */

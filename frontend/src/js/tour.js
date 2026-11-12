@@ -107,7 +107,7 @@ export function initTour() {
   function placeHotspots(fig) {
     const spots = fig.querySelectorAll('[data-hotspot]');
     if (!spots.length) return;
-    const img = fig.querySelector('img');
+    const img = fig.querySelector('.scene__img');
     const bw = fig.clientWidth;
     const bh = fig.clientHeight;
     const nw = Number(img.getAttribute('width'));

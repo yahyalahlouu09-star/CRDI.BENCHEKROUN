@@ -1,3 +1,4 @@
+import { photoData } from '../lib/photo.js';
 import { html, raw } from '../lib/html.js';
 import { icon, logoMark } from '../lib/icons.js';
 import { LANGS, pagePath } from '../lib/routes.js';
@@ -16,6 +17,7 @@ function appData(ctx) {
     booking: d.booking,
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
+    film: ctx.film ? (({ goTo, pause, resume, loading, error }) => ({ goTo, pause, resume, loading, error }))(d.home.film) : undefined,
   };
   // « </ » neutralisé : impossible de fermer la balise <script> depuis les données.
   return raw(`<script type="application/json" id="app-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
@@ -24,7 +26,7 @@ function appData(ctx) {
 function head(ctx, { title, description, ogImage, jsonLd = [], noindex = false }) {
   const { d, siteUrl, page } = ctx;
   const canonical = `${siteUrl}${ctx.url(page)}`;
-  const image = ogImage ? `${siteUrl}${ctx.photos[ogImage].og}` : null;
+  const image = ogImage ? `${siteUrl}${photoData(ctx, ogImage).og}` : null;
   return html`<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
