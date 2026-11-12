@@ -312,12 +312,13 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
 
   /**
    * Ordonnance jointe par le patient :
-   *   false → le patient l'envoie lui-même dans la conversation WhatsApp du centre, juste après le message
-   *           (rien n'est stocké sur le site — fonctionne aussi sans serveur, ex. Vercel) ;
-   *   true  → elle est aussi déposée, chiffrée, sur le serveur du centre et consultable dans l'administration
-   *           (nécessite l'API en ligne et l'autorisation préalable de la CNDP pour les données de santé).
+   *   true  → déposée chiffrée sur le serveur du centre ; le message WhatsApp contient un lien vers la fiche
+   *           de la demande dans l'administration (connexion de l'équipe obligatoire). Si l'API est injoignable
+   *           (site publié sans serveur, panne), le site bascule tout seul sur l'option ci-dessous.
+   *   false → le patient l'envoie lui-même dans la conversation WhatsApp, juste après le message.
+   * Données de santé : autorisation préalable de la CNDP requise avant la mise en service (loi 09-08).
    */
-  prescriptionUpload: false,
+  prescriptionUpload: true,
 
   /** Durée de conservation des demandes de rendez-vous avant suppression automatique (jours). */
   retentionDays: 180,

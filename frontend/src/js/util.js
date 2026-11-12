@@ -21,7 +21,13 @@ export function buildWhatsAppMessage(req, ref, prescription = null) {
   lines.push(`${wa.phone}${sep}${req.phone}`);
   lines.push(`${wa.period}${sep}${periods[req.period]}`);
   if (req.note) lines.push(`${wa.note}${sep}${req.note}`);
-  const rx = prescription === 'server' ? wa.prescriptionYes : prescription === 'whatsapp' ? wa.prescriptionWa : wa.prescriptionNo;
+  // Lien vers la fiche dans l'administration : il ne donne accès à rien sans la connexion de l'équipe.
+  const rx =
+    prescription === 'server' && ref
+      ? `${wa.prescriptionYes}\n${wa.prescriptionLink} ${location.origin}/admin/#/r/${ref}`
+      : prescription === 'whatsapp'
+        ? wa.prescriptionWa
+        : wa.prescriptionNo;
   lines.push(`${wa.prescription}${sep}${rx}`);
   return lines.join('\n');
 }

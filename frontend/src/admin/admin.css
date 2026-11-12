@@ -212,3 +212,4 @@ a.tile:hover { box-shadow: var(--shadow-2); }
 .rx__meta { display: grid; gap: 0.15rem; min-width: 0; }
 .rx__meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rx .row-actions { margin-top: 0.75rem; }
+.rx .row-actions { align-items: center; } .rx .row-actions .btn { margin: 0; }

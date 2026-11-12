@@ -185,12 +185,26 @@ function setLang(l) {
 function route() {
   if (!state.user) return;
   const [, page = '', id] = location.hash.replace(/^#/, '').split('/');
+  // Lien reçu dans le message WhatsApp d'un patient : #/r/BK-XXXXXX → fiche de la demande.
+  if (page === 'r') return void openByRef(id);
   const isAdmin = state.user.role === 'admin';
   const views = { '': viewDashboard, requests: viewRequests, users: isAdmin ? viewUsers : null, audit: isAdmin ? viewAudit : null, account: viewAccount };
   const view = views[page] ?? viewDashboard;
   renderShell(page in views && views[page] ? page : '', view, id);
 }
 window.addEventListener('hashchange', route);
+
+async function openByRef(ref) {
+  const clean = String(ref ?? '').toUpperCase();
+  try {
+    if (!/^BK-[2-9A-HJ-NP-Z]{6}$/.test(clean)) throw new Error('not_found');
+    const { items } = await api('GET', `/admin/requests?q=${encodeURIComponent(clean)}`);
+    const hit = items.find((r) => r.ref === clean);
+    location.replace(hit ? `#/requests/${hit.id}` : '#/requests');
+  } catch {
+    location.replace('#/requests');
+  }
+}
 
 /* ═════════════════════════ Connexion ═════════════════════════ */
 function langPicker() {
