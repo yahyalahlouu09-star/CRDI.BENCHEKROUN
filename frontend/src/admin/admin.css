@@ -55,7 +55,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
 
 /* Marque & langue */
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
-.brand__mark { width: 0.9rem; height: 1.6rem; background: repeating-linear-gradient(170deg, var(--brand-2) 0 3px, transparent 3px 6px); border-radius: 2px; }
+.brand__mark { width: 0.95rem; height: 1.85rem; background: url(/logo-mark.svg) center / contain no-repeat; }
+.side .brand__mark, .topbar .brand__mark { background-image: url(/logo-mark-light.svg); }
 .brand__name { font-family: var(--f-display); font-size: 1.2rem; }
 .lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); }
 .lang button { min-width: 2rem; height: 1.7rem; border-radius: var(--r-pill); font-family: var(--f-mono); font-size: 0.6875rem; color: var(--text-2); }

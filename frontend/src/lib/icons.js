@@ -39,23 +39,26 @@ export function icon(name, { label, size = 20, cls = '' } = {}) {
 }
 
 /** Marque du centre : l'éventail de traits de son logo (dégradé de verts). */
+/**
+ * Symbole officiel du centre (rayons en trois tons de vert + un trait vert vif), reconstruit en vectoriel
+ * d'après le logo fourni. Chaque trait : couleur (d foncé, m moyen, l clair, a accent) puis x1,y1,x2,y2.
+ * Le vert foncé suit --logo-dark : il passe en clair sur fond sombre (classe .brand--light, en-tête sur photo).
+ */
+const LOGO_W = 353;
+const LOGO_H = 682;
+const LOGO = 'a147,532,124,554 d344,154,343,190 d307,157,314,193 d272,167,286,201 d240,184,260,215 d211,207,237,233 d217,256,188,235 d203,282,170,267 d194,310,159,302 d155,339,190,339 d193,369,158,376 d201,397,168,411 d215,424,185,443 d234,447,208,472 d256,467,236,496 d282,481,268,513 d310,490,303,524 d340,494,340,528 l280,7,292,75 l345,37,345,70 l183,97,194,114 l105,98,153,147 l119,188,90,169 l77,285,43,278 l51,338,70,338 l75,391,7,404 l114,490,57,527 l188,566,149,622 l286,608,272,675 l339,614,339,647 m345,81,344,147 m294,85,306,150 m245,99,270,161 m200,123,236,178 m160,155,206,202 m182,231,127,194 m163,264,102,238 m151,301,87,287 m146,339,82,338 m150,377,86,389 m160,414,100,438 m179,448,124,483 m202,478,156,523 m231,503,195,556 m265,521,240,580 m302,533,288,596 m340,538,339,601';
+const LOGO_COLORS = { d: 'var(--logo-dark, #2d493f)', m: '#588e71', l: '#a8d4b9', a: '#79b64e' };
+
 export function logoMark({ size = 36 } = {}) {
-  const bars = [
-    ['M30.9 18.8L28.3 8.3', '#9fd8b0'],
-    ['M27.4 20.3L22.4 10.7', '#86cc9c'],
-    ['M24.4 22.6L17.2 14.5', '#6dbf88'],
-    ['M22.2 25.7L13.2 19.6', '#4fae6f'],
-    ['M20.7 29.2L10.5 25.4', '#36975a'],
-    ['M20.2 33L9.4 31.6', '#25804a'],
-    ['M20.7 36.8L10 38', '#1d6a3e'],
-    ['M22.2 40.3L12.2 44.2', '#1d5c3a'],
-    ['M24.4 43.4L15.8 49.6', '#1d6a3e'],
-    ['M27.4 45.7L20.5 54', '#25804a'],
-    ['M30.9 47.2L26.1 56.8', '#36975a'],
-  ];
+  // Petites tailles : traits épaissis (même dessin), sinon ils tomberaient sous le pixel et le logo pâlirait.
+  const stroke = size <= 56 ? 15.5 : 10.6;
+  const paths = LOGO.split(' ')
+    .map((seg) => {
+      const [x1, y1, x2, y2] = seg.slice(1).split(',');
+      return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${LOGO_COLORS[seg[0]]}"/>`;
+    })
+    .join('');
   return raw(
-    `<svg class="logo-mark" width="${Math.round((size * 30) / 54)}" height="${size}" viewBox="6 6 30 54" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-width="3.4">${bars
-      .map(([d, c]) => `<path d="${d}" stroke="${c}"/>`)
-      .join('')}</g></svg>`,
+    `<svg class="logo-mark" width="${Math.round((size * LOGO_W) / LOGO_H)}" height="${size}" viewBox="0 0 ${LOGO_W} ${LOGO_H}" aria-hidden="true" focusable="false"><g fill="none" stroke-width="${stroke}">${paths}</g></svg>`,
   );
 }

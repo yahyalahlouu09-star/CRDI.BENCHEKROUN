@@ -319,3 +319,5 @@ html:not(.js) .fab { transform: none; opacity: 1; }
   .site-footer__brand { grid-column: auto; }
 }
 .site-footer__social { display: inline-flex; align-items: center; gap: 0.5rem; }
+/* Logo officiel : le vert foncé passe en clair sur fond sombre. */
+.brand--light, .has-hero .site-header:not(.is-scrolled) { --logo-dark: #eef3ef; }

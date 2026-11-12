@@ -113,6 +113,7 @@ async function build() {
   // 3. Fichiers publics (polices, favicon)
   await fs.cp(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
   await fs.copyFile(path.join(PUB, 'favicon.svg'), path.join(OUT, 'favicon.svg'));
+  for (const f of ['logo-mark.svg', 'logo-mark-light.svg']) await fs.copyFile(path.join(PUB, f), path.join(OUT, f));
 
   // 4. Pages
   const siteUrl = center.siteUrl.replace(/\/$/, '');

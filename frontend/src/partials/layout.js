@@ -81,7 +81,7 @@ function header(ctx) {
   return html`<header class="site-header" data-header>
   <div class="container site-header__inner">
     <a class="brand" href="${home}" aria-label="${d.nav.home}">
-      ${logoMark({ size: 34 })}
+      ${logoMark({ size: 44 })}
       <span class="brand__text"><span class="brand__name">${d.meta.siteName}</span><span class="brand__tag">${d.brand.tagline}</span></span>
     </a>
     <nav class="nav" aria-label="${d.nav.menu}">
@@ -119,7 +119,7 @@ function footer(ctx) {
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <a class="brand brand--light" href="${home}" aria-label="${d.nav.home}">
-        ${logoMark({ size: 40 })}
+        ${logoMark({ size: 48 })}
         <span class="brand__text"><span class="brand__name">${d.meta.siteName}</span><span class="brand__tag">${d.brand.tagline}</span></span>
       </a>
       <p class="site-footer__tagline">${d.footer.tagline}</p>
