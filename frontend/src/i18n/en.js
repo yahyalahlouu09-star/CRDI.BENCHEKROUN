@@ -270,9 +270,9 @@ export default {
       ],
     },
     exams: {
-      eyebrow: 'Exams',
-      title: 'Our imaging exams.',
-      lead: 'Choose an exam to see how it works and prepare your request.',
+      eyebrow: 'Exams & equipment',
+      title: 'Our exams and equipment.',
+      lead: 'Advanced equipment, explained simply: what each machine does and how the exam goes.',
       other: 'Another exam? Describe your need in your request: the center will reply on WhatsApp.',
       otherCta: 'Send a request',
     },

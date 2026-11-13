@@ -274,9 +274,9 @@ export default {
       ],
     },
     exams: {
-      eyebrow: 'Examens',
-      title: 'Nos examens d’imagerie.',
-      lead: 'Choisissez un examen pour découvrir son déroulement et préparer votre demande.',
+      eyebrow: 'Examens & équipements',
+      title: 'Nos examens et équipements.',
+      lead: 'Des appareils de pointe, expliqués simplement : à quoi sert chacun et comment se passe l’examen.',
       other: 'Un autre examen ? Précisez votre besoin dans la demande : le centre vous répondra sur WhatsApp.',
       otherCta: 'Faire une demande',
     },

@@ -202,21 +202,24 @@ ${tourHtml}`}
         <h2 class="section-title" id="exams-title" data-reveal>${h.exams.title}</h2>
         <p class="section-lead" data-reveal>${h.exams.lead}</p>
       </div>
-      <div class="exam-grid">${center.exams.map((e) => {
-        const href = ctx.url({ id: 'exam', exam: e });
-        return html`<article class="exam-card" data-reveal>
-          <a class="exam-card__media" href="${href}" tabindex="-1" aria-hidden="true">${photo(ctx, e.photo, { sizes: '(min-width: 960px) 44vw, 92vw' })}</a>
-          <div class="exam-card__body">
-            <p class="exam-card__equip">${e.equipment}</p>
-            <h3 class="exam-card__title"><a href="${href}">${d.exams[e.id].name}</a></h3>
-            <p class="exam-card__long">${d.exams[e.id].long}</p>
-            <p class="exam-card__text">${d.exams[e.id].short}</p>
-            <div class="exam-card__actions">
-              <a class="btn btn--line btn--sm" href="${href}"><span>${d.common.discover}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
-            </div>
+      <ol class="equip-grid">${h.equipment.items.map((it) => {
+        const exam = center.exams.find((e) => e.id === it.id);
+        const href = exam ? ctx.url({ id: 'exam', exam }) : null;
+        const ph = center.photos[exam?.photo ?? it.id] ? (exam?.photo ?? it.id) : null;
+        const media = ph
+          ? photo(ctx, ph, { sizes: '(min-width: 960px) 18vw, 34vw', alt: '' })
+          : html`<span class="equip-card__glyph">${icon('scan', { size: 40 })}</span>`;
+        return html`<li class="equip-card" data-reveal>
+          ${href ? html`<a class="equip-card__media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>` : html`<div class="equip-card__media" aria-hidden="true">${media}</div>`}
+          <div class="equip-card__body">
+            <p class="equip-card__head">${it.name}</p>
+            <h3 class="equip-card__tagline">${href ? html`<a href="${href}">${it.tagline}</a>` : it.tagline}</h3>
+            <p class="equip-card__text">${it.text}</p>
+            <ul class="equip-card__points">${it.points.map((pt) => html`<li>${icon('check', { size: 16 })}<span>${pt}</span></li>`)}</ul>
+            ${href ? html`<a class="btn btn--line btn--sm equip-card__link" href="${href}"><span>${h.equipment.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>` : ''}
           </div>
-        </article>`;
-      })}</div>
+        </li>`;
+      })}</ol>
       <div class="exams__other" data-reveal>
         <p>${h.exams.other}</p>
         <a class="btn btn--line" href="#rendez-vous"><span>${h.exams.otherCta}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
@@ -224,30 +227,10 @@ ${tourHtml}`}
     </div>
   </section>
 
-  <section class="section equip" id="equipements" aria-labelledby="equip-title">
-    <div class="container">
-      <div class="section-head">
-        ${eyebrow(4, h.equipment.eyebrow)}
-        <h2 class="section-title" id="equip-title" data-reveal>${h.equipment.title}</h2>
-        <p class="section-lead" data-reveal>${h.equipment.lead}</p>
-      </div>
-      <ol class="equip-grid">${h.equipment.items.map((it, i) => {
-        const exam = center.exams.find((e) => e.id === it.id);
-        return html`<li class="equip-card" data-reveal>
-          <p class="equip-card__head"><span class="equip-card__n">${pad(i + 1)}</span><span class="equip-card__name">${it.name}</span></p>
-          <h3 class="equip-card__tagline">${it.tagline}</h3>
-          <p class="equip-card__text">${it.text}</p>
-          <ul class="equip-card__points">${it.points.map((pt) => html`<li>${icon('check', { size: 16 })}<span>${pt}</span></li>`)}</ul>
-          ${exam ? html`<a class="btn btn--line btn--sm equip-card__link" href="${ctx.url({ id: 'exam', exam })}"><span>${h.equipment.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>` : ''}
-        </li>`;
-      })}</ol>
-    </div>
-  </section>
-
   <section class="section commit" id="engagements" aria-labelledby="commit-title">
     <div class="container">
       <div class="section-head">
-        ${eyebrow(5, h.commitments.eyebrow)}
+        ${eyebrow(4, h.commitments.eyebrow)}
         <h2 class="section-title" id="commit-title" data-reveal>${h.commitments.title}</h2>
       </div>
       <ol class="commit-list">${h.commitments.items.map(
@@ -256,12 +239,12 @@ ${tourHtml}`}
     </div>
   </section>
 
-  ${reviewsSection(ctx, eyebrow(6, h.reviews.eyebrow))}
+  ${reviewsSection(ctx, eyebrow(5, h.reviews.eyebrow))}
 
   <section class="section how" id="rendez-vous" aria-labelledby="how-title">
     <div class="container how__grid">
       <div class="how__text">
-        ${eyebrow(7, h.how.eyebrow)}
+        ${eyebrow(6, h.how.eyebrow)}
         <h2 class="section-title" id="how-title" data-reveal>${h.how.title}</h2>
         <ol class="steps">${h.how.steps.map(
           ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
@@ -294,7 +277,7 @@ ${tourHtml}`}
         <div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
       </figure>
       <div class="doctor-teaser__text">
-        ${eyebrow(8, h.doctor.eyebrow)}
+        ${eyebrow(7, h.doctor.eyebrow)}
         <h2 class="display doctor-teaser__name" id="doctor-title" data-reveal>${center.doctor.name}</h2>
         <p class="doctor-teaser__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
         <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
@@ -309,7 +292,7 @@ ${tourHtml}`}
   <section class="section access" id="contact" aria-labelledby="access-title">
     <div class="container access__grid">
       <div class="access__text">
-        ${eyebrow(9, h.access.eyebrow, 'eyebrow--light')}
+        ${eyebrow(8, h.access.eyebrow, 'eyebrow--light')}
         <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
         <p class="access__lead" data-reveal>${h.access.text}</p>
         <ul class="info-list info-list--light" data-reveal>
