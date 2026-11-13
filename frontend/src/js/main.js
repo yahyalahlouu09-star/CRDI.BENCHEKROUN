@@ -102,7 +102,7 @@ function initFab() {
 /* ── Parallaxe légère (visuel d'accueil + cadres marqués data-parallax) ── */
 function initParallax() {
   if (reducedMotion()) return;
-  const heroMedia = document.querySelector('.hero__media');
+  const heroMedia = document.querySelector('.hero:not(.film__hero) .hero__media');
   const frames = [...document.querySelectorAll('[data-parallax] > img')];
   if (!heroMedia && !frames.length) return;
   frames.forEach((img) => (img.style.scale = '1.12'));

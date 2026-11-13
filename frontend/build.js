@@ -238,7 +238,6 @@ function validateConfig(center) {
       });
     }
     if (!['play', 'scroll'].includes(f.mobile ?? 'play')) problems.push("Visite filmée : `mobile` vaut 'play' ou 'scroll'.");
-    if (!['framed', 'full'].includes(f.display ?? 'full')) problems.push("Visite filmée : `display` vaut 'framed' ou 'full'.");
   }
   const refs = new Set(Object.entries(center.photos).flatMap(([slot, p]) => [slot, ...Object.keys(p.views ?? {}).map((v) => `${slot}:${v}`)]));
   if (center.film?.src && center.film.poster && !refs.has(center.placements?.[center.film.poster] ?? center.film.poster)) {
@@ -366,7 +365,6 @@ async function processFilm(center, out) {
     poster: f.poster ?? 'home.hero',
     scrollScreens: Math.min(Math.max(Number(f.scrollScreens) || 6, 2), 20),
     mobile: f.mobile ?? 'play',
-    display: f.display ?? 'full',
     scenes: f.scenes,
   };
 }

@@ -19,7 +19,7 @@ function appData(ctx) {
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
     reviews: d.home.reviews,
-    film: ctx.film ? (({ goTo, pause, resume, loading, error, play }) => ({ goTo, pause, resume, loading, error, play, start: d.home.hero.tour }))(d.home.film) : undefined,
+    film: ctx.film ? (({ goTo, pause, resume, loading, error }) => ({ goTo, pause, resume, loading, error }))(d.home.film) : undefined,
   };
   // « </ » neutralisé : impossible de fermer la balise <script> depuis les données.
   return raw(`<script type="application/json" id="app-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);

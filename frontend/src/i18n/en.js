@@ -70,7 +70,7 @@ export default {
   },
 
   photos: {
-    tourOpening: 'Aerial view of Health Plaza in Fez, the building that houses the center',
+    tourOpening: 'The center’s reception: light-wood desk beneath the Centre Benchekroun sign',
     reception: 'Centre Benchekroun reception: light-wood desk, the center’s green logo and waiting area',
     mri: 'The center’s MRI suite: GE SIGNA Prime scanner beneath a backlit ceiling',
     mammo: 'The center’s mammography room: GE mammography unit',
@@ -290,7 +290,6 @@ export default {
       loading: 'Loading video…',
       error: 'This video cannot be played on this device. The steps of the tour are listed below.',
       scenes: {
-        building: { name: 'The building', title: 'In the heart of Fez.', text: 'The center welcomes you on the ground floor of Health Plaza, Rue Al Hoceima, at the Bouremana roundabout, opposite the bus terminus, in the Atlas district.' },
         reception: { name: 'Reception', title: 'A bright welcome.', text: 'Light wood, marble and soft curves: this is where the team welcomes you on the day of your exam.' },
         path: { name: 'Your visit', title: 'From the waiting room to the exam room.', text: 'The team stays with you at every step: the waiting room, a changing cabin to get ready, then the exam room.' },
         ct: { name: 'CT scanner', title: 'The GE CT scanner.', text: 'A GE multi-slice CT scanner: detailed cross-sectional images, acquired in a few seconds.' },

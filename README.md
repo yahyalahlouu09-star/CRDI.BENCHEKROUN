@@ -367,20 +367,25 @@ Le site à communiquer aux patients devient alors l'adresse Render (ou votre dom
 
 ## Visite filmée pilotée par le défilement
 
-La page d'accueil s'ouvre sur la vidéo réelle du centre : faire défiler la page avance dans le bâtiment,
-remonter rembobine. Réglages dans `center.config.js` → `film` ; code dans `frontend/src/pages/film.js`,
-`frontend/src/js/film.js` et `frontend/src/css/film.css`.
+La page d'accueil garde son écran d'ouverture (photo de l'accueil, titre, boutons). Dès que l'on fait défiler,
+cette photo s'approche et s'efface sur la vidéo réelle du centre, en plein écran : chaque tour de molette avance
+dans le centre, de l'accueil au bureau du médecin ; remonter rembobine. Réglages dans `center.config.js` → `film` ;
+code dans `frontend/src/pages/film.js`, `frontend/src/js/film.js` et `frontend/src/css/film.css`.
 
 - **Vidéo** : un MP4 servi par le site (`frontend/public/videos/`), jamais un lecteur YouTube intégré, qui ne
-  permet pas de piloter la vidéo image par image. Préparer un nouveau fichier : `npm run video:prepare -- chemin/vers/video.mp4`
-  (images clés rapprochées, version allégée pour téléphone, image d'ouverture).
-- **Présentation** : `display: 'framed'` (écran en perspective sur un halo tiré de l'image) tant que la vidéo
-  fait moins de 1280 px de large ; `display: 'full'` (plein écran) avec une vidéo HD.
-  Le fichier actuel vient d'une source 640 × 360 : dès que l'original HD est disponible, relancer
-  `video:prepare`, passer à `'full'` et recaler les `scenes`.
+  permet pas de piloter la vidéo image par image.
+- **Montage** : `npm run video:montage -- chemin/vers/video-du-centre.mp4` découpe la vidéo d'origine du centre
+  (plans de l'intérieur uniquement, fondus enchaînés), encode les deux fichiers (ordinateur, téléphone), extrait
+  l'image d'ouverture et affiche les horodatages des lieux à recopier dans `film.scenes`. La liste des plans est
+  en tête de `scripts/montage-visite.js`.
+  Pour une vidéo déjà montée, `npm run video:prepare -- fichier.mp4` se contente de l'encoder.
+- **Définition** : le fichier actuel vient d'une source 640 × 360, agrandie à 1280 px. L'image est donc douce en
+  plein écran. Avec l'original HD (même montage que la vidéo YouTube), relancer `video:montage` suffit.
 - **Lieux** : `film.scenes` (secondes) + textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
 - **Défilement** : GSAP + ScrollTrigger (dépendance npm `gsap`, copiée dans `dist/assets/…/vendor/` par le build :
   aucun CDN, la CSP stricte reste inchangée).
+- **Écran vertical** (téléphone) : une vidéo paysage ne peut pas remplir l'écran sans perdre l'essentiel de l'image ;
+  elle occupe le haut, bord à bord, et les textes viennent dessous.
 - **Replis automatiques** : lecteur avec chapitres si le visiteur a demandé moins d'animations ou l'économie de
   données, si GSAP ne se charge pas, ou si l'appareil met trop de temps à afficher les images en défilant ;
-  version simple (image, titre, liste des lieux, lecteur natif) sans JavaScript ou si la vidéo est illisible.
+  version simple (écran d'accueil, lecteur natif, liste des lieux) sans JavaScript ou si la vidéo est illisible.

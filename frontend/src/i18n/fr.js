@@ -74,7 +74,7 @@ export default {
   },
 
   photos: {
-    tourOpening: 'Vue aérienne du Health Plaza à Fès, le bâtiment qui abrite le centre',
+    tourOpening: 'Accueil du centre : comptoir en bois clair sous l’enseigne du Centre Benchekroun',
     reception: 'Accueil du Centre Benchekroun : comptoir en bois clair, logo vert du centre et salle d’attente',
     mri: 'Salle IRM du centre : appareil GE SIGNA Prime sous un plafond lumineux',
     mammo: 'Salle de mammographie du centre : mammographe GE',
@@ -294,7 +294,6 @@ export default {
       loading: 'Chargement de la vidéo…',
       error: 'La vidéo ne peut pas être lue sur cet appareil. Les étapes de la visite restent présentées ci-dessous.',
       scenes: {
-        building: { name: 'Le bâtiment', title: 'Au cœur de Fès.', text: 'Le centre vous accueille au rez-de-chaussée du Health Plaza, rue Al Hoceima, rond-point Bouremana, en face du terminus du bus, quartier Atlas.' },
         reception: { name: 'L’accueil', title: 'Un accueil lumineux.', text: 'Bois clair, marbre et lignes courbes : c’est ici que l’équipe vous reçoit le jour de votre examen.' },
         path: { name: 'Le parcours', title: 'De la salle d’attente à la salle d’examen.', text: 'L’équipe vous accompagne à chaque étape : salle d’attente, cabine pour vous préparer, puis salle d’examen.' },
         ct: { name: 'Scanner', title: 'Le scanner GE.', text: 'Un scanner multibarrettes GE : des images en coupes détaillées, réalisées en quelques secondes.' },

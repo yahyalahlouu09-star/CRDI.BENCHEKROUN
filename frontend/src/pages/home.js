@@ -127,26 +127,36 @@ export default function home(ctx) {
   const { d, center } = ctx;
   const h = d.home;
 
-  const heroHtml = html`  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__media">
+  // L'accueil : le même écran d'ouverture, que la visite soit en photos (section à part entière) ou filmée
+  // (il devient alors le premier plan de la visite : on défile, et l'on entre dans le centre par l'accueil).
+  const withFilm = Boolean(ctx.film);
+  const tourHref = withFilm ? '#visite-video' : '#visite';
+  const start = withFilm ? html` data-film-play` : '';
+  const hero = {
+    media: html`<div class="hero__media"${withFilm ? html` data-film-hero-media` : ''}>
       ${photo(ctx, 'home.hero', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__scan" aria-hidden="true"></div>
       <div class="hero__grid" aria-hidden="true"></div>
-    </div>
-    <div class="container hero__content">
+    </div>`,
+    content: html`<div class="container hero__content">
       <p class="eyebrow eyebrow--light hero__eyebrow">${h.hero.eyebrow}</p>
       <h1 class="display hero__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
       <p class="hero__lead">${h.hero.lead}</p>
       <div class="hero__actions">
-        <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
+        <a class="btn btn--glass btn--lg" href="${tourHref}"${start}><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
         <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
       </div>
-    </div>
-    <div class="container hero__foot">
+    </div>`,
+    foot: html`<div class="container hero__foot">
       <dl class="hero__facts">${h.hero.facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-      <a class="hero__scroll" href="#centre"><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
-    </div>
+      <a class="hero__scroll" href="${withFilm ? tourHref : '#centre'}"${start}><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
+    </div>`,
+  };
+  const heroHtml = html`  <section class="hero" aria-labelledby="hero-title">
+    ${hero.media}
+    ${hero.content}
+    ${hero.foot}
   </section>`;
 
   const introHtml = html`  <section class="section intro" id="centre" aria-labelledby="intro-title">
@@ -190,7 +200,7 @@ export default function home(ctx) {
   </section>`;
 
   const body = html`<main id="main">
-${ctx.film ? html`${film(ctx)}
+${ctx.film ? html`${film(ctx, hero)}
 ${introHtml}` : html`${heroHtml}
 ${introHtml}
 ${tourHtml}`}

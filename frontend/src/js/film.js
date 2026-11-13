@@ -1,14 +1,15 @@
 import { data, fmt, reducedMotion } from './util.js';
 
 /**
- * Visite filmée du centre : la vidéo réelle du centre, pilotée par le défilement.
+ * Visite filmée du centre : la vidéo réelle de l'intérieur du centre, pilotée par le défilement.
  *
- * Deux modes :
- *  - « scroll » : la section mesure N hauteurs d'écran ; l'écran vidéo reste épinglé et la position de la vidéo
- *    suit le défilement (remonter la page rembobine). GSAP ScrollTrigger mesure la progression et anime la
- *    « caméra » (l'écran vient à nous à l'entrée, s'éloigne à la sortie) ; la position affichée rattrape la cible
- *    en douceur, et on n'envoie jamais une nouvelle recherche tant que la précédente n'est pas terminée :
- *    pas d'embouteillage de requêtes, même sur une connexion lente.
+ * La section s'ouvre sur l'écran d'accueil du site. Deux modes :
+ *  - « scroll » : la section mesure N hauteurs d'écran et son contenu reste épinglé. Sur les premiers tours de
+ *    molette, la photo de l'accueil s'approche puis s'efface sur la vidéo ; ensuite, la position de la vidéo suit
+ *    le défilement (remonter la page rembobine). GSAP ScrollTrigger mesure la progression et anime ces
+ *    mouvements de « caméra » ; la position affichée rattrape la cible en douceur, et on n'envoie jamais une
+ *    nouvelle recherche tant que la précédente n'est pas terminée : pas d'embouteillage, même sur une connexion
+ *    lente.
  *  - « play » : lecteur avec chapitres et textes synchronisés sur la lecture. Utilisé si le visiteur a demandé
  *    moins d'animations ou l'économie de données, si `film.mobile` vaut 'play' sur un petit écran, si GSAP n'a
  *    pas pu être chargé — et automatiquement quand l'appareil n'arrive pas à suivre en mode « scroll »
@@ -21,6 +22,13 @@ import { data, fmt, reducedMotion } from './util.js';
  * La vidéo est un fichier MP4 servi par le site (élément <video> natif) : un lecteur YouTube intégré ne permet
  * pas ce pilotage image par image.
  */
+
+/* Découpage du parcours (part du défilement de la section) : l'accueil s'efface, puis la vidéo se déroule. */
+const HERO_OUT = 0.076; // l'écran d'accueil a disparu
+const VIDEO_FROM = 0.06; // la vidéo commence à avancer
+const VIDEO_TO = 0.965; // dernière image ; ensuite, fondu vers la suite de la page
+const clamp01 = (n) => Math.min(Math.max(n, 0), 1);
+
 export async function initFilm() {
   const root = document.querySelector('[data-film]');
   if (!root) return;
@@ -30,14 +38,17 @@ export async function initFilm() {
   const t = data.film ?? {};
   const scenes = JSON.parse(root.dataset.scenes || '[]');
   const captions = [...root.querySelectorAll('[data-film-caption]')];
+  const captionsEl = $('[data-film-captions]');
   const hud = $('[data-film-hud]');
   const fill = $('[data-film-fill]');
   const bufferedEl = $('[data-film-buffered]');
   const ticksEl = $('[data-film-ticks]');
   const toggle = $('[data-film-toggle]');
-  const playBtn = $('[data-film-play]');
-  const playLabel = $('[data-film-play-label]');
+  const startLinks = [...root.querySelectorAll('[data-film-play]')];
   const statusText = $('[data-film-status-text]');
+  const hero = $('[data-film-hero]');
+  const heroMedia = $('[data-film-hero-media]');
+  const heroText = $('[data-film-hero-text]');
   const stage = $('[data-film-stage]');
   const screen = $('[data-film-screen]');
   const flash = $('[data-film-flash]');
@@ -48,7 +59,7 @@ export async function initFilm() {
   const mq = (q) => window.matchMedia(q).matches;
   const small = mq('(max-width: 959px)');
   const touch = mq('(hover: none), (pointer: coarse)');
-  const framed = root.classList.contains('film--framed');
+  const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // la vidéo occupe alors le haut de l'écran (film.css)
   const rtl = document.documentElement.dir === 'rtl';
   const saveData = Boolean(navigator.connection?.saveData);
   let mode = reducedMotion() || saveData || ((small || touch) && root.dataset.mobileMode !== 'scroll') ? 'play' : 'scroll';
@@ -56,19 +67,6 @@ export async function initFilm() {
   video.controls = false;
   root.style.setProperty('--film-screens', root.dataset.screens || '6');
   hud.hidden = false;
-
-  /* ── Voile d'ouverture : levé dès que la première image est prête (au plus tard après 2,2 s) ── */
-  const t0 = performance.now();
-  let unveiled = false;
-  function unveil() {
-    if (unveiled) return;
-    unveiled = true;
-    const wait = reducedMotion() ? 0 : Math.max(0, 650 - (performance.now() - t0));
-    setTimeout(() => root.classList.add('is-unveiled'), wait);
-  }
-  if (poster?.complete) unveil();
-  else poster?.addEventListener('load', unveil, { once: true });
-  setTimeout(unveil, 2200);
 
   /* ── État : chargement, erreur ── */
   let statusTimer;
@@ -93,12 +91,11 @@ export async function initFilm() {
     failed = true;
     clearTimeout(statusTimer);
     teardown();
-    // Retour à la version simple : image d'attente, titre, message et liste des étapes de la visite.
+    // Retour à la version simple : écran d'accueil, image d'attente, message et liste des lieux de la visite.
     root.classList.remove('is-loading', 'film--scroll', 'film--play', 'is-started', 'is-playing', 'is-ending');
-    root.classList.add('is-plain', 'is-error', 'is-unveiled');
+    root.classList.add('is-plain', 'is-error');
     statusText.textContent = t.error ?? '';
     hud.hidden = true;
-    if (playBtn) playBtn.hidden = true;
   }
 
   // Format non pris en charge (H.264 dans un MP4) : inutile d'essayer.
@@ -130,8 +127,10 @@ export async function initFilm() {
   video.addEventListener('waiting', () => setStatus('loading'));
   video.addEventListener('seeking', () => setStatus('loading'));
   for (const ev of ['seeked', 'canplay', 'playing', 'pause']) video.addEventListener(ev, () => setStatus());
-  // Première image disponible : l'image d'attente s'efface en fondu.
-  video.addEventListener('loadeddata', () => root.classList.add('has-frame'), { once: true });
+  // Première image disponible : elle remplace l'image d'attente (identique) en fondu.
+  // (Elle peut déjà être là : le navigateur commence à charger la vidéo avant ce script.)
+  if (video.readyState >= 2) root.classList.add('has-frame');
+  else video.addEventListener('loadeddata', () => root.classList.add('has-frame'), { once: true });
 
   function showBuffered() {
     if (!duration || !video.buffered.length) return;
@@ -149,11 +148,11 @@ export async function initFilm() {
     return false;
   };
 
-  /* ── Halo : l'image courante redessinée en 32 × 18 px derrière l'écran (présentation « framed ») ── */
-  const ambientCtx = framed && ambient ? ambient.getContext('2d', { alpha: false }) : null;
+  /* ── Halo (écran vertical) : l'image courante redessinée en 32 × 18 px sous la vidéo ── */
+  const ambientCtx = ambient?.getContext('2d', { alpha: false }) ?? null;
   let lastPaint = 0;
   function paint(source = video) {
-    if (!ambientCtx) return;
+    if (!ambientCtx || !portrait.matches) return;
     const now = performance.now();
     if (source === video && now - lastPaint < 60) return; // 16 images/s suffisent à un halo
     lastPaint = now;
@@ -163,11 +162,11 @@ export async function initFilm() {
       /* image pas encore décodée : le halo reste sur la précédente */
     }
   }
-  if (ambientCtx && poster) {
-    if (poster.complete && poster.naturalWidth) paint(poster);
-    else poster.addEventListener('load', () => video.readyState < 2 && paint(poster), { once: true });
-  }
+  const paintPoster = () => video.readyState < 2 && poster?.complete && poster.naturalWidth && paint(poster);
+  paintPoster();
+  poster?.addEventListener('load', paintPoster, { once: true });
   for (const ev of ['loadeddata', 'seeked', 'timeupdate']) video.addEventListener(ev, () => video.readyState >= 2 && paint());
+  portrait.addEventListener?.('change', () => (video.readyState >= 2 ? paint() : paintPoster()));
 
   /* ── Lieux de la visite ── */
   let duration = 0;
@@ -237,13 +236,21 @@ export async function initFilm() {
   if (video.readyState >= 1) onMeta();
   else video.addEventListener('loadedmetadata', onMeta, { once: true });
 
+  // « Commencer la visite » et « Défiler » (écran d'accueil) : l'action dépend du mode.
+  let begin = () => {};
+  for (const a of startLinks) {
+    a.addEventListener('click', (e) => {
+      if (failed) return; // version simple : le lien mène au lecteur vidéo
+      e.preventDefault();
+      begin();
+    });
+  }
+
   /* ════════════ Mode « play » : lecteur avec chapitres ════════════ */
   function setupPlay() {
     mode = 'play';
     root.classList.remove('film--scroll', 'is-ending');
     root.classList.add('film--play');
-    if (playLabel) playLabel.textContent = t.play ?? playLabel.textContent;
-    playBtn.hidden = false;
     toggle.hidden = false;
     const setToggle = () => {
       const paused = video.paused;
@@ -258,7 +265,7 @@ export async function initFilm() {
         video.controls = true;
       });
     }
-    playBtn.onclick = start;
+    begin = start;
     toggle.onclick = () => (video.paused ? start() : video.pause());
     video.addEventListener('play', setToggle);
     video.addEventListener('pause', setToggle);
@@ -294,13 +301,11 @@ export async function initFilm() {
   if (failed) return;
   gsap.registerPlugin(ScrollTrigger);
   root.classList.add('film--scroll');
-  if (playLabel) playLabel.textContent = t.start ?? playLabel.textContent;
-  playBtn.hidden = false;
 
   const shown = { time: 0 }; // position affichée, qui rattrape la cible en douceur
   let progress = 0;
   let seekStart = 0;
-  let seekSamples = [];
+  const seekSamples = [];
   let degraded = false;
 
   // La vidéo ne reçoit une nouvelle position que si la précédente recherche est terminée.
@@ -328,18 +333,19 @@ export async function initFilm() {
     ease: 'power3.out',
     onUpdate() {
       seek();
-      if (progress > 0.02) showScene(sceneAt(shown.time));
+      if (progress > VIDEO_FROM) showScene(sceneAt(shown.time));
     },
   });
 
   function update(p) {
     progress = p;
-    root.classList.toggle('is-started', p > 0.02);
+    root.classList.toggle('is-started', p > 0.045);
     root.classList.toggle('is-ending', p > 0.975);
-    fill.style.transform = `scaleX(${p})`;
+    const v = clamp01((p - VIDEO_FROM) / (VIDEO_TO - VIDEO_FROM)); // part de la vidéo parcourue
+    fill.style.transform = `scaleX(${v})`;
     if (!duration) return;
-    chase(p * Math.max(duration - 0.05, 0));
-    if (p <= 0.02) hideScenes();
+    chase(v * Math.max(duration - 0.05, 0));
+    if (p <= VIDEO_FROM) hideScenes();
   }
 
   const trigger = ScrollTrigger.create({
@@ -351,25 +357,23 @@ export async function initFilm() {
   });
   onReady = () => update(trigger.progress);
 
-  // « Caméra » : l'écran est en retrait à l'ouverture, vient à nous sur les premiers pas, s'éloigne à la sortie.
-  const yaw = rtl ? 9 : -9;
-  const from = framed
-    ? small
-      ? { scale: 0.96, rotationX: 5, rotationY: 0, z: -90, yPercent: 2, opacity: 1 }
-      : { scale: 0.92, rotationX: 3, rotationY: yaw, z: -140, yPercent: 3, opacity: 1 }
-    : { scale: 1.08, rotationX: 0, rotationY: 0, z: 0, yPercent: 0, opacity: 1 };
-  const rest = { scale: 1, rotationX: 0, rotationY: 0, z: 0, yPercent: 0, opacity: 1 };
+  // « Caméra » : on s'approche de la photo de l'accueil, qui s'efface sur la vidéo (elle commence au même
+  // endroit) ; la vidéo se pose ; à la toute fin, elle s'éloigne et laisse place à la suite de la page.
   const camera = gsap
-    .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-    .fromTo(stage, from, { ...rest, duration: 0.04, ease: 'power2.out' }, 0)
-    .to(stage, { scale: framed ? 0.9 : 1.04, yPercent: framed ? -4 : 0, opacity: 0.15, duration: 0.03, ease: 'power1.in' }, 0.97);
+    .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5 } })
+    .to(heroText, { yPercent: -5, opacity: 0, duration: 0.04, ease: 'power1.in' }, 0)
+    .to(heroMedia, { scale: 1.5, duration: HERO_OUT, ease: 'power2.in' }, 0)
+    .to(heroMedia, { opacity: 0, duration: 0.04 }, HERO_OUT - 0.04)
+    .set(hero, { visibility: 'hidden' }, HERO_OUT)
+    .fromTo(stage, { scale: 1.12, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.025)
+    .to(stage, { scale: 1.04, opacity: 0.1, duration: 0.03, ease: 'power1.in' }, 0.97);
 
-  // Changement de lieu : bref fondu et ligne de balayage, pour adoucir la coupe du montage.
+  // Changement de lieu : bref fondu et ligne de balayage.
   const scanTravel = 100 / 0.22 + 10;
   onSceneChange = (i, previous) => {
     if (mode !== 'scroll' || Math.abs(i - previous) !== 1) return;
     const forward = (i > previous) !== rtl;
-    gsap.fromTo(flash, { opacity: 0.55 }, { opacity: 0, duration: 0.7, ease: 'power2.out', overwrite: true });
+    gsap.fromTo(flash, { opacity: 0.4 }, { opacity: 0, duration: 0.7, ease: 'power2.out', overwrite: true });
     gsap.fromTo(
       scan,
       { xPercent: forward ? -100 : scanTravel - 100, opacity: 1, scaleX: forward ? 1 : -1 },
@@ -377,41 +381,47 @@ export async function initFilm() {
     );
   };
 
-  // Parallaxe légère au pointeur (ordinateur, présentation « framed ») : l'écran s'oriente vers le regard.
-  let removeTilt = () => {};
-  if (framed && !touch && !small) {
-    const tiltX = gsap.quickTo(screen, 'rotationX', { duration: 0.9, ease: 'power3.out' });
-    const tiltY = gsap.quickTo(screen, 'rotationY', { duration: 0.9, ease: 'power3.out' });
+  // Profondeur : au pointeur (ordinateur), l'image et les textes glissent légèrement en sens contraires.
+  let removeParallax = () => {};
+  if (!touch && !small) {
+    const opts = { duration: 0.9, ease: 'power3.out' };
+    const imgX = gsap.quickTo(screen, 'xPercent', opts);
+    const imgY = gsap.quickTo(screen, 'yPercent', opts);
+    const txtX = gsap.quickTo(captionsEl, 'x', opts);
+    const txtY = gsap.quickTo(captionsEl, 'y', opts);
     const onMove = (e) => {
-      if (progress >= 1) return;
-      tiltY((e.clientX / window.innerWidth - 0.5) * 3.2);
-      tiltX((0.5 - e.clientY / window.innerHeight) * 2.2);
+      if (progress <= 0 || progress >= 1 || portrait.matches) return;
+      const dx = e.clientX / window.innerWidth - 0.5;
+      const dy = e.clientY / window.innerHeight - 0.5;
+      imgX(-dx * 1.6);
+      imgY(-dy * 1.6);
+      txtX(dx * 10);
+      txtY(dy * 6);
     };
     root.addEventListener('pointermove', onMove, { passive: true });
-    removeTilt = () => {
-      root.removeEventListener('pointermove', onMove);
-      gsap.set(screen, { clearProps: 'transform' });
-    };
+    removeParallax = () => root.removeEventListener('pointermove', onMove);
   }
 
   const travel = () => root.offsetHeight - window.innerHeight;
   const topOf = () => root.getBoundingClientRect().top + window.scrollY;
+  const scrollToProgress = (p) => window.scrollTo({ top: topOf() + p * travel(), behavior: 'smooth' });
   goTo = (i) => {
     startBuffering();
-    // Juste après le début du lieu, et au-delà du titre d'ouverture pour le premier.
-    const p = Math.max((scenes[i].at + 0.15) / duration, 0.045);
-    window.scrollTo({ top: topOf() + p * travel(), behavior: 'smooth' });
+    // Juste après le début du lieu — et, pour le premier, une fois l'écran d'accueil effacé.
+    const v = duration ? (scenes[i].at + 0.15) / duration : 0;
+    scrollToProgress(Math.max(VIDEO_FROM + v * (VIDEO_TO - VIDEO_FROM), HERO_OUT + 0.008));
   };
-  playBtn.onclick = () => (duration ? goTo(0) : window.scrollTo({ top: topOf() + 0.045 * travel(), behavior: 'smooth' }));
+  begin = () => goTo(0);
 
   teardown = () => {
     video.removeEventListener('seeked', onSeeked);
     camera.scrollTrigger?.kill();
     camera.kill();
     trigger.kill();
-    removeTilt();
-    gsap.killTweensOf([shown, flash, scan, stage]);
-    gsap.set([stage, flash, scan], { clearProps: 'all' });
+    removeParallax();
+    const animated = [hero, heroMedia, heroText, stage, screen, captionsEl, flash, scan];
+    gsap.killTweensOf([shown, ...animated]);
+    gsap.set(animated, { clearProps: 'all' });
   };
 
   /* Bascule automatique vers le lecteur classique quand l'appareil ne suit pas. */
@@ -419,7 +429,8 @@ export async function initFilm() {
     if (degraded || failed) return;
     degraded = true;
     const resumeAt = shown.time;
-    const inside = root.getBoundingClientRect().top <= 0 && root.getBoundingClientRect().bottom > 0;
+    const rect = root.getBoundingClientRect();
+    const inside = rect.top <= 0 && rect.bottom > 0;
     teardown();
     teardown = () => {};
     setupPlay();

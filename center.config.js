@@ -225,7 +225,7 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       enhance: true,
       focus: { x: 55, y: 62 },
     },
-    // Première image de la visite filmée (vue aérienne du bâtiment) : affichée pendant le chargement de la vidéo.
+    // Première image de la visite filmée (le comptoir d'accueil et l'enseigne) : affichée sous la vidéo pendant son chargement.
     // Après un changement de vidéo : `npm run video:prepare` la régénère.
     tourOpening: {
       file: 'visite-ouverture.jpg',
@@ -278,21 +278,17 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
 
   /**
    * ─── VISITE FILMÉE ─────────────────────────────────────────────────────────
-   * Une seule vidéo continue du centre, pilotée par le défilement : la page s'ouvre sur sa première image
-   * (l'extérieur), chaque tour de molette avance dans le centre, remonter la page rembobine.
+   * La visite de l'intérieur du centre, pilotée par le défilement : la page s'ouvre sur l'écran d'accueil du site,
+   * puis chaque tour de molette avance dans le centre, de l'accueil au bureau du médecin ; remonter rembobine.
    *
    * Tant que `src` vaut null, la page d'accueil garde la visite en photos (rien n'est cassé ni vide).
    *
-   * METTRE LA VIDÉO EN LIGNE :
-   *   1. préparer le fichier : `npm run video:prepare -- chemin/vers/visite.mov`
-   *      (nécessite ffmpeg — `brew install ffmpeg`). Le script produit, dans frontend/public/videos/ :
-   *        - visite.mp4        1920 px, une image clé toutes les 6 images : défilement image par image fluide ;
-   *        - visite-mobile.mp4 1280 px, plus léger, pour les téléphones ;
-   *      et affiche la durée de la vidéo, utile pour régler `scenes` ci-dessous ;
-   *   2. renseigner `src` (et `srcMobile`) ci-dessous ;
-   *   3. caler les `scenes` sur la vidéo (secondes) ; leurs textes sont dans frontend/src/i18n/*.js
-   *      (rubrique `home.film.scenes.<id>`) ;
-   *   4. `npm run build`.
+   * CHANGER LA VIDÉO (par exemple pour le fichier HD d'origine) :
+   *   1. `npm run video:montage -- chemin/vers/video-du-centre.mp4` (nécessite ffmpeg — `brew install ffmpeg`).
+   *      Le script garde les plans de l'intérieur du centre (liste en tête de scripts/montage-visite.js), produit
+   *      visite.mp4, visite-mobile.mp4 et l'image d'ouverture, puis affiche les `scenes` à recopier ci-dessous ;
+   *   2. `npm run build`.
+   * Les textes des lieux sont dans frontend/src/i18n/*.js (rubrique `home.film.scenes.<id>`).
    */
   film: {
     /** Fichier dans frontend/public/videos/ (MP4 H.264). null = visite en photos. */
@@ -301,16 +297,8 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     srcMobile: 'visite-mobile.mp4',
     /** Image affichée pendant le chargement : idéalement la première image de la vidéo (photo ou emplacement). */
     poster: 'tourOpening',
-    /**
-     * Présentation de la vidéo :
-     *   'framed' — dans un écran en perspective, sur un halo de lumière tiré de l'image. À utiliser tant que
-     *              la vidéo fait moins de 1280 px de large (c'est le cas du fichier actuel, 640 × 360 à l'origine) :
-     *              étirée en plein écran, elle serait floue ;
-     *   'full'   — plein écran, bord à bord. À choisir dès que le fichier d'origine est en HD (1280 px ou plus).
-     */
-    display: 'framed',
-    /** Longueur du parcours au défilement, en hauteurs d'écran pour toute la vidéo (environ 1 écran par 12 s). */
-    scrollScreens: 12,
+    /** Longueur du parcours au défilement, en hauteurs d'écran, écran d'accueil compris (environ 1 écran par 8 à 10 s). */
+    scrollScreens: 9,
     /**
      * Mode sur téléphone et tablette : 'scroll' (même expérience que sur ordinateur, avec le fichier allégé)
      * ou 'play' (lecture classique avec chapitres). En mode 'scroll', un appareil qui n'arrive pas à suivre
@@ -324,16 +312,15 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
      * + ses textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
      */
     scenes: [
-      { id: 'building', at: 0 },
-      { id: 'reception', at: 8.1 },
-      { id: 'path', at: 23.45 },
-      { id: 'ct', at: 47.75 },
-      { id: 'xray', at: 85.35 },
-      { id: 'mri', at: 98.9 },
-      { id: 'mammo', at: 108.4 },
-      { id: 'ultrasound', at: 116.6 },
-      { id: 'panoramic', at: 123.4 },
-      { id: 'doctor', at: 141.3 },
+      { id: 'reception', at: 0 },
+      { id: 'path', at: 5.67 },
+      { id: 'ct', at: 12 },
+      { id: 'xray', at: 27 },
+      { id: 'mri', at: 34 },
+      { id: 'mammo', at: 40.6 },
+      { id: 'ultrasound', at: 47.6 },
+      { id: 'panoramic', at: 53.1 },
+      { id: 'doctor', at: 61.4 },
     ],
   },
 

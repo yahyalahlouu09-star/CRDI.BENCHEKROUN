@@ -6,15 +6,17 @@ import { waDirectUrl } from './shared.js';
 const pad = (n) => String(n).padStart(2, '0');
 
 /**
- * Visite filmée : une seule vidéo continue du centre, pilotée par le défilement (frontend/src/js/film.js).
+ * Visite filmée : la vidéo réelle de l'intérieur du centre, pilotée par le défilement (frontend/src/js/film.js).
  *
- * Sans JavaScript, la section reste complète : lecteur vidéo classique (métadonnées seules au chargement)
- * et liste des étapes de la visite. Avec JavaScript, la section devient un parcours épinglé de `scrollScreens`
- * hauteurs d'écran (GSAP ScrollTrigger), ou un lecteur avec chapitres (animations réduites, appareil trop lent).
- * `film.display` : 'framed' (écran en perspective sur un halo tiré de l'image — vidéo en basse définition)
- * ou 'full' (plein écran bord à bord — vidéo HD).
+ * La section s'ouvre sur l'écran d'accueil du site (photo de l'accueil, titre, boutons) : c'est le premier plan
+ * de la visite. Au défilement, cette image s'approche puis s'efface sur la vidéo, qui commence à l'accueil du
+ * centre et avance de salle en salle, en plein écran.
+ *
+ * Sans JavaScript, la section reste complète : écran d'accueil, lecteur vidéo classique (métadonnées seules au
+ * chargement) et liste des lieux. Avec JavaScript, elle devient un parcours épinglé de `scrollScreens` hauteurs
+ * d'écran (GSAP ScrollTrigger), ou un lecteur avec chapitres (animations réduites, appareil trop lent).
  */
-export function film(ctx) {
+export function film(ctx, hero) {
   const { d, film: f } = ctx;
   const h = d.home;
   const t = h.film;
@@ -25,38 +27,33 @@ export function film(ctx) {
   });
   const total = pad(scenes.length);
 
-  return html`<section class="film film--${f.display}" id="visite" data-film data-screens="${f.scrollScreens}" data-mobile-mode="${f.mobile}"
+  return html`<section class="film" id="visite" data-film data-screens="${f.scrollScreens}" data-mobile-mode="${f.mobile}"
     data-src="${f.src.url}"${f.srcMobile ? html` data-src-mobile="${f.srcMobile.url}"` : ''}
     data-scenes="${JSON.stringify(scenes.map(({ id, at, name }) => ({ id, at, name })))}"
     aria-labelledby="hero-title">
   <div class="film__sticky" data-film-sticky>
+    <div class="hero film__hero" data-film-hero>
+      ${hero.media}
+      <div class="film__hero-text" data-film-hero-text>
+        ${hero.content}
+        ${hero.foot}
+      </div>
+    </div>
+
     <canvas class="film__ambient" width="32" height="18" aria-hidden="true" data-film-ambient></canvas>
-    <div class="film__stage" data-film-stage>
+    <div class="film__stage" id="visite-video" data-film-stage>
       <div class="film__screen" data-film-screen>
-        ${photo(ctx, f.poster, { sizes: f.display === 'framed' ? '(min-width: 960px) 66vw, 100vw' : '100vw', cls: 'film__poster', eager: true, priority: true, alt: '' })}
+        ${photo(ctx, f.poster, { sizes: '100vw', cls: 'film__poster', alt: '' })}
         <video class="film__video" src="${f.src.url}" preload="metadata" muted playsinline controls disablepictureinpicture
           aria-label="${t.label}" data-film-video></video>
-        <div class="film__shade" aria-hidden="true"></div>
-        <div class="film__flash" aria-hidden="true" data-film-flash></div>
-        <div class="film__scan" aria-hidden="true" data-film-scan></div>
-        <div class="film__marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
-    </div>
-    <div class="film__vignette" aria-hidden="true"></div>
-
-    <div class="container film__intro" data-film-intro>
-      <p class="eyebrow eyebrow--light hero__eyebrow">${h.hero.eyebrow}</p>
-      <h1 class="display hero__title film__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
-      <p class="hero__lead">${h.hero.lead}</p>
-      <div class="hero__actions">
-        <button class="btn btn--glass btn--lg film__play" type="button" data-film-play hidden>${icon('play', { size: 18 })}<span data-film-play-label>${t.play}</span></button>
-        <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
-        <a class="film__skip-intro" href="#visite-fin">${t.skip}${icon('arrowDown', { size: 16 })}</a>
-      </div>
-      <p class="film__hint" data-film-hint aria-hidden="true"><span class="film__hint-line"></span>${t.scrollHint}</p>
+      <div class="film__shade" aria-hidden="true"></div>
+      <div class="film__grain" aria-hidden="true"></div>
+      <div class="film__flash" aria-hidden="true" data-film-flash></div>
+      <div class="film__scan" aria-hidden="true" data-film-scan></div>
     </div>
 
-    <ol class="film__captions" aria-label="${t.chapters}">
+    <ol class="film__captions" aria-label="${t.chapters}" data-film-captions>
       ${scenes.map(
         (s) => html`<li class="film__caption" data-film-caption data-at="${s.at}">
           <p class="film__index"><span>${s.n}</span><span class="film__total">/ ${total}</span><span class="film__name">${s.name}</span></p>
@@ -78,7 +75,6 @@ export function film(ctx) {
     </div>
 
     <p class="film__status" data-film-status role="status" aria-live="polite"><span class="film__spinner" aria-hidden="true"></span><span data-film-status-text></span></p>
-    <div class="film__veil" aria-hidden="true">${logoMark({ size: 72 })}<span class="film__veil-line"></span></div>
   </div>
 </section>
 

@@ -1,19 +1,20 @@
 /* ═════════════════════════ VISITE FILMÉE ═════════════════════════
-   Version de base (sans JavaScript, ou vidéo illisible → .is-plain) : titre, lecteur vidéo classique, liste des étapes.
-   Version immersive (classe « js » posée avant le premier affichage par boot.js) :
+   La section s'ouvre sur l'écran d'accueil du site (.film__hero : mêmes styles que .hero, voir home.css), qui est
+   le premier plan de la visite : au défilement, la photo de l'accueil s'approche et s'efface sur la vidéo, en
+   plein écran, qui avance de salle en salle.
+
+   Version de base (sans JavaScript, ou vidéo illisible → .is-plain) : écran d'accueil, lecteur vidéo classique,
+   liste des lieux. Version immersive (classe « js » posée avant le premier affichage par boot.js) :
      - .film--scroll : parcours épinglé, la vidéo suit le défilement (GSAP ScrollTrigger, voir js/film.js) ;
-     - .film--play   : lecteur avec chapitres (animations réduites, économie de données, appareil trop lent).
-   Présentation (center.config.js → film.display) :
-     - .film--framed : écran en perspective posé sur un halo de lumière tiré de l'image (vidéo basse définition) ;
-     - .film--full   : plein écran bord à bord (vidéo HD). */
+     - .film--play   : lecteur avec chapitres (animations réduites, économie de données, appareil trop lent). */
 
 .film { position: relative; background: var(--ink); color: var(--on-ink); }
 .film__sticky, .film__stage { position: relative; }
-.film__screen { position: relative; aspect-ratio: 16 / 9; max-height: 62svh; width: 100%; overflow: hidden; background: var(--ink); }
+.film__hero-text { display: grid; grid-template-rows: 1fr auto; grid-row: 1 / -1; min-height: 0; }
+.film__screen { position: relative; aspect-ratio: 16 / 9; max-height: 72svh; width: 100%; overflow: hidden; background: var(--ink); }
 .film__video, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film__poster { display: none; }
-.film__ambient, .film__vignette, .film__shade, .film__flash, .film__scan, .film__marks, .film__hud, .film__hint, .film__status, .film__veil, .film__skip-intro { display: none; }
-.film__intro { padding-block: var(--s-7); }
+.film__ambient, .film__shade, .film__grain, .film__flash, .film__scan, .film__hud, .film__status { display: none; }
 .film__captions { display: grid; gap: var(--s-5); padding: var(--s-7) var(--gutter); max-width: var(--container, 82rem); margin-inline: auto; }
 .film__index { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--f-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--lumen); }
 :root[lang='ar'] .film__index { text-transform: none; font-size: var(--fs-sm); }
@@ -22,7 +23,6 @@
 .film__heading { margin-top: var(--s-3); font-family: var(--f-display); font-size: var(--fs-2xl); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
 :root[lang='ar'] .film__heading { line-height: 1.4; letter-spacing: 0; }
 .film__text { margin-top: var(--s-3); max-width: 44ch; color: var(--on-ink-2); font-size: var(--fs-md); }
-.film__title { max-width: 14ch; }
 
 /* ── Version immersive : le cadre épinglé ── */
 .js .film:not(.is-plain) .film__sticky {
@@ -32,96 +32,72 @@
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  perspective: 1500px;
-  perspective-origin: 50% 42%;
+  background: var(--ink);
 }
 
-/* Halo : la vidéo redessinée en 32 × 18 px, floutée à petite taille puis agrandie (coût graphique minime). */
-.js .film--framed:not(.is-plain) .film__ambient {
-  display: block;
-  position: absolute;
-  z-index: -3;
-  top: 50%;
-  left: 50%;
-  width: 24%;
-  height: 24%;
-  transform: translate(-50%, -50%) scale(5.4);
-  filter: blur(12px) saturate(1.3);
-  opacity: 0.5;
-  will-change: transform;
-  pointer-events: none;
+/* L'écran d'accueil, posé sur la vidéo : identique à l'accueil du site, il s'efface au défilement. */
+.js .film:not(.is-plain) .film__hero { position: absolute; inset: 0; z-index: 6; min-height: 0; background: transparent; }
+/* On s'approche du comptoir et de l'enseigne (à gauche de la photo) : la vidéo commence face à eux. */
+.js .film:not(.is-plain) .film__hero .hero__media { transform-origin: 28% 46%; will-change: transform, opacity; }
+.js .film--scroll.is-started .film__hero { pointer-events: none; }
+.js .film--play .film__hero { transition: opacity 900ms var(--ease-out), visibility 0s linear 0s; }
+.js .film--play .film__hero .hero__media { transition: transform 1400ms var(--ease-io); }
+.js .film--play.is-started .film__hero { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 900ms; }
+.js .film--play.is-started .film__hero .hero__media { transform: scale(1.3); }
+/* Écran bas (téléphone à l'horizontale) : l'essentiel de l'accueil tient dans la hauteur. */
+@media (max-height: 600px) {
+  .js .film:not(.is-plain) .film__hero .hero__lead, .js .film:not(.is-plain) .film__hero .hero__foot { display: none; }
+  .js .film:not(.is-plain) .film__hero .hero__title { font-size: clamp(2.25rem, 13vh, 4.5rem); }
+  .js .film:not(.is-plain) .film__hero .hero__content { padding-top: calc(var(--header-h) + var(--s-4)); padding-bottom: var(--s-5); }
+  .js .film:not(.is-plain) .film__hero .hero__actions { margin-top: var(--s-4); }
 }
-.js .film:not(.is-plain) .film__vignette {
+
+/* ── La vidéo, en plein écran ── */
+.js .film:not(.is-plain) .film__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: transform 1400ms var(--ease-io), opacity 900ms var(--ease-out);
+}
+.js .film--scroll .film__stage { transition: none; } /* piloté image par image par GSAP */
+.js .film:not(.is-plain):not(.is-started) .film__stage { transform: scale(1.12); }
+/* Légère marge hors cadre : la parallaxe au pointeur ne découvre jamais les bords. */
+.js .film:not(.is-plain) .film__screen { position: absolute; inset: -1.25%; width: auto; max-height: none; aspect-ratio: auto; }
+.js .film:not(.is-plain) .film__poster { display: block; }
+.js .film:not(.is-plain) .film__video { opacity: 0; transition: opacity 600ms var(--ease-out); }
+.js .film.has-frame:not(.is-plain) .film__video { opacity: 1; }
+
+/* Lisibilité des textes : bas et côté de lecture assombris, haut pour le menu, vignette cinéma. */
+.js .film:not(.is-plain) .film__shade {
   display: block;
   position: absolute;
   inset: 0;
-  z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 105% 85% at 62% 44%, transparent 28%, rgb(13 20 18 / 0.86) 100%),
-    linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.5) 22%, transparent 42%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.75), transparent 20%);
+    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.5) 24%, transparent 54%),
+    linear-gradient(to right, rgb(13 20 18 / 0.62) 0%, rgb(13 20 18 / 0.18) 38%, transparent 58%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.62), transparent 20%),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.42));
 }
-:root.js[dir='rtl'] .film:not(.is-plain) .film__vignette {
+:root.js[dir='rtl'] .film:not(.is-plain) .film__shade {
   background:
-    radial-gradient(ellipse 105% 85% at 38% 44%, transparent 28%, rgb(13 20 18 / 0.86) 100%),
-    linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.5) 22%, transparent 42%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.75), transparent 20%);
+    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.5) 24%, transparent 54%),
+    linear-gradient(to left, rgb(13 20 18 / 0.62) 0%, rgb(13 20 18 / 0.18) 38%, transparent 58%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.62), transparent 20%),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.42));
 }
-.js .film--full:not(.is-plain) .film__vignette { background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.45)); z-index: 0; }
-
-/* ── L'écran ── */
-.js .film:not(.is-plain) .film__stage { position: absolute; z-index: -1; will-change: transform; transition: transform 1400ms var(--ease-io), opacity 900ms var(--ease-out); }
-.js .film--scroll .film__stage { transition: none; } /* piloté image par image par GSAP */
-.js .film:not(.is-plain) .film__screen { max-height: none; }
-.js .film:not(.is-plain) .film__poster { display: block; transition: opacity 700ms var(--ease-out); }
-.js .film.has-frame:not(.is-plain) .film__poster { opacity: 0; }
-.js .film:not(.is-plain) .film__video { opacity: 0; transition: opacity 700ms var(--ease-out); }
-.js .film.has-frame:not(.is-plain) .film__video { opacity: 1; }
-
-/* Écran en perspective (vidéo basse définition) */
-.js .film--framed:not(.is-plain) .film__stage {
-  top: calc(var(--header-h) + var(--s-5));
-  inset-inline-end: var(--gutter);
-  width: min(68vw, calc((100vh - var(--header-h) - 11rem) * 16 / 9));
-  width: min(68vw, calc((100svh - var(--header-h) - 11rem) * 16 / 9));
-  transform-origin: 60% 50%;
-  transform-style: preserve-3d;
+/* Grain de pellicule : une petite tuile de bruit, calculée une seule fois par le navigateur. */
+.js .film:not(.is-plain) .film__grain {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
-@media (min-width: 1280px) { .js .film--framed:not(.is-plain) .film__stage { inset-inline-end: max(var(--gutter), calc((100vw - 82rem) / 2 + var(--gutter))); } }
-.js .film--framed:not(.is-plain) .film__screen {
-  border-radius: var(--r-lg);
-  box-shadow: 0 60px 120px -50px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(238 242 239 / 0.14), 0 0 90px -30px rgb(143 227 178 / 0.25);
-}
-/* Pose d'ouverture : l'écran est en retrait, de trois quarts ; il vient à nous dès les premiers pas. */
-.js .film--framed:not(.is-plain):not(.is-started) .film__stage { transform: translate3d(0, 3%, -140px) rotateX(3deg) rotateY(-9deg) scale(0.92); }
-:root.js[dir='rtl'] .film--framed:not(.is-plain):not(.is-started) .film__stage { transform: translate3d(0, 3%, -140px) rotateX(3deg) rotateY(9deg) scale(0.92); transform-origin: 40% 50%; }
-
-/* Plein écran (vidéo HD) */
-.js .film--full:not(.is-plain) .film__stage { inset: 0; }
-.js .film--full:not(.is-plain) .film__screen { height: 100%; aspect-ratio: auto; }
-.js .film--full:not(.is-plain):not(.is-started) .film__stage { transform: scale(1.08); }
-
-/* Lisibilité des textes posés sur l'image */
-.js .film:not(.is-plain) .film__shade { display: block; position: absolute; inset: 0; pointer-events: none; }
-.js .film--framed:not(.is-plain) .film__shade { background: linear-gradient(to top right, rgb(13 20 18 / 0.8) 0%, rgb(13 20 18 / 0.25) 34%, transparent 52%); }
-:root.js[dir='rtl'] .film--framed:not(.is-plain) .film__shade { background: linear-gradient(to top left, rgb(13 20 18 / 0.8) 0%, rgb(13 20 18 / 0.25) 34%, transparent 52%); }
-.js .film--framed:not(.is-plain) .film__shade::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(13 20 18 / 0.82), rgb(13 20 18 / 0.3) 70%); transition: opacity 900ms var(--ease-out); }
-:root.js[dir='rtl'] .film--framed:not(.is-plain) .film__shade::after { background: linear-gradient(to left, rgb(13 20 18 / 0.82), rgb(13 20 18 / 0.3) 70%); }
-.js .film--framed.is-started .film__shade::after { opacity: 0; }
-.js .film--full:not(.is-plain) .film__shade {
-  background:
-    linear-gradient(to top, rgb(13 20 18 / 0.88) 0%, rgb(13 20 18 / 0.35) 34%, transparent 58%),
-    linear-gradient(to right, rgb(13 20 18 / 0.55), transparent 55%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.55), transparent 22%);
-}
-:root.js[dir='rtl'] .film--full:not(.is-plain) .film__shade {
-  background:
-    linear-gradient(to top, rgb(13 20 18 / 0.88) 0%, rgb(13 20 18 / 0.35) 34%, transparent 58%),
-    linear-gradient(to left, rgb(13 20 18 / 0.55), transparent 55%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.55), transparent 22%);
-}
-
 /* Changement de lieu : bref fondu + ligne de balayage (motif « scan » du site). */
 .js .film:not(.is-plain) .film__flash { display: block; position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
 .js .film:not(.is-plain) .film__scan {
@@ -132,83 +108,13 @@
   width: 22%;
   opacity: 0;
   pointer-events: none;
-  background: linear-gradient(to right, transparent 0%, rgb(143 227 178 / 0.1) 70%, rgb(143 227 178 / 0.28) 98.4%, var(--lumen) 99.2%, transparent 100%);
+  background: linear-gradient(to right, transparent 0%, rgb(143 227 178 / 0.08) 70%, rgb(143 227 178 / 0.24) 98.6%, var(--lumen) 99.4%, transparent 100%);
 }
-/* Repères de cadrage aux quatre coins */
-.js .film--framed:not(.is-plain) .film__marks { display: block; position: absolute; inset: 0.9rem; pointer-events: none; opacity: 0.7; }
-.film__marks i { position: absolute; width: 1.1rem; height: 1.1rem; border: 0 solid rgb(255 255 255 / 0.75); }
-.film__marks i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-.film__marks i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-.film__marks i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-.film__marks i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-
-/* ── Voile d'ouverture : le logo, puis l'image ── */
-.js .film:not(.is-plain) .film__veil {
-  --logo-dark: #eef3ef;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--s-5);
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: var(--ink);
-  transition: opacity 900ms var(--ease-out), visibility 0s linear 900ms;
-  animation: film-veil-out 900ms 4500ms var(--ease-out) forwards; /* filet de sécurité si le script ne démarre pas */
-}
-.js .film.is-unveiled .film__veil { opacity: 0; visibility: hidden; pointer-events: none; }
-.film__veil .logo-mark { animation: film-veil-mark 1600ms var(--ease-io) infinite alternate; }
-.film__veil-line { position: relative; width: 7rem; height: 1px; background: rgb(255 255 255 / 0.16); overflow: hidden; }
-.film__veil-line::after { content: ''; position: absolute; inset: 0; background: var(--lumen); animation: film-veil-line 1400ms var(--ease-io) infinite; }
-@keyframes film-veil-out { to { opacity: 0; visibility: hidden; } }
-@keyframes film-veil-mark { from { opacity: 0.55; transform: scale(0.97); } to { opacity: 1; transform: none; } }
-@keyframes film-veil-line { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-
-/* ── Titre d'ouverture : posé sur l'écran, s'efface dès les premiers pas dans le centre ── */
-.js .film:not(.is-plain) .film__intro {
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(var(--s-8) + 4.5rem);
-  padding-block: 0;
-  transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out), visibility 0s linear 0s;
-}
-.js .film.is-started:not(.is-plain) .film__intro { opacity: 0; transform: translateY(-2.5rem); visibility: hidden; transition-delay: 0s, 0s, 700ms; pointer-events: none; }
-.js .film:not(.is-plain) .film__skip-intro {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  align-self: center;
-  padding: 0.5rem 0.25rem;
-  font-family: var(--f-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
-  color: var(--on-ink-2);
-  text-decoration: none;
-  border-bottom: 1px solid rgb(255 255 255 / 0.25);
-}
-:root[lang='ar'] .film__skip-intro { text-transform: none; font-size: var(--fs-sm); }
-.film__skip-intro:hover { color: #fff; border-color: var(--lumen); }
-.js .film:not(.is-plain) .film__hint {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  margin-top: var(--s-6);
-  font-family: var(--f-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
-  color: var(--on-ink-2);
-  animation: rise 1100ms 1900ms var(--ease-out) both;
-}
-:root[lang='ar'] .film__hint { text-transform: none; font-size: var(--fs-sm); }
-.film__hint-line { position: relative; width: 1px; height: 2.25rem; background: rgb(255 255 255 / 0.25); overflow: hidden; }
-.film__hint-line::after { content: ''; position: absolute; inset: 0; background: var(--lumen); animation: scroll-cue 2.2s var(--ease-io) infinite; }
-.film--play .film__hint { display: none !important; }
 
 /* ── Textes des lieux : un seul à la fois, entrée « mise au point » ── */
 .js .film:not(.is-plain) .film__captions {
   position: absolute;
+  z-index: 3;
   inset-inline: 0;
   bottom: calc(var(--s-7) + 4.5rem);
   display: block;
@@ -220,7 +126,7 @@
   position: absolute;
   inset-inline-start: var(--gutter);
   bottom: 0;
-  width: min(34rem, calc(100% - 2 * var(--gutter)));
+  width: min(40rem, calc(100% - 2 * var(--gutter)));
   opacity: 0;
   visibility: hidden;
   transition: opacity 500ms var(--ease-out), visibility 0s linear 500ms;
@@ -231,22 +137,25 @@
 .js .film:not(.is-plain) .film__caption.is-active > * { transform: none; filter: none; opacity: 1; }
 .js .film:not(.is-plain) .film__caption.is-active > :nth-child(2) { transition-delay: 90ms; }
 .js .film:not(.is-plain) .film__caption.is-active > :nth-child(3) { transition-delay: 180ms; }
-.js .film:not(.is-plain) .film__heading { font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem); text-shadow: 0 2px 30px rgb(0 0 0 / 0.45); }
-.js .film:not(.is-plain) .film__text { color: rgb(238 242 239 / 0.88); text-shadow: 0 1px 16px rgb(0 0 0 / 0.5); }
+.js .film:not(.is-plain) .film__heading { font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.75rem); line-height: 1; text-shadow: 0 2px 30px rgb(0 0 0 / 0.45); text-wrap: balance; }
+:root.js[lang='ar'] .film:not(.is-plain) .film__heading { line-height: 1.35; }
+.js .film:not(.is-plain) .film__text { margin-top: var(--s-4); color: rgb(238 242 239 / 0.9); text-shadow: 0 1px 16px rgb(0 0 0 / 0.55); }
 
-/* ── Barre de progression : piste, mémoire tampon, repères des lieux ── */
+/* ── Barre de progression : piste, mémoire tampon, repères des lieux (visible une fois entré dans le centre) ── */
 .js .film:not(.is-plain) .film__hud {
   display: flex;
   align-items: center;
   gap: var(--s-5);
   position: absolute;
+  z-index: 4;
   inset-inline: var(--gutter);
   bottom: var(--s-6);
   padding-inline-end: 10rem; /* place du bouton flottant « Rendez-vous » */
   opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+  visibility: hidden;
+  transition: opacity 600ms var(--ease-out), visibility 0s linear 600ms;
 }
-.js .film.is-ready:not(.is-plain) .film__hud { opacity: 1; }
+.js .film.is-ready.is-started:not(.is-plain) .film__hud { opacity: 1; visibility: visible; transition-delay: 0s; }
 .film__hud[hidden] { display: none !important; }
 .film__rail { position: relative; flex: 1; height: 2.75rem; }
 .film__track { position: absolute; inset-inline: 0; top: 50%; height: 2px; translate: 0 -50%; border-radius: 2px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
@@ -318,6 +227,7 @@
   align-items: center;
   gap: var(--s-3);
   position: absolute;
+  z-index: 5;
   top: calc(var(--header-h) + var(--s-4));
   inset-inline-start: 50%;
   translate: -50% 0;
@@ -334,15 +244,14 @@
   transition: opacity 300ms, visibility 0s linear 300ms;
 }
 :root.js[dir='rtl'] .film:not(.is-plain) .film__status { translate: 50% 0; }
-.film.is-loading .film__status { opacity: 1; visibility: visible; transition-delay: 0s; }
+.film.is-loading.is-started .film__status { opacity: 1; visibility: visible; transition-delay: 0s; }
 .film__spinner { width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); border-top-color: var(--lumen); animation: spin 900ms linear infinite; }
 
-/* Erreur : version simple, avec l'image d'attente à la place de la vidéo et le message au-dessus des étapes. */
+/* Erreur : version simple, avec l'image d'attente à la place de la vidéo et le message au-dessus des lieux. */
 .film.is-error .film__poster { display: block; }
 .film.is-error .film__video { display: none; }
 .film.is-error .film__status { display: block; max-width: var(--container); margin: 0 auto; padding: var(--s-5) var(--gutter) 0; color: var(--on-ink-2); }
 .film.is-error .film__spinner { display: none; }
-.film.is-plain .film__intro { padding-top: var(--s-7); }
 
 /* ── Mode « scroll » : la longueur du parcours ── */
 .film--scroll { height: calc(var(--film-screens, 6) * 100vh); height: calc(var(--film-screens, 6) * 100svh); }
@@ -350,45 +259,51 @@
 
 /* ── Mode « play » : un écran, lecteur avec chapitres ── */
 .film--play:not(.is-started) .film__captions { display: none; }
-.film--play .film__toggle { opacity: 0; pointer-events: none; transition: opacity 300ms; }
-.film--play.is-started .film__toggle { opacity: 1; pointer-events: auto; }
 
-/* ── Tablettes et téléphones : l'écran en haut, les textes dessous ── */
 @media (max-width: 959px) {
-  .js .film--framed:not(.is-plain) .film__sticky { --film-w: calc(100vw - 2 * var(--gutter)); --film-h: calc(var(--film-w) * 9 / 16); --film-top: calc(var(--header-h) + var(--s-3)); }
-  .js .film--framed:not(.is-plain) .film__stage { top: var(--film-top); inset-inline: var(--gutter); width: auto; transform-origin: 50% 50%; }
-  .js .film--framed:not(.is-plain) .film__screen { aspect-ratio: auto; height: var(--film-h); border-radius: var(--r-md); }
-  .js .film--framed:not(.is-plain):not(.is-started) .film__stage, :root.js[dir='rtl'] .film--framed:not(.is-plain):not(.is-started) .film__stage { transform: translate3d(0, 2%, -90px) rotateX(5deg) scale(0.96); }
-  .js .film--framed:not(.is-plain) .film__shade { background: linear-gradient(to top, rgb(13 20 18 / 0.55), transparent 40%); }
-  .js .film--framed:not(.is-plain) .film__shade::after { background: linear-gradient(to top, rgb(13 20 18 / 0.9), rgb(13 20 18 / 0.35) 80%); }
-  .js .film--framed:not(.is-plain) .film__captions { top: calc(var(--film-top) + var(--film-h) + var(--s-5)); bottom: auto; }
-  .js .film--framed:not(.is-plain) .film__caption { top: 0; bottom: auto; }
-  .js .film--framed:not(.is-plain) .film__vignette { background: linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.72) 45%, rgb(13 20 18 / 0.55) 100%); }
-  .js .film:not(.is-plain) .film__intro { bottom: calc(var(--s-5) + 4rem); }
-  .js .film--full:not(.is-plain) .film__captions { bottom: calc(var(--s-6) + 4rem); }
+  .js .film:not(.is-plain) .film__captions { bottom: calc(var(--s-6) + 4rem); }
   .js .film:not(.is-plain) .film__hud { bottom: var(--s-5); padding-inline-end: 0; gap: var(--s-3); }
   .js .film:not(.is-plain) .film__heading { font-size: var(--fs-2xl); }
   .js .film:not(.is-plain) .film__text { font-size: var(--fs-base); }
-  .js .film:not(.is-plain) .film__hint { margin-top: var(--s-5); }
   .film__skip { font-size: var(--fs-xs); }
   .film__tick-label { display: none; }
-  .film__skip-intro { flex: 1 1 100%; justify-content: center; border-bottom: 0; }
   /* Sur téléphone, le bouton flottant se place au-dessus de la barre de progression. */
   .has-film .fab { bottom: calc(var(--s-5) + 3.5rem); }
 }
-/* Téléphone tenu à la verticale : l'écran gagne en hauteur (l'image est recadrée sur son centre). */
-@media (max-width: 959px) and (max-aspect-ratio: 3 / 4) {
-  .js .film--framed:not(.is-plain) .film__sticky { --film-h: calc(var(--film-w) * 4 / 5); }
-}
-@media (max-width: 959px) and (max-height: 720px) {
-  .js .film:not(.is-plain) .film__hint, .js .film:not(.is-plain) .film__intro .hero__lead { display: none; }
+
+/* ── Écran vertical (téléphone, tablette tenue debout) : une vidéo au format paysage ne peut pas remplir l'écran
+   sans perdre les trois quarts de l'image. Elle occupe donc le haut, bord à bord, et se fond dans la page ;
+   les textes viennent dessous, sur un halo de lumière tiré de l'image. ── */
+@media (max-aspect-ratio: 4 / 5) {
+  .js .film:not(.is-plain) .film__sticky { --film-h: min(calc(100vw * 0.9 + var(--header-h)), 54vh); }
+  .js .film:not(.is-plain) .film__stage { inset: 0 0 auto 0; height: var(--film-h); transform-origin: 50% 0; }
+  .js .film:not(.is-plain) .film__screen { inset: 0; }
+  .js .film:not(.is-plain) .film__shade, :root.js[dir='rtl'] .film:not(.is-plain) .film__shade {
+    background:
+      linear-gradient(to bottom, rgb(13 20 18 / 0.7), transparent 30%),
+      linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.35) 22%, transparent 46%);
+  }
+  .js .film:not(.is-plain) .film__ambient {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    top: 62%;
+    left: 50%;
+    width: 30%;
+    height: 20%;
+    transform: translate(-50%, -50%) scale(4.6);
+    filter: blur(14px) saturate(1.3);
+    opacity: 0.32;
+    pointer-events: none;
+  }
+  .js .film:not(.is-plain) .film__captions { top: calc(var(--film-h) - var(--s-4)); bottom: auto; }
+  .js .film:not(.is-plain) .film__caption { top: 0; bottom: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .js .film:not(.is-plain) .film__caption > * { filter: none; transform: none; }
   .js .film:not(.is-plain) .film__stage { transition: none; transform: none !important; }
-  .js .film:not(.is-plain) .film__veil { transition: none; animation-delay: 1500ms; }
-  .film__veil .logo-mark, .film__veil-line::after { animation: none; }
+  .js .film--play .film__hero .hero__media { transition: none; transform: none !important; }
 }
 
 /* ═════════════════════════ FIN DE VISITE : RENDEZ-VOUS ═════════════════════════ */

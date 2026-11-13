@@ -69,7 +69,6 @@ spawnSync('ffmpeg', ['-y', '-i', desktop, '-frames:v', '1', '-q:v', '2', posterF
 
 const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', desktop], { encoding: 'utf8' });
 const duration = Number(probe.stdout);
-const width = Number(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width', '-of', 'default=nw=1:nk=1', desktop], { encoding: 'utf8' }).stdout);
 const mb = (f) => (statSync(f).size / 1e6).toFixed(1);
 console.log(`
 ✓ Vidéo prête — durée ${Number.isFinite(duration) ? `${duration.toFixed(1)} s` : 'inconnue'}
@@ -79,5 +78,4 @@ console.log(`
 Dans center.config.js → film :
   src: '${name}.mp4',
   srcMobile: '${name}-mobile.mp4',
-  display: '${width >= 1280 ? 'full' : 'framed'}',   ← vidéo de ${width || '?'} px de large${width >= 1280 ? '' : " : trop peu pour le plein écran, elle est présentée dans un écran en perspective"}
 puis calez les \`scenes\` (en secondes, entre 0 et ${Number.isFinite(duration) ? duration.toFixed(1) : 'la durée'}) et lancez \`npm run build\`.`);

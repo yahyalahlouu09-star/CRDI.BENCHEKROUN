@@ -12,6 +12,7 @@
     "db:down": "docker compose down",
     "build": "node frontend/build.js",
     "video:prepare": "node scripts/prepare-video.js",
+    "video:montage": "node scripts/montage-visite.js",
     "places:find": "node scripts/find-place.js",
     "dev": "node scripts/dev.js",
     "start": "NODE_ENV=production node --env-file-if-exists=.env backend/server.js",

@@ -62,7 +62,7 @@ test('site généré : pages, référencement et sécurité (après `npm run bui
 
   if (center.film?.src) {
     assert.match(home, /<video class="film__video" src="\/videos\/[\w-]+\.mp4" preload="metadata"/, 'visite filmée : vidéo native, métadonnées seules');
-    assert.equal((home.match(/data-film-caption/g) ?? []).length, center.film.scenes.length, 'un texte par lieu de la visite');
+    assert.equal((home.match(/class="film__caption"/g) ?? []).length, center.film.scenes.length, 'un texte par lieu de la visite');
     assert.ok(readdirSync(path.join(DIST, 'assets')).some((v) => existsSync(path.join(DIST, 'assets', v, 'vendor', 'ScrollTrigger.min.js'))), 'GSAP servi par le site');
   }
 
