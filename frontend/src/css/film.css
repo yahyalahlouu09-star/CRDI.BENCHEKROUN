@@ -65,6 +65,7 @@
 /* Voile de lecture : posé pendant les passages de lecture ; permanent sans JavaScript. */
 .world__dim { position: absolute; inset: 0; background: var(--ink); opacity: 0.68; }
 .js .world:not(.is-plain) .world__dim { opacity: 0; transition: opacity 900ms var(--ease-out); }
+.js .world.is-composing:not(.is-plain) .world__dim { opacity: 0.34; }
 .js .world.is-reading:not(.is-plain) .world__dim { opacity: 0.62; }
 /* Grain de pellicule : une petite tuile de bruit, calculée une seule fois par le navigateur. */
 .world__grain {
@@ -246,6 +247,222 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 .step__sheet { display: grid; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--r-sm); border: 1px solid var(--line); background: rgb(13 20 18 / 0.66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: var(--fs-sm); color: var(--text-2); }
 .step__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
 
+/* ── Les compositions des lieux ──
+   Chaque lieu pose au premier plan ses vraies photographies et son texte, pendant que la vidéo du lieu continue
+   derrière. Même vocabulaire partout (cadres, typographie, apparition), mais une mise en page par lieu :
+     accueil      grande photo paysage et détail carré posé sur son angle ; texte en bas, à l'opposé
+     parcours     bandeau vertical pleine hauteur, en arche, au bord de l'écran
+     scanner      grand portrait et bandeau du plafond lumineux qui le déborde ; texte en bas, à l'opposé
+     radiographie portrait dans un cadre au filet décalé ; texte et fiche technique centrés en hauteur
+     IRM          photo pleine hauteur, bord à bord, fondue dans la vidéo
+     mammographie arche centrée, texte centré dessous
+     échographie  pas de photo : texte seul, en grand, dans des cercles concentriques
+     panoramique  diptyque décalé (l'appareil, la porte de la salle)
+   .is-near : composition préparée (ses photos se chargent) ; .is-on : composition à l'écran. */
+.place__comp { display: grid; gap: var(--s-6); width: min(100% - 2 * var(--gutter), 68rem); margin-inline: auto; align-items: center; }
+.place__media { position: relative; width: min(100%, 22rem); aspect-ratio: 3 / 4; }
+.shot { position: absolute; inset: 0; margin: 0; overflow: hidden; border-radius: var(--r-md); background: var(--ink-2); box-shadow: 0 40px 90px -45px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(238 242 239 / 0.14); }
+.shot > .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.place__media .shot--b, .place__ring { display: none; }
+.place__meta { max-width: 26rem; }
+.place--reception .place__media { width: min(100%, 30rem); aspect-ratio: 4 / 3; }
+@media (min-width: 800px) {
+  .place__comp { grid-template-columns: minmax(0, 22rem) 1fr; gap: var(--s-7); }
+  .place--reception .place__comp { grid-template-columns: minmax(0, 30rem) 1fr; }
+  .place--ultrasound .place__comp { grid-template-columns: 1fr; }
+  .place:nth-of-type(even) .place__media { order: 2; justify-self: end; }
+  .place:nth-of-type(even) .place__comp { grid-template-columns: 1fr minmax(0, 22rem); }
+  .place--ultrasound:nth-of-type(n) .place__comp { grid-template-columns: 1fr; }
+}
+
+.js .world:not(.is-plain) .place { min-height: max(140vh, calc(var(--len, 9) * var(--pace, 10) * 1vh)); }
+@supports (height: 100svh) { .js .world:not(.is-plain) .place { min-height: max(140svh, calc(var(--len, 9) * var(--pace, 10) * 1svh)); } }
+.js .world:not(.is-plain) .place__comp {
+  --t: calc(var(--header-h) + 0.75rem);
+  --b: clamp(2rem, 6vh, 4rem);
+  --e: var(--edge);
+  --ee: var(--edge);
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: auto;
+  margin: 0;
+  pointer-events: none;
+}
+/* Le texte reste toujours dans la page (lecteurs d'écran, navigation au clavier : film.js fait défiler jusqu'au
+   lieu dont un lien reçoit le focus) ; les photos, elles, ne sont rendues — donc chargées — qu'à l'approche. */
+.js .world:not(.is-plain) .place:not(.is-near) .place__media, .js .world:not(.is-plain) .place:not(.is-near) .place__ring { display: none; }
+/* Apparition : la photo se dévoile de haut en bas et se pose ; à l'intérieur du cadre, l'image glisse
+   légèrement avec le défilement (--p : avancée dans le lieu, de 0 à 1). */
+.js .world:not(.is-plain) .place__media { opacity: 1; }
+.js .world:not(.is-plain) .place .shot {
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 2.5rem, 0);
+  transition: opacity 700ms var(--ease-out), clip-path 1200ms var(--ease-io), transform 1300ms var(--ease-out);
+}
+.js .world:not(.is-plain) .place.is-on .shot { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+.js .world:not(.is-plain) .place.is-on .shot--b { transition-delay: 220ms; }
+.js .world:not(.is-plain) .place .shot > .ph { inset: -5% 0; height: 110%; transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 6%), 0); }
+.js .world:not(.is-plain) .place .shot--b > .ph { transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * 7%), 0); }
+.js .world:not(.is-plain) :is(.place__head, .place__body) > * { opacity: 0; transform: translateY(1.25rem); transition: opacity 600ms var(--ease-out), transform 900ms var(--ease-out); }
+.js .world:not(.is-plain) .place.is-on .place__text { pointer-events: auto; }
+.js .world:not(.is-plain) .place.is-on :is(.place__head, .place__body) > * { opacity: 1; transform: none; transition-delay: 260ms; }
+.js .world:not(.is-plain) .place.is-on .place__head > :nth-child(2) { transition-delay: 340ms; }
+.js .world:not(.is-plain) .place.is-on .place__body > * { transition-delay: 430ms; }
+.js .world:not(.is-plain) .place.is-on .place__body > :nth-child(n + 2) { transition-delay: 520ms; }
+/* Un halo sombre derrière le texte : il reste lisible quelle que soit l'image de la vidéo. */
+.js .world:not(.is-plain) .place__text::before { content: ''; position: absolute; inset: -3rem -3.5rem; z-index: -1; background: radial-gradient(ellipse closest-side, rgb(13 20 18 / 0.7) 0%, rgb(13 20 18 / 0.5) 50%, transparent 100%); opacity: 0; transition: opacity 800ms var(--ease-out); pointer-events: none; }
+.js .world:not(.is-plain) .place.is-on .place__text::before { opacity: 1; }
+.place__text .step__title { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.5rem); }
+.place__text .meta { margin-top: var(--s-4); }
+
+/* Les repères de scènes occupent le bord de l'écran : les photos s'arrêtent avant, et le nom de la scène en cours
+   s'efface pendant qu'une composition est à l'écran (il reste lisible au survol et au clavier). */
+@media (min-width: 1100px) {
+  .js .world:not(.is-plain) .place__comp { --ee: max(var(--edge), 5.5rem); }
+  .js .world.is-composing:not(.is-plain) .world__rail a[aria-current]:not(:hover, :focus-visible) span { opacity: 0; }
+}
+/* Écran large (ordinateur, tablette à l'horizontale) : une mise en page par lieu */
+@media (min-aspect-ratio: 4001 / 5000) {
+  .js .world:not(.is-plain) .place__media { position: absolute; width: auto; aspect-ratio: auto; }
+  .js .world:not(.is-plain) .place__text { position: absolute; width: min(31rem, 36vw); }
+  .js .world:not(.is-plain) .place__media .shot--b { display: block; inset: auto; }
+
+  /* Accueil : grande photo paysage, détail carré posé sur son angle */
+  .js .world:not(.is-plain) .place--reception .place__media { inset-inline-end: var(--ee); top: calc(var(--t) + 2vh); width: min(50vw, 84vh, (100vh - var(--t) - var(--b) - 12rem) * 4 / 3); aspect-ratio: 4 / 3; }
+  .js .world:not(.is-plain) .place--reception .shot--b { inset-inline-start: -15%; top: 16%; width: 33%; aspect-ratio: 1; box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(238 242 239 / 0.22); }
+  .js .world:not(.is-plain) .place--reception .place__text { inset-inline-start: var(--e); bottom: var(--b); width: min(29rem, 32vw); }
+
+  /* Parcours : bandeau vertical en arche, au bord de l'écran */
+  .js .world:not(.is-plain) .place--path .place__media { inset-block: 0; inset-inline-end: 0; width: min(31vw, 46vh); }
+  .js .world:not(.is-plain) .place--path .shot { border-radius: 0; border-start-start-radius: 50vw; box-shadow: none; }
+  .js .world:not(.is-plain) .place--path .place__text { inset-inline-start: var(--e); bottom: var(--b); }
+
+  /* Scanner : grand portrait, bandeau du plafond lumineux qui le déborde */
+  .js .world:not(.is-plain) .place--ct .place__comp { --ph: calc(100vh - var(--t) - var(--b) - 3vh); --x: calc(var(--e) + 3vw); }
+  .js .world:not(.is-plain) .place--ct .place__media { inset-inline-start: var(--x); top: calc(var(--t) + 1vh); height: var(--ph); aspect-ratio: 3 / 4; }
+  .js .world:not(.is-plain) .place--ct .shot--b { inset-inline-end: -34%; top: 9%; width: 64%; aspect-ratio: 2 / 1; box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(238 242 239 / 0.22); }
+  .js .world:not(.is-plain) .place--ct .place__text { inset-inline-start: calc(var(--x) + var(--ph) * 0.75 + 3.5rem); bottom: var(--b); width: min(30rem, calc(100vw - var(--x) - var(--ph) * 0.75 - 3.5rem - var(--e))); }
+
+  /* Radiographie : portrait dans un cadre au filet décalé */
+  .js .world:not(.is-plain) .place--xray .place__media { inset-inline-end: calc(var(--e) + 7vw); top: 50%; height: min(66vh, 58vw); aspect-ratio: 3 / 4; translate: 0 -46%; }
+  .js .world:not(.is-plain) .place--xray .place__media::before { content: ''; position: absolute; inset: 0; border: 1px solid rgb(143 227 178 / 0.6); border-radius: var(--r-md); translate: -1.1rem 1.1rem; opacity: 0; transition: opacity 900ms var(--ease-out) 500ms; }
+  :root.js[dir='rtl'] .world:not(.is-plain) .place--xray .place__media::before { translate: 1.1rem 1.1rem; }
+  .js .world:not(.is-plain) .place--xray.is-on .place__media::before { opacity: 1; }
+  .js .world:not(.is-plain) .place--xray .place__text { inset-inline-start: var(--e); top: 50%; translate: 0 -46%; width: min(30rem, 36vw); }
+
+  /* IRM : photo pleine hauteur, bord à bord, fondue dans la vidéo */
+  .js .world:not(.is-plain) .place--mri .place__media { inset-block: 0; inset-inline-start: 0; width: min(50vw, 75vh); }
+  .js .world:not(.is-plain) .place--mri .shot { border-radius: 0; box-shadow: none; -webkit-mask-image: linear-gradient(to right, #000 70%, transparent); mask-image: linear-gradient(to right, #000 70%, transparent); }
+  :root.js[dir='rtl'] .world:not(.is-plain) .place--mri .shot { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent); mask-image: linear-gradient(to left, #000 70%, transparent); }
+  .js .world:not(.is-plain) .place--mri .place__text { inset-inline-end: calc(var(--e) + 3.5rem); top: 50%; translate: 0 -46%; width: min(30rem, 34vw); }
+
+  /* Mammographie : triptyque — le titre à gauche, l'arche au centre, les informations à droite */
+  @media (min-width: 1100px) { .js .world:not(.is-plain) .place--mammo .place__comp { --em: max(6rem, calc(var(--e) - 6rem)); } }
+  .js .world:not(.is-plain) .place--mammo .place__comp { --h: min(72vh, calc(100vh - var(--t) - var(--b) - 1rem), 42vw); }
+  .js .world:not(.is-plain) .place--mammo .place__media { left: 50%; top: calc(var(--t) + (100vh - var(--t) - var(--b) - var(--h)) / 2); height: var(--h); aspect-ratio: 3 / 4; translate: -50% 0; }
+  .js .world:not(.is-plain) .place--mammo .shot { border-radius: 999px 999px var(--r-md) var(--r-md); }
+  .js .world:not(.is-plain) .place--mammo .place__media::before { content: ''; position: absolute; inset: -1.5rem -1.5rem auto; aspect-ratio: 1; border: 1px solid rgb(238 242 239 / 0.3); border-radius: 50%; border-bottom-color: transparent; border-left-color: transparent; transform: rotate(-45deg); opacity: 0; transition: opacity 900ms var(--ease-out) 500ms; }
+  .js .world:not(.is-plain) .place--mammo.is-on .place__media::before { opacity: 1; }
+  .js .world:not(.is-plain) .place--mammo .place__text { inset-inline: var(--em, var(--e)); top: var(--t); bottom: var(--b); width: auto; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--h) * 0.75 + 4.5rem) minmax(0, 1fr); align-items: center; }
+  .js .world:not(.is-plain) .place--mammo .place__text::before { content: none; }
+  .js .world:not(.is-plain) .place--mammo .place__head { grid-column: 1; text-align: end; }
+  .js .world:not(.is-plain) .place--mammo .place__body { grid-column: 3; }
+  .js .world:not(.is-plain) .place--mammo :is(.place__head, .place__body) { position: relative; }
+  .js .world:not(.is-plain) .place--mammo :is(.place__head, .place__body)::before { content: ''; position: absolute; inset: -3rem -2.5rem; z-index: -1; background: radial-gradient(ellipse closest-side, rgb(13 20 18 / 0.7) 0%, rgb(13 20 18 / 0.5) 50%, transparent 100%); pointer-events: none; opacity: 0; transition: opacity 800ms var(--ease-out); }
+  .js .world:not(.is-plain) .place--mammo.is-on :is(.place__head, .place__body)::before { opacity: 1; }
+  .js .world:not(.is-plain) .place--mammo .film__index { justify-content: flex-end; }
+  .js .world:not(.is-plain) .place--mammo .step__title { font-size: clamp(1.7rem, 0.85rem + 1.9vw, 2.75rem); overflow-wrap: break-word; text-wrap: balance; }
+  .js .world:not(.is-plain) .place--ultrasound :is(.film__index, .step__points, .step__links) { justify-content: center; }
+  .js .world:not(.is-plain) .place--ultrasound .step__text { margin-inline: auto; }
+  .js .world:not(.is-plain) .place--ultrasound .step__sheet { text-align: start; }
+
+  /* Échographie : pas de photo — le texte seul, en grand, dans des cercles concentriques */
+  .js .world:not(.is-plain) .place--ultrasound .place__text { left: 50%; top: 52%; translate: -50% -50%; width: min(46rem, 88vw); text-align: center; }
+  .js .world:not(.is-plain) .place--ultrasound .step__title { font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem); line-height: 1; }
+  :root.js[lang='ar'] .world:not(.is-plain) .place--ultrasound .step__title { line-height: 1.35; }
+  .js .world:not(.is-plain) .place__ring { display: block; position: absolute; left: 50%; top: 52%; width: min(70vh, 46vw); aspect-ratio: 1; translate: -50% -50%; border: 1px solid rgb(143 227 178 / 0.4); border-radius: 50%; opacity: 0; scale: 0.9; transition: opacity 900ms var(--ease-out), scale 1600ms var(--ease-out); }
+  .js .world:not(.is-plain) .place__ring::before, .js .world:not(.is-plain) .place__ring::after { content: ''; position: absolute; inset: -9%; border: 1px solid rgb(238 242 239 / 0.16); border-radius: 50%; }
+  .js .world:not(.is-plain) .place__ring::after { inset: -19%; border-color: rgb(238 242 239 / 0.08); }
+  .js .world:not(.is-plain) .place.is-on .place__ring { opacity: 1; scale: 1; }
+
+  /* Lieu sans mise en page dédiée mais qui a une photo (l'échographie le jour où sa photo est ajoutée, ou un
+     nouveau lieu) : la photo dans un médaillon rond, le texte en face. */
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__media { inset-inline-end: calc(var(--ee) + 5vw); top: 50%; height: min(60vh, 40vw); aspect-ratio: 1; translate: 0 -48%; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__media .shot--a { border-radius: 50%; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__media .shot--b { inset-inline-start: -8%; bottom: 2%; width: 36%; aspect-ratio: 1; border-radius: 50%; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__comp:has(.place__media) .place__text { left: auto; top: 50%; inset-inline-start: var(--e); translate: 0 -48%; width: min(30rem, 36vw); text-align: start; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__comp:has(.place__media) :is(.film__index, .step__points, .step__links) { justify-content: flex-start; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__comp:has(.place__media) .step__text { margin-inline: 0; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .place__comp:has(.place__media) .step__title { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.5rem); line-height: 1.05; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic, .place--ultrasound) .place__comp:not(:has(.place__media)) .place__text { inset-inline-start: var(--e); bottom: var(--b); }
+
+  /* Panoramique dentaire : diptyque décalé */
+  .js .world:not(.is-plain) .place--panoramic .place__media { inset-inline-end: calc(var(--ee) + 2vw); top: var(--t); bottom: var(--b); width: min(40vw, 62vh); }
+  .js .world:not(.is-plain) .place--panoramic .shot--a { inset: auto; inset-inline-start: 0; top: 5%; width: 60%; aspect-ratio: 2 / 3; }
+  .js .world:not(.is-plain) .place--panoramic .shot--b { inset-inline-end: 0; bottom: 0; width: 33%; aspect-ratio: 9 / 17; }
+  .js .world:not(.is-plain) .place--panoramic .place__text { inset-inline-start: var(--e); top: 50%; translate: 0 -46%; width: min(29rem, 34vw); }
+}
+/* Écran large mais bas (petit ordinateur portable, téléphone à l'horizontale) : le texte seul, en bas. */
+@media (min-aspect-ratio: 4001 / 5000) and (max-height: 599px) {
+  .js .world:not(.is-plain) .place__media, .js .world:not(.is-plain) .place__ring { display: none; }
+  .js .world:not(.is-plain) .place .place__text, .js .world:not(.is-plain) .place--ultrasound .place__text { display: block; inset: auto; inset-inline-start: var(--e); bottom: var(--s-5); translate: none; width: min(34rem, 70vw); text-align: start; }
+  .js .world:not(.is-plain) .place--mammo .place__head { text-align: start; }
+  .js .world:not(.is-plain) .place--mammo :is(.place__head, .place__body)::before { content: none; }
+  .js .world:not(.is-plain) .place--ultrasound .step__title { font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem); }
+  .js .world:not(.is-plain) .place :is(.film__index, .step__points, .step__links), .js .world:not(.is-plain) .place--ultrasound :is(.film__index, .step__points, .step__links) { justify-content: flex-start; }
+  .js .world:not(.is-plain) .place .step__text, .js .world:not(.is-plain) .place--ultrasound .step__text { margin-inline: 0; }
+  .js .world:not(.is-plain) .place .place__meta { display: none; }
+}
+
+/* Écran vertical (téléphone) : la vidéo en haut, puis la photo du lieu posée à cheval sur son bord, puis le texte */
+@media (max-aspect-ratio: 4 / 5) {
+  .js .world:not(.is-plain) .place__comp { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0 var(--gutter) clamp(1.25rem, 3.5vh, 2.25rem); }
+  .js .world:not(.is-plain) .place__media { flex: none; width: auto; height: 27vh; aspect-ratio: auto; margin-bottom: var(--s-4); }
+  .js .world:not(.is-plain) .place__media .shot--b { display: block; inset: auto; }
+  .js .world:not(.is-plain) .place__text .step__title { font-size: clamp(1.6rem, 1.1rem + 2.6vw, 2.25rem); }
+  .js .world:not(.is-plain) .place__text .step__text { font-size: var(--fs-sm); }
+  .js .world:not(.is-plain) .place .place__meta { display: none; }
+  /* Fiche d'examen dépliée : elle prend la place de la photo. */
+  .js .world:not(.is-plain) .place__comp:has(details[open]) .place__media { display: none; }
+
+  .js .world:not(.is-plain) .place--reception .shot--a { inset: 0 auto 0 0; width: 80%; }
+  .js .world:not(.is-plain) .place--reception .shot--b { right: 0; bottom: -7%; width: 34%; aspect-ratio: 1; box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(238 242 239 / 0.22); }
+  .js .world:not(.is-plain) .place--path .shot--a { inset: -12% 0 0 auto; width: 46%; border-radius: 999px 999px var(--r-md) var(--r-md); }
+  .js .world:not(.is-plain) .place--ct .shot--a { inset: 0 auto 0 0; width: auto; aspect-ratio: 3 / 4; height: 100%; }
+  .js .world:not(.is-plain) .place--ct .shot--b { left: calc(27vh * 0.75 - 2rem); top: 14%; width: min(60%, 22rem); aspect-ratio: 2 / 1; box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(238 242 239 / 0.22); }
+  .js .world:not(.is-plain) .place--xray .shot--a { inset: 0 8% 0 auto; width: auto; aspect-ratio: 3 / 4; height: 100%; }
+  .js .world:not(.is-plain) .place--xray .place__media::after { content: ''; position: absolute; inset: 0 8% 0 auto; aspect-ratio: 3 / 4; height: 100%; border: 1px solid rgb(143 227 178 / 0.6); border-radius: var(--r-md); translate: -0.8rem 0.8rem; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease-out) 500ms; }
+  .js .world:not(.is-plain) .place--xray.is-on .place__media::after { opacity: 1; }
+  .js .world:not(.is-plain) .place--mri .shot--a { inset: -10% auto 0 calc(-1 * var(--gutter)); width: 66vw; border-radius: 0 var(--r-md) var(--r-md) 0; }
+  .js .world:not(.is-plain) .place--mammo .place__media { height: 30vh; }
+  .js .world:not(.is-plain) .place--mammo .shot--a { inset: 0 auto 0 50%; width: auto; aspect-ratio: 3 / 4; height: 100%; translate: -50% 0; border-radius: 999px 999px var(--r-md) var(--r-md); }
+  .js .world:not(.is-plain) .place--mammo.is-on .shot--a { transform: none; }
+  .js .world:not(.is-plain) .place--mammo .place__text { text-align: center; }
+  .js .world:not(.is-plain) .place--mammo :is(.film__index, .step__points, .step__links) { justify-content: center; }
+  .js .world:not(.is-plain) .place--mammo .step__sheet { text-align: start; }
+  .js .world:not(.is-plain) .place--ultrasound .step__title { font-size: clamp(2.2rem, 1.2rem + 5vw, 3.25rem); line-height: 1.02; }
+  .js .world:not(.is-plain) .place__ring { display: block; position: absolute; right: -18vw; bottom: 8vh; width: 78vw; aspect-ratio: 1; border: 1px solid rgb(143 227 178 / 0.35); border-radius: 50%; opacity: 0; transition: opacity 900ms var(--ease-out); }
+  .js .world:not(.is-plain) .place__ring::before { content: ''; position: absolute; inset: -12%; border: 1px solid rgb(238 242 239 / 0.12); border-radius: 50%; }
+  .js .world:not(.is-plain) .place.is-on .place__ring { opacity: 1; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .shot--a { inset: 0 auto 0 0; width: auto; aspect-ratio: 1; height: 100%; border-radius: 50%; }
+  .js .world:not(.is-plain) .place:not(.place--reception, .place--path, .place--ct, .place--xray, .place--mri, .place--mammo, .place--panoramic) .shot--b { left: calc(27vh - 3rem); bottom: 0; width: 28%; aspect-ratio: 1; border-radius: 50%; }
+  .js .world:not(.is-plain) .place--panoramic .shot--a { inset: 0 auto 0 12%; width: auto; aspect-ratio: 3 / 4; height: 100%; }
+  .js .world:not(.is-plain) .place--panoramic .shot--b { right: 4%; bottom: -8%; width: 24%; aspect-ratio: 9 / 17; }
+}
+@supports (height: 100svh) {
+  @media (max-aspect-ratio: 4 / 5) {
+    .js .world:not(.is-plain) .place__media { height: 27svh; }
+    .js .world:not(.is-plain) .place--mammo .place__media { height: 30svh; }
+  }
+}
+/* Téléphone bas : le texte seul. */
+@media (max-aspect-ratio: 4 / 5) and (max-height: 640px) {
+  .js .world:not(.is-plain) .place__media { display: none; }
+}
+
 /* Passages de lecture */
 .panel { padding-block: clamp(5rem, 18vh, 12rem); scroll-margin-top: 0; }
 .panel__sticky { padding-block: 0; }
@@ -292,9 +509,17 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 .pledges__n { padding-top: 0.3rem; font-family: var(--f-mono); font-size: var(--fs-xs); color: var(--lumen); }
 .pledges__title { font-family: var(--f-display); font-size: var(--fs-lg); line-height: 1.2; }
 .pledges__item p { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--text-2); }
+/* Deux photos de tailles différentes, la petite posée sur l'angle de la grande. */
+.collage { position: relative; width: min(100%, 34rem); aspect-ratio: 4 / 3; margin-bottom: 2.5rem; }
+.collage .shot--b { inset: auto; inset-inline-start: -4%; bottom: -12%; width: 40%; aspect-ratio: 1; box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(238 242 239 / 0.22); }
+.collage__caption { position: absolute; inset-inline-end: var(--s-4); bottom: var(--s-3); font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: var(--tracking-mono); text-transform: uppercase; color: #fff; text-shadow: 0 1px 10px rgb(0 0 0 / 0.7); }
+:root[lang='ar'] .collage__caption { text-transform: none; font-size: var(--fs-xs); }
+.shot { isolation: isolate; }
+.shot .badge-illustration { top: auto; bottom: var(--s-3); inset-inline: auto var(--s-3); }
 @media (min-width: 960px) {
-  .centre { grid-template-columns: 7fr 5fr; align-items: end; }
-  .centre__commit { grid-column: 1 / -1; }
+  .centre { grid-template-columns: 6fr 6fr; align-items: center; }
+  .collage { justify-self: end; margin-inline-start: 4%; }
+  .centre__pillars, .centre__commit { grid-column: 1 / -1; }
   .pledges { grid-template-columns: 1fr 1fr; column-gap: clamp(3rem, 7vw, 7rem); }
 }
 .panel--reviews { padding-block: 0; }
@@ -309,6 +534,12 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 .contact { display: grid; gap: clamp(2.5rem, 6vh, 5rem) clamp(3rem, 6vw, 6rem); }
 .contact__lead { max-width: 46ch; margin-top: var(--s-5); font-size: var(--fs-md); color: var(--text-2); }
 .world .map { width: 100%; aspect-ratio: 4 / 3; border-color: var(--line-strong); background: var(--ink-2); box-shadow: 0 40px 90px -50px rgb(0 0 0 / 0.9); }
+/* La façade en arche, la carte posée sur son pied. */
+.contact__visual { position: relative; }
+.contact__visual--photo { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; }
+.contact__photo { position: relative; inset: auto; grid-column: 5 / 13; grid-row: 1; aspect-ratio: 3 / 4; border-radius: 999px 999px var(--r-md) var(--r-md); }
+.contact__visual--photo .contact__map { grid-column: 1 / 9; grid-row: 1; z-index: 1; margin-bottom: -2rem; }
+.contact__visual--photo { padding-bottom: 2rem; }
 .contact__booking { display: grid; gap: var(--s-7) clamp(3rem, 6vw, 6rem); padding-top: clamp(2.5rem, 6vh, 5rem); border-top: 1px solid var(--line); }
 .world .steps { margin-top: 0; }
 .notice--world { background: rgb(143 227 178 / 0.12); color: #dff7e9; }
@@ -378,6 +609,10 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .js .world:not(.is-plain) .step__caption { transform: none; transition: opacity 200ms; }
+  .js .world:not(.is-plain) .place .shot, .js .world:not(.is-plain) .place.is-on .shot { clip-path: none; transform: none; transition: opacity 200ms; transition-delay: 0s; }
+  .js .world:not(.is-plain) .place .shot > .ph, .js .world:not(.is-plain) .place .shot--b > .ph { inset: 0; height: 100%; transform: none; }
+  .js .world:not(.is-plain) :is(.place__head, .place__body) > *, .js .world:not(.is-plain) .place.is-on :is(.place__head, .place__body) > * { transform: none; transition: opacity 200ms; transition-delay: 0s; }
+  .js .world:not(.is-plain) .place__ring { scale: 1; transition: opacity 200ms; }
   .js .world:not(.is-plain) .world__dim, .world__video, .world__top { transition: none; }
   .intro__eyebrow, .intro__name, .intro__tagline, .intro__hint, .intro__hint-line::after { animation: none; }
 }

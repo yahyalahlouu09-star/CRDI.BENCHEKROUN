@@ -64,7 +64,8 @@ test('site généré : pages, référencement et sécurité (après `npm run bui
     assert.match(home, /<div class="world" id="visite" data-film data-src="\/videos\/[\w-]+\.mp4"/, 'visite filmée : vidéo servie par le site');
     assert.match(home, /<video class="world__video" preload="metadata"/, 'vidéo native, métadonnées seules');
     const rooms = center.film.scenes.filter((s) => s.at < center.film.scenes.find((x) => x.id === 'doctor').at);
-    assert.ok((home.match(/class="step"/g) ?? []).length >= rooms.length, 'un texte par lieu de la visite');
+    assert.equal((home.match(/ data-place /g) ?? []).length, rooms.length, 'une composition par lieu de la visite');
+    assert.ok((home.match(/<figure class="shot /g) ?? []).length >= 8, 'les photographies du centre sont intégrées aux scènes');
     for (const id of ['examens', 'medecin', 'centre', 'contact', 'rendez-vous', 'fin']) assert.match(home, new RegExp(` id="${id}"`), `scène #${id}`);
     assert.match(home, /data-reviews/, 'avis Google réintégrés dans la visite');
     assert.match(home, /class="map /, 'carte réintégrée dans la visite');

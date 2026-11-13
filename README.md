@@ -375,12 +375,20 @@ progression. Code : `frontend/src/pages/film.js` (gabarit), `frontend/src/js/fil
 | Scène | Ce que montre la vidéo | Ce qui apparaît par-dessus |
 | --- | --- | --- |
 | Arrivée | l'accueil, on entre | le nom (`film.title`), la phrase d'accueil |
-| La visite | les salles, une à une | un texte discret par lieu ; pour le scanner, l'IRM, la mammographie et l'échographie : la fiche de l'examen (dépliable), le lien vers sa page et la demande de rendez-vous |
+| La visite | les salles, une à une | pour chaque lieu, une composition : ses photos réelles et son texte ; pour le scanner, l'IRM, la mammographie et l'échographie : la fiche de l'examen (dépliable), le lien vers sa page et la demande de rendez-vous |
 | Le médecin | son bureau (la vidéo ralentit) | sa photo, son nom, sa présentation, ses domaines, rendez-vous |
-| Le centre | la façade, de jour | le centre, ses engagements, les avis Google |
-| Contact | la façade | adresse, carte, itinéraire, téléphone, WhatsApp, rendez-vous en trois gestes |
+| Le centre | la façade, de jour | le centre et deux photos (salle de soins, accueil), ses engagements, les avis Google |
+| Contact | la façade | la photo de la façade et la carte, adresse, itinéraire, téléphone, WhatsApp, rendez-vous en trois gestes |
 | Fin | le bâtiment vu de loin, le soir | le nom, le mot de la fin, le bouton de rendez-vous |
 
+- **Photos des scènes** : chaque lieu de la visite montre ses photos au premier plan, la vidéo du lieu restant
+  visible derrière, avec une mise en page propre à chaque lieu (accueil : grande photo et détail de l'enseigne ;
+  parcours : bandeau en arche ; scanner : portrait et plafond lumineux ; radiographie : cadre au filet ; IRM :
+  photo pleine hauteur ; mammographie : triptyque titre, arche, informations ; panoramique : diptyque). Les
+  photos se choisissent dans `center.config.js` → `placements` : `visit.<lieu>` (photo principale),
+  `visit.<lieu>.detail` (seconde photo, facultative), `visit.centre`, `visit.centre.detail`, `visit.access`.
+  Un lieu sans photo (aujourd'hui l'échographie) garde un texte seul sur la vidéo ; il suffit de déclarer sa
+  photo dans `photos` puis `'visit.ultrasound': '<clé>'` pour qu'elle s'affiche, dans un médaillon rond.
 - **Vidéo** : un MP4 servi par le site (`frontend/public/videos/`), jamais un lecteur YouTube intégré, qui ne
   permet pas de piloter la vidéo image par image.
 - **Montage** : `npm run video:montage -- chemin/vers/video-du-centre.mp4` garde de la vidéo d'origine les plans

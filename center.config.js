@@ -209,6 +209,10 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       file: 'scanner.jpg',
       enhance: true,
       focus: { x: 62, y: 62 },
+      views: {
+        // Le plafond lumineux aux fleurs de cerisier (bandeau panoramique).
+        ceiling: { crop: { x: 24, y: 0, w: 76, h: 28 }, focus: { x: 55, y: 45 } },
+      },
     },
     xray: {
       file: 'radiographie.jpg',
@@ -219,6 +223,11 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       file: 'panoramique.jpg',
       enhance: true,
       focus: { x: 40, y: 50 },
+      views: {
+        // L'appareil panoramique seul, puis la porte de la salle avec son enseigne et son miroir.
+        machine: { crop: { x: 0, y: 22, w: 56, h: 62 }, focus: { x: 60, y: 45 } },
+        sign: { crop: { x: 56, y: 12, w: 44, h: 60 }, focus: { x: 50, y: 40 } },
+      },
     },
     care: {
       file: 'salle-soins.jpg',
@@ -266,6 +275,22 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     'tour.panoramic': 'panoramic',
     'tour.care': 'care',
     'tour.doctor': 'doctor',
+    // Visite filmée (accueil) : photos posées au premier plan de chaque lieu. « visit.<lieu> » est la photo
+    // principale, « visit.<lieu>.detail » une seconde image facultative. Retirer une ligne retire la photo ;
+    // un lieu sans photo (l'échographie, tant qu'aucune photo n'est fournie) garde un texte seul sur la vidéo.
+    'visit.reception': 'reception',
+    'visit.reception.detail': 'sign',
+    'visit.path': 'reception:lounge',
+    'visit.ct': 'ct',
+    'visit.ct.detail': 'ct:ceiling',
+    'visit.xray': 'xray',
+    'visit.mri': 'mri',
+    'visit.mammo': 'mammo',
+    'visit.panoramic': 'panoramic:machine',
+    'visit.panoramic.detail': 'panoramic:sign',
+    'visit.centre': 'care', //            « Le centre » : l'espace de soins…
+    'visit.centre.detail': 'reception:desk', //  …et le comptoir d'accueil
+    'visit.access': 'building', //        « Nous rendre visite » : la façade
     // Page médecin
     'doctor.portrait': 'doctor', //       portrait en arche, en tête de page
     'doctor.band': 'reception:panorama', // bandeau panoramique sous le parcours (format 2:1)

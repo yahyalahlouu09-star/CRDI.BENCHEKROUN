@@ -71,9 +71,9 @@ export async function initFilm() {
     clearTimeout(statusTimer);
     teardown();
     // Version simple : le contenu défile sur l'image d'ouverture assombrie (voir film.css, .is-plain).
-    root.classList.remove('is-loading', 'is-reading', 'has-frame');
+    root.classList.remove('is-loading', 'is-reading', 'is-composing', 'has-frame');
     root.classList.add('is-plain');
-    for (const el of root.querySelectorAll('.is-active')) el.classList.remove('is-active');
+    for (const el of root.querySelectorAll('.is-active, .is-near, .is-on')) el.classList.remove('is-active', 'is-near', 'is-on');
   }
 
   // Format non pris en charge (H.264 dans un MP4) : inutile d'essayer.
@@ -142,6 +142,8 @@ export async function initFilm() {
     top: 0,
     bottom: 0,
   }));
+  // Les lieux qui ont une composition (photos et texte au premier plan, voir film.css).
+  const places = segs.filter((s) => s.el.hasAttribute('data-place')).map((s) => ({ seg: s, near: false, on: false, p: -1 }));
   let duration = Number(root.dataset.duration) || 0;
   let top = 0;
   let height = 1;
@@ -243,11 +245,42 @@ export async function initFilm() {
       if (!first) pulse(forward);
     }
   }
+  /**
+   * Compositions des lieux : préparées à l'approche (leurs photos se chargent alors), à l'écran une fois que
+   * l'on est entré dans le lieu (la vidéo seule occupe le premier tiers d'écran), retirées juste avant d'en sortir.
+   */
+  function composePlaces(ref, vh) {
+    let composing = false;
+    for (const pl of places) {
+      const { top: a, bottom: b } = pl.seg;
+      const near = ref > a - vh * 1.2 && ref < b + vh * 0.6;
+      if (near !== pl.near) pl.seg.el.classList.toggle('is-near', (pl.near = near));
+      const on = near && ref > a + vh * 0.3 && ref < b - vh * 0.06;
+      if (on !== pl.on) pl.seg.el.classList.toggle('is-on', (pl.on = on));
+      if (!on) continue;
+      composing = true;
+      // Avancée dans le lieu (0 → 1) : léger glissement des photos dans leur cadre.
+      const p = Math.round(((ref - a) / (b - a)) * 200) / 200;
+      if (p !== pl.p) pl.seg.el.style.setProperty('--p', String((pl.p = p)));
+    }
+    root.classList.toggle('is-composing', composing);
+  }
+  // Clavier, lecteur d'écran : un lien d'un lieu qui n'est pas à l'écran reçoit le focus → on s'y rend.
+  function revealFocused(event) {
+    if (failed) return;
+    const pl = places.find((x) => x.seg.el.contains(event.target));
+    if (!pl || pl.on) return;
+    const vh = window.innerHeight;
+    const span = pl.seg.bottom - pl.seg.top;
+    window.scrollTo({ top: Math.round(pl.seg.top + Math.min(span * 0.6, vh * 0.75) - vh), behavior: 'auto' });
+  }
+  root.addEventListener('focusin', revealFocused);
   function update() {
     if (failed) return;
     const y = window.scrollY;
     const { seg, time } = locate(y + window.innerHeight);
     setActive(seg);
+    composePlaces(y + window.innerHeight, window.innerHeight);
     refreshReading();
     fill.style.transform = `scaleX(${Math.min(Math.max((y - top) / height, 0), 1).toFixed(4)})`;
     if (!still) return chase(time);

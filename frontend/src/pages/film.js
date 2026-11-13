@@ -1,6 +1,6 @@
 import { html, fmt } from '../lib/html.js';
 import { icon, logoMark } from '../lib/icons.js';
-import { photo, photoData } from '../lib/photo.js';
+import { photo, photoData, illustrationBadge } from '../lib/photo.js';
 import { waDirectUrl } from './shared.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -16,6 +16,10 @@ const pad = (n) => String(n).padStart(2, '0');
  *   3. la sortie devant le bâtiment : le centre, ses engagements, les avis Google ;
  *   4. l'accès et le rendez-vous (adresse, carte, téléphone, WhatsApp) ;
  *   5. la fin, à la tombée du soir.
+ *
+ * Chaque lieu a sa propre composition (.place) : ses vraies photographies et son texte se posent au premier
+ * plan pendant que la vidéo du lieu continue derrière. Les photos se choisissent dans center.config.js →
+ * `placements` (« visit.<lieu> » et « visit.<lieu>.detail ») ; la mise en page de chaque lieu est dans film.css.
  *
  * Chaque élément `data-seg` couvre un passage de la vidéo (`data-from` → `data-to`, en secondes) : la vidéo
  * avance pendant que cet élément franchit le bas de l'écran. `data-read` marque les passages de lecture, où
@@ -77,6 +81,29 @@ export function film(ctx, parts) {
           </p>`;
   };
 
+  /* Photographies des compositions : emplacements « visit.… » de center.config.js (absents = pas de photo). */
+  const placed = (key) => (center.placements?.[key] ? key : null);
+  const shot = (key, cls, sizes) =>
+    key ? html`<figure class="shot shot--${cls}">${photo(ctx, key, { sizes })}${illustrationBadge(ctx, key)}</figure>` : '';
+  const META = new Set(['xray', 'mri', 'panoramic']); // lieux qui affichent leur fiche technique (textes `home.tour.scenes`)
+  const placeMedia = (id) => {
+    const main = placed(`visit.${id}`);
+    if (!main) return '';
+    return html`<div class="place__media">
+            ${shot(main, 'a', '(max-aspect-ratio: 4/5) 80vw, 50vw')}
+            ${shot(placed(`visit.${id}.detail`), 'b', '(max-aspect-ratio: 4/5) 60vw, 26vw')}
+          </div>`;
+  };
+  const placeMeta = (id) => {
+    const meta = META.has(id) && h.tour.scenes[id]?.meta;
+    return meta ? html`<dl class="meta place__meta">${meta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : '';
+  };
+  /* Examens sans fiche d'appareil (radiographie, panoramique) : demande de rendez-vous directe. */
+  const placeCta = (id) =>
+    !EQUIPMENT[id] && ['xray', 'panoramic'].includes(id) && h.tour.scenes[id]?.cta
+      ? html`<p class="step__links"><button class="step__link" type="button" data-book>${h.tour.scenes[id].cta}${icon('arrow', { size: 14, cls: 'icon--flip' })}</button></p>`
+      : '';
+
   const poster = photoData(ctx, f.poster);
   const posterTall = f.posterMobile ? photoData(ctx, f.posterMobile) : null;
   const srcset = (p) => p.variants.map((v) => `${v.url} ${v.w}w`).join(', ');
@@ -132,12 +159,22 @@ export function film(ctx, parts) {
     <section class="act act--tour" data-act="1" aria-label="${d.nav.visit}">
       <noscript><video class="world__noscript" src="${f.src.url}" controls preload="none" playsinline aria-label="${t.label}"></video></noscript>
       ${steps.map(
-        (s) => html`<article class="step" data-len="${(s.to - s.from).toFixed(2)}" ${seg([s.from, s.to])}${s.id === 'ct' ? html` id="examens"` : ''}>
-        <div class="step__caption">
-          <p class="film__index"><span>${s.n}</span><span class="film__total">/ ${total}</span><span class="film__name">${s.name}</span></p>
-          <h2 class="step__title">${s.title}</h2>
-          <p class="step__text">${s.text}</p>
-          ${stepExtras(s)}
+        (s) => html`<article class="step place place--${s.id}" data-place data-len="${(s.to - s.from).toFixed(2)}" ${seg([s.from, s.to])}${s.id === 'ct' ? html` id="examens"` : ''}>
+        <div class="place__comp">
+          ${placed(`visit.${s.id}`) ? '' : html`<span class="place__ring" aria-hidden="true"></span>`}
+          ${placeMedia(s.id)}
+          <div class="place__text">
+            <header class="place__head">
+              <p class="film__index"><span>${s.n}</span><span class="film__total">/ ${total}</span><span class="film__name">${s.name}</span></p>
+              <h2 class="step__title">${s.title}</h2>
+            </header>
+            <div class="place__body">
+              <p class="step__text">${s.text}</p>
+              ${placeMeta(s.id)}
+              ${stepExtras(s)}
+              ${placeCta(s.id)}
+            </div>
+          </div>
         </div>
       </article>`,
       )}
@@ -185,6 +222,16 @@ export function film(ctx, parts) {
             <p class="centre__body" data-reveal>${h.intro.text}</p>
             <p class="centre__address" data-reveal>${icon('pin', { size: 18 })}<span>${building.text}</span></p>
           </div>
+          ${
+            placed('visit.centre')
+              ? html`<div class="collage" data-reveal>
+            <figure class="shot shot--a">${photo(ctx, 'visit.centre', { sizes: '(min-width: 960px) 36vw, 88vw' })}${illustrationBadge(ctx, 'visit.centre')}${
+              h.tour.scenes.care && center.placements['visit.centre'] === 'care' ? html`<figcaption class="collage__caption">${h.tour.scenes.care.name}</figcaption>` : ''
+            }</figure>
+            ${shot(placed('visit.centre.detail'), 'b', '(min-width: 960px) 14vw, 36vw')}
+          </div>`
+              : ''
+          }
           <ol class="pillars centre__pillars">${h.intro.pillars.map(
             ([k, v], i) => html`<li class="pillars__item" data-reveal><span class="pillars__n">${pad(i + 1)}</span><h3 class="pillars__title">${k}</h3><p>${v}</p></li>`,
           )}</ol>
@@ -221,7 +268,10 @@ export function film(ctx, parts) {
               <a class="btn btn--glass" href="${ctx.url({ id: 'contact' })}"><span>${h.access.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
             </div>
           </div>
-          <div class="contact__map">${parts.map}</div>
+          <div class="contact__visual${placed('visit.access') ? ' contact__visual--photo' : ''}">
+            ${placed('visit.access') ? html`<figure class="shot shot--a contact__photo" data-reveal>${photo(ctx, 'visit.access', { sizes: '(min-width: 960px) 26vw, 70vw' })}${illustrationBadge(ctx, 'visit.access')}</figure>` : ''}
+            <div class="contact__map">${parts.map}</div>
+          </div>
 
           <div class="contact__booking" id="rendez-vous">
             <div>
