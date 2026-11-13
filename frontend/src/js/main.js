@@ -160,6 +160,6 @@ initFab();
 initParallax();
 initToc();
 initTour();
-initFilm();
+initFilm().catch(() => {});
 initReviews();
 initBooking();

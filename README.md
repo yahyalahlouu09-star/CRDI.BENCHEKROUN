@@ -364,3 +364,23 @@ Le site à communiquer aux patients devient alors l'adresse Render (ou votre dom
 - [ ] Biographie du médecin
 - [ ] **Validation médicale** des textes des pages examens (`frontend/src/i18n/*.js → examPage`) par la radiologue
 - [ ] Autres examens réalisés au centre (scanner, échographie…), à ajouter uniquement s'ils sont confirmés
+
+## Visite filmée pilotée par le défilement
+
+La page d'accueil s'ouvre sur la vidéo réelle du centre : faire défiler la page avance dans le bâtiment,
+remonter rembobine. Réglages dans `center.config.js` → `film` ; code dans `frontend/src/pages/film.js`,
+`frontend/src/js/film.js` et `frontend/src/css/film.css`.
+
+- **Vidéo** : un MP4 servi par le site (`frontend/public/videos/`), jamais un lecteur YouTube intégré, qui ne
+  permet pas de piloter la vidéo image par image. Préparer un nouveau fichier : `npm run video:prepare -- chemin/vers/video.mp4`
+  (images clés rapprochées, version allégée pour téléphone, image d'ouverture).
+- **Présentation** : `display: 'framed'` (écran en perspective sur un halo tiré de l'image) tant que la vidéo
+  fait moins de 1280 px de large ; `display: 'full'` (plein écran) avec une vidéo HD.
+  Le fichier actuel vient d'une source 640 × 360 : dès que l'original HD est disponible, relancer
+  `video:prepare`, passer à `'full'` et recaler les `scenes`.
+- **Lieux** : `film.scenes` (secondes) + textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
+- **Défilement** : GSAP + ScrollTrigger (dépendance npm `gsap`, copiée dans `dist/assets/…/vendor/` par le build :
+  aucun CDN, la CSP stricte reste inchangée).
+- **Replis automatiques** : lecteur avec chapitres si le visiteur a demandé moins d'animations ou l'économie de
+  données, si GSAP ne se charge pas, ou si l'appareil met trop de temps à afficher les images en défilant ;
+  version simple (image, titre, liste des lieux, lecteur natif) sans JavaScript ou si la vidéo est illisible.

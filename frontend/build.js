@@ -101,14 +101,23 @@ async function build() {
   const jsFiles = (await fs.readdir(path.join(SRC, 'js'))).filter((f) => f.endsWith('.js'));
   const jsSrc = Object.fromEntries(await Promise.all(jsFiles.map(async (f) => [f, await fs.readFile(path.join(SRC, 'js', f), 'utf8')])));
   const adminJs = await fs.readFile(path.join(SRC, 'admin', 'admin.js'), 'utf8');
-  const version = sha([siteCss, adminCss, adminJs, ...Object.values(jsSrc)].join('\n'));
+  // GSAP + ScrollTrigger (visite filmée) : servis depuis notre propre domaine (CSP stricte, aucun CDN).
+  const vendor = {};
+  for (const f of ['gsap.min.js', 'ScrollTrigger.min.js']) {
+    const file = path.join(ROOT, 'node_modules', 'gsap', 'dist', f);
+    if (!existsSync(file)) throw new Error('Le module « gsap » est requis pour la visite filmée : lancez `npm install`.');
+    vendor[f] = await fs.readFile(file, 'utf8');
+  }
+  const version = sha([siteCss, adminCss, adminJs, ...Object.values(jsSrc), ...Object.values(vendor)].join('\n'));
   const assetDir = path.join(OUT, 'assets', version);
   await fs.mkdir(path.join(assetDir, 'js'), { recursive: true });
   await fs.writeFile(path.join(assetDir, 'site.css'), siteCss);
   await fs.writeFile(path.join(assetDir, 'admin.css'), adminCss);
   await fs.writeFile(path.join(assetDir, 'admin.js'), adminJs);
   for (const [f, s] of Object.entries(jsSrc)) await fs.writeFile(path.join(assetDir, 'js', f), s);
-  const assets = { css: `/assets/${version}/site.css`, js: `/assets/${version}/js/main.js` };
+  await fs.mkdir(path.join(assetDir, 'vendor'), { recursive: true });
+  for (const [f, s] of Object.entries(vendor)) await fs.writeFile(path.join(assetDir, 'vendor', f), s);
+  const assets = { css: `/assets/${version}/site.css`, js: `/assets/${version}/js/main.js`, boot: `/assets/${version}/js/boot.js` };
 
   // 3. Fichiers publics (polices, favicon)
   await fs.cp(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
@@ -229,6 +238,7 @@ function validateConfig(center) {
       });
     }
     if (!['play', 'scroll'].includes(f.mobile ?? 'play')) problems.push("Visite filmée : `mobile` vaut 'play' ou 'scroll'.");
+    if (!['framed', 'full'].includes(f.display ?? 'full')) problems.push("Visite filmée : `display` vaut 'framed' ou 'full'.");
   }
   const refs = new Set(Object.entries(center.photos).flatMap(([slot, p]) => [slot, ...Object.keys(p.views ?? {}).map((v) => `${slot}:${v}`)]));
   if (center.film?.src && center.film.poster && !refs.has(center.placements?.[center.film.poster] ?? center.film.poster)) {
@@ -354,8 +364,9 @@ async function processFilm(center, out) {
     src: await copy(f.src),
     srcMobile: await copy(f.srcMobile),
     poster: f.poster ?? 'home.hero',
-    scrollScreens: Math.min(Math.max(Number(f.scrollScreens) || 6, 2), 12),
+    scrollScreens: Math.min(Math.max(Number(f.scrollScreens) || 6, 2), 20),
     mobile: f.mobile ?? 'play',
+    display: f.display ?? 'full',
     scenes: f.scenes,
   };
 }

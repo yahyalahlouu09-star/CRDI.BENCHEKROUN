@@ -19,7 +19,7 @@ function appData(ctx) {
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
     reviews: d.home.reviews,
-    film: ctx.film ? (({ goTo, pause, resume, loading, error }) => ({ goTo, pause, resume, loading, error }))(d.home.film) : undefined,
+    film: ctx.film ? (({ goTo, pause, resume, loading, error, play }) => ({ goTo, pause, resume, loading, error, play, start: d.home.hero.tour }))(d.home.film) : undefined,
   };
   // « </ » neutralisé : impossible de fermer la balise <script> depuis les données.
   return raw(`<script type="application/json" id="app-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
@@ -55,6 +55,7 @@ ${image ? html`<meta property="og:image" content="${image}"><meta name="twitter:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${ctx.fonts.map((f) => html`<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`)}
 <link rel="stylesheet" href="${ctx.assets.css}">
+<script src="${ctx.assets.boot}"></script>
 <script type="module" src="${ctx.assets.js}"></script>
 ${jsonLd.map((obj) => raw(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`))}
 </head>`;

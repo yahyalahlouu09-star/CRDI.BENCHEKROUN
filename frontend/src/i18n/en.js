@@ -70,6 +70,7 @@ export default {
   },
 
   photos: {
+    tourOpening: 'Aerial view of Health Plaza in Fez, the building that houses the center',
     reception: 'Centre Benchekroun reception: light-wood desk, the center’s green logo and waiting area',
     mri: 'The center’s MRI suite: GE SIGNA Prime scanner beneath a backlit ceiling',
     mammo: 'The center’s mammography room: GE mammography unit',
@@ -289,11 +290,16 @@ export default {
       loading: 'Loading video…',
       error: 'This video cannot be played on this device. The steps of the tour are listed below.',
       scenes: {
-        welcome: { name: 'Welcome', title: 'Welcome to Centre Benchekroun.', text: 'On the ground floor of Health Plaza, Rue Al Hoceima, Bouremana roundabout, in the Atlas district of Fez.' },
-        reception: { name: 'Reception', title: 'Discover our reception.', text: 'Light wood, marble and curved lines: a space designed for a calm wait.' },
-        rooms: { name: 'The rooms', title: 'Our examination rooms.', text: 'Each examination has its own dedicated, quiet room.' },
-        equipment: { name: 'Equipment', title: 'Our medical equipment.', text: 'A GE HealthCare technical platform, including a GE SIGNA Prime MRI and a GE mammography unit.' },
-        expertise: { name: 'Expertise', title: 'Our medical expertise.', text: 'Every examination is performed and interpreted under the responsibility of Dr Zineb Benchekroun, radiologist.' },
+        building: { name: 'The building', title: 'In the heart of Fez.', text: 'The center welcomes you on the ground floor of Health Plaza, Rue Al Hoceima, at the Bouremana roundabout, opposite the bus terminus, in the Atlas district.' },
+        reception: { name: 'Reception', title: 'A bright welcome.', text: 'Light wood, marble and soft curves: this is where the team welcomes you on the day of your exam.' },
+        path: { name: 'Your visit', title: 'From the waiting room to the exam room.', text: 'The team stays with you at every step: the waiting room, a changing cabin to get ready, then the exam room.' },
+        ct: { name: 'CT scanner', title: 'The GE CT scanner.', text: 'A GE multi-slice CT scanner: detailed cross-sectional images, acquired in a few seconds.' },
+        xray: { name: 'X-ray', title: 'The X-ray room.', text: 'A GE examination table and wall stand: the room is used for standard X-rays, lying down or standing.' },
+        mri: { name: 'MRI', title: 'The GE SIGNA Prime MRI.', text: 'A 1.5 Tesla MRI installed in its own dedicated room. MRI uses no X-rays.' },
+        mammo: { name: 'Mammography', title: 'A room dedicated to mammography.', text: 'The GE mammography unit is installed in a room reserved for this exam, for greater privacy and peace of mind.' },
+        ultrasound: { name: 'Ultrasound', title: 'The ultrasound room.', text: 'General and specialised ultrasound: precise, fast imaging with no radiation.' },
+        panoramic: { name: 'Dental panoramic', title: 'Dental panoramic imaging.', text: 'A room dedicated to dental panoramic X-rays and lateral cephalometric X-rays.' },
+        doctor: { name: 'Your doctor', title: 'Dr Zineb Benchekroun.', text: 'A radiologist, Dr Benchekroun oversees the performance and interpretation of the center’s exams.' },
       },
     },
     filmEnd: {
@@ -302,6 +308,8 @@ export default {
       text: 'Choose your examination and preferred time: the center confirms the exact time on WhatsApp.',
       exams: 'Discover our examinations',
       whatsapp: 'Message us on WhatsApp',
+      doctor: 'Meet the doctor',
+      centre: 'Discover the center',
       replay: 'Watch the tour again',
     },
     reviews: {

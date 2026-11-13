@@ -74,6 +74,7 @@ export default {
   },
 
   photos: {
+    tourOpening: 'Vue aérienne du Health Plaza à Fès, le bâtiment qui abrite le centre',
     reception: 'Accueil du Centre Benchekroun : comptoir en bois clair, logo vert du centre et salle d’attente',
     mri: 'Salle IRM du centre : appareil GE SIGNA Prime sous un plafond lumineux',
     mammo: 'Salle de mammographie du centre : mammographe GE',
@@ -293,11 +294,16 @@ export default {
       loading: 'Chargement de la vidéo…',
       error: 'La vidéo ne peut pas être lue sur cet appareil. Les étapes de la visite restent présentées ci-dessous.',
       scenes: {
-        welcome: { name: 'Bienvenue', title: 'Bienvenue au Centre Benchekroun.', text: 'Au rez-de-chaussée du Health Plaza, rue Al Hoceima, rond-point Bouremana, quartier Atlas à Fès.' },
-        reception: { name: 'L’accueil', title: 'Découvrez notre accueil.', text: 'Bois clair, marbre et lignes courbes : un espace pensé pour une attente sereine.' },
-        rooms: { name: 'Les salles', title: 'Nos salles d’examen.', text: 'Chaque examen dispose de sa salle dédiée, au calme.' },
-        equipment: { name: 'Les équipements', title: 'Nos équipements médicaux.', text: 'Un plateau technique GE HealthCare, dont une IRM GE SIGNA Prime et un mammographe GE.' },
-        expertise: { name: 'L’expertise', title: 'Notre expertise médicale.', text: 'Chaque examen est réalisé et interprété sous la responsabilité du Dr Zineb Benchekroun, radiologue.' },
+        building: { name: 'Le bâtiment', title: 'Au cœur de Fès.', text: 'Le centre vous accueille au rez-de-chaussée du Health Plaza, rue Al Hoceima, rond-point Bouremana, en face du terminus du bus, quartier Atlas.' },
+        reception: { name: 'L’accueil', title: 'Un accueil lumineux.', text: 'Bois clair, marbre et lignes courbes : c’est ici que l’équipe vous reçoit le jour de votre examen.' },
+        path: { name: 'Le parcours', title: 'De la salle d’attente à la salle d’examen.', text: 'L’équipe vous accompagne à chaque étape : salle d’attente, cabine pour vous préparer, puis salle d’examen.' },
+        ct: { name: 'Scanner', title: 'Le scanner GE.', text: 'Un scanner multibarrettes GE : des images en coupes détaillées, réalisées en quelques secondes.' },
+        xray: { name: 'Radiographie', title: 'La salle de radiographie.', text: 'Table d’examen et statif mural GE : la salle accueille les radiographies standard, en position allongée ou debout.' },
+        mri: { name: 'IRM', title: 'L’IRM GE SIGNA Prime.', text: 'Une IRM 1,5 Tesla installée dans une salle dédiée. L’IRM n’utilise pas de rayons X.' },
+        mammo: { name: 'Mammographie', title: 'Une salle dédiée à la mammographie.', text: 'Le mammographe GE est installé dans une salle réservée à cet examen, pour plus d’intimité et de sérénité.' },
+        ultrasound: { name: 'Échographie', title: 'La salle d’échographie.', text: 'Échographie générale et spécialisée : une imagerie précise, rapide et sans irradiation.' },
+        panoramic: { name: 'Panoramique dentaire', title: 'Le panoramique dentaire.', text: 'Une salle dédiée à la radiographie panoramique dentaire et à la téléradiographie de profil.' },
+        doctor: { name: 'Votre médecin', title: 'Dr Zineb Benchekroun.', text: 'Radiologue, le Dr Benchekroun assure la réalisation et l’interprétation des examens du centre.' },
       },
     },
     filmEnd: {
@@ -306,6 +312,8 @@ export default {
       text: 'Choisissez votre examen et votre préférence : le centre vous confirme l’heure exacte sur WhatsApp.',
       exams: 'Découvrir nos examens',
       whatsapp: 'Nous écrire sur WhatsApp',
+      doctor: 'Rencontrer le médecin',
+      centre: 'Découvrir le centre',
       replay: 'Revoir la visite',
     },
     reviews: {

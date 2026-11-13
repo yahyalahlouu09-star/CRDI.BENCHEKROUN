@@ -225,6 +225,12 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       enhance: true,
       focus: { x: 55, y: 62 },
     },
+    // Première image de la visite filmée (vue aérienne du bâtiment) : affichée pendant le chargement de la vidéo.
+    // Après un changement de vidéo : `npm run video:prepare` la régénère.
+    tourOpening: {
+      file: 'visite-ouverture.jpg',
+      focus: { x: 42, y: 45 },
+    },
     doctor: {
       file: 'doctor.jpg',
       // Recadrage : retire la bande blanche floue en bas de la photo d'origine.
@@ -290,30 +296,44 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
    */
   film: {
     /** Fichier dans frontend/public/videos/ (MP4 H.264). null = visite en photos. */
-    src: null,
+    src: 'visite.mp4',
     /** Version allégée pour les écrans de moins de 960 px (facultatif). */
-    srcMobile: null,
+    srcMobile: 'visite-mobile.mp4',
     /** Image affichée pendant le chargement : idéalement la première image de la vidéo (photo ou emplacement). */
-    poster: 'home.hero',
-    /** Longueur du parcours au défilement, en hauteurs d'écran pour toute la vidéo (4 à 8 conseillé). */
-    scrollScreens: 6,
+    poster: 'tourOpening',
     /**
-     * Mode sur téléphone et tablette : 'play' (lecture classique avec chapitres, recommandé : la synchronisation
-     * au défilement est exigeante pour les téléphones) ou 'scroll' (même expérience que sur ordinateur).
-     * Les visiteurs qui ont activé « réduire les animations » ont toujours la lecture classique.
+     * Présentation de la vidéo :
+     *   'framed' — dans un écran en perspective, sur un halo de lumière tiré de l'image. À utiliser tant que
+     *              la vidéo fait moins de 1280 px de large (c'est le cas du fichier actuel, 640 × 360 à l'origine) :
+     *              étirée en plein écran, elle serait floue ;
+     *   'full'   — plein écran, bord à bord. À choisir dès que le fichier d'origine est en HD (1280 px ou plus).
      */
-    mobile: 'play',
+    display: 'framed',
+    /** Longueur du parcours au défilement, en hauteurs d'écran pour toute la vidéo (environ 1 écran par 12 s). */
+    scrollScreens: 12,
+    /**
+     * Mode sur téléphone et tablette : 'scroll' (même expérience que sur ordinateur, avec le fichier allégé)
+     * ou 'play' (lecture classique avec chapitres). En mode 'scroll', un appareil qui n'arrive pas à suivre
+     * (recherches dans la vidéo trop lentes) bascule tout seul sur la lecture classique.
+     * Les visiteurs qui ont activé « réduire les animations » ou l'économie de données ont toujours la lecture classique.
+     */
+    mobile: 'scroll',
     /**
      * Moments de la vidéo (en secondes) où s'affichent les textes de la visite, dans l'ordre chronologique.
      * Chaque texte reste affiché jusqu'au moment suivant. Pour ajouter un moment : une ligne ici
      * + ses textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
      */
     scenes: [
-      { id: 'welcome', at: 0 },
-      { id: 'reception', at: 8 },
-      { id: 'rooms', at: 18 },
-      { id: 'equipment', at: 28 },
-      { id: 'expertise', at: 40 },
+      { id: 'building', at: 0 },
+      { id: 'reception', at: 8.1 },
+      { id: 'path', at: 23.45 },
+      { id: 'ct', at: 47.75 },
+      { id: 'xray', at: 85.35 },
+      { id: 'mri', at: 98.9 },
+      { id: 'mammo', at: 108.4 },
+      { id: 'ultrasound', at: 116.6 },
+      { id: 'panoramic', at: 123.4 },
+      { id: 'doctor', at: 141.3 },
     ],
   },
 
