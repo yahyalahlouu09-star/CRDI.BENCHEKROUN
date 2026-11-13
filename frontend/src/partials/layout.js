@@ -19,7 +19,7 @@ function appData(ctx) {
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
     reviews: d.home.reviews,
-    film: ctx.film ? (({ goTo, pause, resume, loading, error }) => ({ goTo, pause, resume, loading, error }))(d.home.film) : undefined,
+    film: ctx.film ? (({ loading, error }) => ({ loading, error }))(d.home.film) : undefined,
   };
   // « </ » neutralisé : impossible de fermer la balise <script> depuis les données.
   return raw(`<script type="application/json" id="app-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
@@ -76,8 +76,9 @@ function header(ctx) {
   const links = [
     [onHome ? '#visite' : `${home}#visite`, d.nav.visit, false],
     [onHome ? '#examens' : `${home}#examens`, d.nav.exams, ctx.page.id === 'exam'],
-    [ctx.url({ id: 'doctor' }), d.nav.doctor, ctx.page.id === 'doctor'],
-    [ctx.url({ id: 'contact' }), d.nav.contact, ctx.page.id === 'contact'],
+    // Accueil en visite filmée : le médecin et le contact sont des scènes de la visite.
+    [onHome && ctx.film ? '#medecin' : ctx.url({ id: 'doctor' }), d.nav.doctor, ctx.page.id === 'doctor'],
+    [onHome && ctx.film ? '#contact' : ctx.url({ id: 'contact' }), d.nav.contact, ctx.page.id === 'contact'],
   ];
   return html`<header class="site-header" data-header>
   <div class="container site-header__inner">

@@ -365,27 +365,35 @@ Le site à communiquer aux patients devient alors l'adresse Render (ou votre dom
 - [ ] **Validation médicale** des textes des pages examens (`frontend/src/i18n/*.js → examPage`) par la radiologue
 - [ ] Autres examens réalisés au centre (scanner, échographie…), à ajouter uniquement s'ils sont confirmés
 
-## Visite filmée pilotée par le défilement
+## La page d'accueil : une visite du centre pilotée par le défilement
 
-La page d'accueil garde son écran d'ouverture (photo de l'accueil, titre, boutons). Dès que l'on fait défiler,
-cette photo s'approche et s'efface sur la vidéo réelle du centre, en plein écran : chaque tour de molette avance
-dans le centre, de l'accueil au bureau du médecin ; remonter rembobine. Réglages dans `center.config.js` → `film` ;
-code dans `frontend/src/pages/film.js`, `frontend/src/js/film.js` et `frontend/src/css/film.css`.
+Quand une vidéo est configurée (`center.config.js` → `film`), toute la page d'accueil est une seule visite : la
+vidéo réelle du centre est le décor, fixe, de la page, et le contenu du site défile par-dessus en commandant sa
+progression. Code : `frontend/src/pages/film.js` (gabarit), `frontend/src/js/film.js` (moteur),
+`frontend/src/css/film.css` (styles).
+
+| Scène | Ce que montre la vidéo | Ce qui apparaît par-dessus |
+| --- | --- | --- |
+| Arrivée | l'accueil, on entre | le nom (`film.title`), la phrase d'accueil |
+| La visite | les salles, une à une | un texte discret par lieu ; pour le scanner, l'IRM, la mammographie et l'échographie : la fiche de l'examen (dépliable), le lien vers sa page et la demande de rendez-vous |
+| Le médecin | son bureau (la vidéo ralentit) | sa photo, son nom, sa présentation, ses domaines, rendez-vous |
+| Le centre | la façade, de jour | le centre, ses engagements, les avis Google |
+| Contact | la façade | adresse, carte, itinéraire, téléphone, WhatsApp, rendez-vous en trois gestes |
+| Fin | le bâtiment vu de loin, le soir | le nom, le mot de la fin, le bouton de rendez-vous |
 
 - **Vidéo** : un MP4 servi par le site (`frontend/public/videos/`), jamais un lecteur YouTube intégré, qui ne
   permet pas de piloter la vidéo image par image.
-- **Montage** : `npm run video:montage -- chemin/vers/video-du-centre.mp4` découpe la vidéo d'origine du centre
-  (plans de l'intérieur uniquement, fondus enchaînés), encode les deux fichiers (ordinateur, téléphone), extrait
-  l'image d'ouverture et affiche les horodatages des lieux à recopier dans `film.scenes`. La liste des plans est
-  en tête de `scripts/montage-visite.js`.
-  Pour une vidéo déjà montée, `npm run video:prepare -- fichier.mp4` se contente de l'encoder.
-- **Définition** : le fichier actuel vient d'une source 640 × 360, agrandie à 1280 px. L'image est donc douce en
+- **Montage** : `npm run video:montage -- chemin/vers/video-du-centre.mp4` garde de la vidéo d'origine les plans
+  utiles (liste en tête de `scripts/montage-visite.js`), les relie par des fondus, encode la vidéo paysage et la
+  vidéo verticale pour téléphone (chaque plan y est recadré sur son sujet), extrait les images d'ouverture et
+  affiche `duration` et `scenes` à recopier dans `center.config.js`. Aucun mouvement de caméra n'est ajouté.
+- **Définition** : le fichier actuel vient d'une source 640 × 360, agrandie avec soin — l'image reste douce en
   plein écran. Avec l'original HD (même montage que la vidéo YouTube), relancer `video:montage` suffit.
-- **Lieux** : `film.scenes` (secondes) + textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
+- **Rythme** : `film.pace` (hauteur de défilement par seconde de vidéo). Les passages de lecture ne couvrent que
+  deux ou trois secondes de vidéo : elle continue d'avancer, très lentement, derrière le texte.
 - **Défilement** : GSAP + ScrollTrigger (dépendance npm `gsap`, copiée dans `dist/assets/…/vendor/` par le build :
   aucun CDN, la CSP stricte reste inchangée).
-- **Écran vertical** (téléphone) : une vidéo paysage ne peut pas remplir l'écran sans perdre l'essentiel de l'image ;
-  elle occupe le haut, bord à bord, et les textes viennent dessous.
-- **Replis automatiques** : lecteur avec chapitres si le visiteur a demandé moins d'animations ou l'économie de
-  données, si GSAP ne se charge pas, ou si l'appareil met trop de temps à afficher les images en défilant ;
-  version simple (écran d'accueil, lecteur natif, liste des lieux) sans JavaScript ou si la vidéo est illisible.
+- **Replis automatiques** : images fixes (une par lieu, sans défilement de la vidéo) si le visiteur a demandé
+  moins d'animations ou l'économie de données, ou si l'appareil met trop de temps à afficher les images ;
+  contenu sur l'image d'ouverture si la vidéo est illisible ou sans JavaScript.
+- **Sans vidéo** (`film.src: null`) : la page d'accueil reprend ses sections classiques.

@@ -61,8 +61,13 @@ test('site généré : pages, référencement et sécurité (après `npm run bui
   assert.doesNotMatch(home, /\bon(click|load|error)=/i);
 
   if (center.film?.src) {
-    assert.match(home, /<video class="film__video" src="\/videos\/[\w-]+\.mp4" preload="metadata"/, 'visite filmée : vidéo native, métadonnées seules');
-    assert.equal((home.match(/class="film__caption"/g) ?? []).length, center.film.scenes.length, 'un texte par lieu de la visite');
+    assert.match(home, /<div class="world" id="visite" data-film data-src="\/videos\/[\w-]+\.mp4"/, 'visite filmée : vidéo servie par le site');
+    assert.match(home, /<video class="world__video" preload="metadata"/, 'vidéo native, métadonnées seules');
+    const rooms = center.film.scenes.filter((s) => s.at < center.film.scenes.find((x) => x.id === 'doctor').at);
+    assert.ok((home.match(/class="step"/g) ?? []).length >= rooms.length, 'un texte par lieu de la visite');
+    for (const id of ['examens', 'medecin', 'centre', 'contact', 'rendez-vous', 'fin']) assert.match(home, new RegExp(` id="${id}"`), `scène #${id}`);
+    assert.match(home, /data-reviews/, 'avis Google réintégrés dans la visite');
+    assert.match(home, /class="map /, 'carte réintégrée dans la visite');
     assert.ok(readdirSync(path.join(DIST, 'assets')).some((v) => existsSync(path.join(DIST, 'assets', v, 'vendor', 'ScrollTrigger.min.js'))), 'GSAP servi par le site');
   }
 

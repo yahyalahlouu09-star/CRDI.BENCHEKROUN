@@ -127,13 +127,28 @@ export default function home(ctx) {
   const { d, center } = ctx;
   const h = d.home;
 
-  // L'accueil : le même écran d'ouverture, que la visite soit en photos (section à part entière) ou filmée
-  // (il devient alors le premier plan de la visite : on défile, et l'on entre dans le centre par l'accueil).
-  const withFilm = Boolean(ctx.film);
-  const tourHref = withFilm ? '#visite-video' : '#visite';
-  const start = withFilm ? html` data-film-play` : '';
+  if (ctx.film) {
+    // Visite filmée : toute la page d'accueil est une seule expérience (voir pages/film.js), qui reprend le
+    // contenu des sections ci-dessous. Celles-ci restent la page d'accueil quand aucune vidéo n'est configurée.
+    return layout(ctx, {
+      bodyClass: 'page-home has-hero has-film',
+      meta: {
+        title: d.meta.home.title,
+        description: d.meta.home.description,
+        ogImage: 'home.hero',
+        jsonLd: [clinicLd(ctx), doctorLd(ctx), websiteLd(ctx)],
+      },
+      body: html`<main id="main">
+${film(ctx, {
+  reviews: reviewsSection(ctx, html`<p class="eyebrow eyebrow--light">${h.reviews.eyebrow}</p>`),
+  map: mapFrame(ctx, { cls: 'map--dark' }),
+})}
+</main>`,
+    });
+  }
+
   const hero = {
-    media: html`<div class="hero__media"${withFilm ? html` data-film-hero-media` : ''}>
+    media: html`<div class="hero__media">
       ${photo(ctx, 'home.hero', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__scan" aria-hidden="true"></div>
@@ -144,13 +159,13 @@ export default function home(ctx) {
       <h1 class="display hero__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
       <p class="hero__lead">${h.hero.lead}</p>
       <div class="hero__actions">
-        <a class="btn btn--glass btn--lg" href="${tourHref}"${start}><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
+        <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
         <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
       </div>
     </div>`,
     foot: html`<div class="container hero__foot">
       <dl class="hero__facts">${h.hero.facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-      <a class="hero__scroll" href="${withFilm ? tourHref : '#centre'}"${start}><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
+      <a class="hero__scroll" href="#centre"><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
     </div>`,
   };
   const heroHtml = html`  <section class="hero" aria-labelledby="hero-title">
@@ -200,10 +215,9 @@ export default function home(ctx) {
   </section>`;
 
   const body = html`<main id="main">
-${ctx.film ? html`${film(ctx, hero)}
-${introHtml}` : html`${heroHtml}
+${heroHtml}
 ${introHtml}
-${tourHtml}`}
+${tourHtml}
 
   <section class="section exams" id="examens" aria-labelledby="exams-title">
     <div class="container">
@@ -328,7 +342,7 @@ ${tourHtml}`}
 </main>`;
 
   return layout(ctx, {
-    bodyClass: ctx.film ? 'page-home has-hero has-film' : 'page-home has-hero',
+    bodyClass: 'page-home has-hero',
     meta: {
       title: d.meta.home.title,
       description: d.meta.home.description,

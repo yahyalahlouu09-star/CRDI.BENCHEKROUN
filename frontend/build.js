@@ -237,11 +237,16 @@ function validateConfig(center) {
         if (i && !(sc.at > f.scenes[i - 1].at)) problems.push(`Visite filmée : les moments doivent être dans l'ordre chronologique (« ${sc.id} »).`);
       });
     }
-    if (!['play', 'scroll'].includes(f.mobile ?? 'play')) problems.push("Visite filmée : `mobile` vaut 'play' ou 'scroll'.");
+    for (const id of ['doctor', 'building', 'evening']) {
+      if (Array.isArray(f.scenes) && !f.scenes.some((sc) => sc.id === id)) problems.push(`Visite filmée : le moment « ${id} » est obligatoire dans \`scenes\`.`);
+    }
+    if (!(f.duration > 0)) problems.push('Visite filmée : `duration` (durée de la vidéo en secondes) est obligatoire.');
+    if (!f.title) problems.push('Visite filmée : `title` (nom affiché à l\'arrivée) est obligatoire.');
   }
   const refs = new Set(Object.entries(center.photos).flatMap(([slot, p]) => [slot, ...Object.keys(p.views ?? {}).map((v) => `${slot}:${v}`)]));
-  if (center.film?.src && center.film.poster && !refs.has(center.placements?.[center.film.poster] ?? center.film.poster)) {
-    problems.push(`Visite filmée : image d'attente « ${center.film.poster} » introuvable.`);
+  for (const key of ['poster', 'posterMobile']) {
+    const ref = center.film?.src && center.film[key];
+    if (ref && !refs.has(center.placements?.[ref] ?? ref)) problems.push(`Visite filmée : image d'attente « ${ref} » introuvable.`);
   }
   for (const [place, ref] of Object.entries(center.placements ?? {})) {
     if (!refs.has(ref)) problems.push(`Emplacement ${place} : photo « ${ref} » introuvable (photos disponibles : ${[...refs].join(', ')}).`);
@@ -363,8 +368,11 @@ async function processFilm(center, out) {
     src: await copy(f.src),
     srcMobile: await copy(f.srcMobile),
     poster: f.poster ?? 'home.hero',
-    scrollScreens: Math.min(Math.max(Number(f.scrollScreens) || 6, 2), 20),
-    mobile: f.mobile ?? 'play',
+    posterMobile: f.posterMobile ?? null,
+    title: f.title,
+    introUntil: Number(f.introUntil) || 2,
+    pace: Math.min(Math.max(Number(f.pace) || 10, 4), 30),
+    duration: Number(f.duration),
     scenes: f.scenes,
   };
 }

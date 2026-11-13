@@ -229,7 +229,12 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     // Après un changement de vidéo : `npm run video:prepare` la régénère.
     tourOpening: {
       file: 'visite-ouverture.jpg',
-      focus: { x: 42, y: 45 },
+      focus: { x: 60, y: 45 },
+    },
+    // La même image, au cadrage vertical des téléphones.
+    tourOpeningMobile: {
+      file: 'visite-ouverture-mobile.jpg',
+      focus: { x: 50, y: 45 },
     },
     doctor: {
       file: 'doctor.jpg',
@@ -278,38 +283,40 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
 
   /**
    * ─── VISITE FILMÉE ─────────────────────────────────────────────────────────
-   * La visite de l'intérieur du centre, pilotée par le défilement : la page s'ouvre sur l'écran d'accueil du site,
-   * puis chaque tour de molette avance dans le centre, de l'accueil au bureau du médecin ; remonter rembobine.
+   * La page d'accueil est une seule visite du centre, pilotée par le défilement : la vidéo réelle du centre est
+   * le décor de toute la page. On arrive à l'accueil, on traverse les salles, on rencontre le médecin dans son
+   * bureau, puis on ressort devant le bâtiment, où apparaissent le centre, l'accès et le rendez-vous.
    *
-   * Tant que `src` vaut null, la page d'accueil garde la visite en photos (rien n'est cassé ni vide).
+   * Tant que `src` vaut null, la page d'accueil reprend ses sections classiques (rien n'est cassé ni vide).
    *
    * CHANGER LA VIDÉO (par exemple pour le fichier HD d'origine) :
    *   1. `npm run video:montage -- chemin/vers/video-du-centre.mp4` (nécessite ffmpeg — `brew install ffmpeg`).
-   *      Le script garde les plans de l'intérieur du centre (liste en tête de scripts/montage-visite.js), produit
-   *      visite.mp4, visite-mobile.mp4 et l'image d'ouverture, puis affiche les `scenes` à recopier ci-dessous ;
+   *      Le script garde les plans utiles (liste en tête de scripts/montage-visite.js), produit la vidéo paysage,
+   *      la vidéo verticale recadrée pour téléphone et les deux images d'ouverture, puis affiche `duration` et
+   *      `scenes` à recopier ci-dessous ;
    *   2. `npm run build`.
    * Les textes des lieux sont dans frontend/src/i18n/*.js (rubrique `home.film.scenes.<id>`).
    */
   film: {
-    /** Fichier dans frontend/public/videos/ (MP4 H.264). null = visite en photos. */
+    /** Fichier dans frontend/public/videos/ (MP4 H.264). null = page d'accueil classique. */
     src: 'visite.mp4',
-    /** Version allégée pour les écrans de moins de 960 px (facultatif). */
+    /** Version verticale (3:4), recadrée plan par plan, pour les écrans tenus debout. */
     srcMobile: 'visite-mobile.mp4',
-    /** Image affichée pendant le chargement : idéalement la première image de la vidéo (photo ou emplacement). */
+    /** Images affichées pendant le chargement : la première image de chaque vidéo. */
     poster: 'tourOpening',
-    /** Longueur du parcours au défilement, en hauteurs d'écran, écran d'accueil compris (environ 1 écran par 8 à 10 s). */
-    scrollScreens: 9,
+    posterMobile: 'tourOpeningMobile',
+    /** Nom affiché en grand à l'arrivée et à la fin de la visite. */
+    title: 'Health Fes Plaza',
+    /** Fin du plan d'arrivée (secondes) : jusque-là, seuls le nom et la phrase d'accueil sont à l'écran. */
+    introUntil: 2.4,
+    /** Rythme de la visite : hauteur de défilement (en % d'écran) par seconde de vidéo. Plus grand = plus lent. */
+    pace: 10,
+    /** Durée de la vidéo (secondes), donnée par `npm run video:montage`. */
+    duration: 71.9,
     /**
-     * Mode sur téléphone et tablette : 'scroll' (même expérience que sur ordinateur, avec le fichier allégé)
-     * ou 'play' (lecture classique avec chapitres). En mode 'scroll', un appareil qui n'arrive pas à suivre
-     * (recherches dans la vidéo trop lentes) bascule tout seul sur la lecture classique.
-     * Les visiteurs qui ont activé « réduire les animations » ou l'économie de données ont toujours la lecture classique.
-     */
-    mobile: 'scroll',
-    /**
-     * Moments de la vidéo (en secondes) où s'affichent les textes de la visite, dans l'ordre chronologique.
-     * Chaque texte reste affiché jusqu'au moment suivant. Pour ajouter un moment : une ligne ici
-     * + ses textes `home.film.scenes.<id>` dans les trois fichiers de traduction.
+     * Moments de la vidéo (secondes), dans l'ordre. Jusqu'à `doctor`, chaque moment est un lieu de la visite, avec
+     * son texte (`home.film.scenes.<id>`). `doctor` (le bureau du médecin), `building` (la façade) et `evening`
+     * (le bâtiment vu de loin, le soir) sont obligatoires : ils règlent les scènes du médecin, de la sortie et de la fin.
      */
     scenes: [
       { id: 'reception', at: 0 },
@@ -321,6 +328,8 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       { id: 'ultrasound', at: 47.6 },
       { id: 'panoramic', at: 53.1 },
       { id: 'doctor', at: 61.4 },
+      { id: 'building', at: 65.88 },
+      { id: 'evening', at: 70.82 },
     ],
   },
 

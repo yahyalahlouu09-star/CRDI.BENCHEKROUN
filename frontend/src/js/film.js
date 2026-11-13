@@ -1,34 +1,29 @@
-import { data, fmt, reducedMotion } from './util.js';
+import { data, reducedMotion } from './util.js';
 
 /**
- * Visite filmée du centre : la vidéo réelle de l'intérieur du centre, pilotée par le défilement.
+ * La visite : page d'accueil pilotée par le défilement (gabarit : pages/film.js, styles : css/film.css).
  *
- * La section s'ouvre sur l'écran d'accueil du site. Deux modes :
- *  - « scroll » : la section mesure N hauteurs d'écran et son contenu reste épinglé. Sur les premiers tours de
- *    molette, la photo de l'accueil s'approche puis s'efface sur la vidéo ; ensuite, la position de la vidéo suit
- *    le défilement (remonter la page rembobine). GSAP ScrollTrigger mesure la progression et anime ces
- *    mouvements de « caméra » ; la position affichée rattrape la cible en douceur, et on n'envoie jamais une
- *    nouvelle recherche tant que la précédente n'est pas terminée : pas d'embouteillage, même sur une connexion
- *    lente.
- *  - « play » : lecteur avec chapitres et textes synchronisés sur la lecture. Utilisé si le visiteur a demandé
- *    moins d'animations ou l'économie de données, si `film.mobile` vaut 'play' sur un petit écran, si GSAP n'a
- *    pas pu être chargé — et automatiquement quand l'appareil n'arrive pas à suivre en mode « scroll »
- *    (recherches dans la vidéo trop lentes, mesurées en continu).
+ * La vidéo du centre est épinglée derrière tout le contenu. Chaque élément `data-seg` du contenu couvre un
+ * passage de la vidéo (`data-from` → `data-to`, en secondes) : la vidéo avance pendant que cet élément franchit
+ * le bas de l'écran. Les lieux de la visite (.step) sont de longs passages où l'on avance vite ; les passages de
+ * lecture (.panel : médecin, centre, accès) ne couvrent que deux ou trois secondes de vidéo, qui continue donc
+ * d'avancer, très lentement, derrière le texte. Remonter la page rembobine.
  *
- * Chargement : seules les métadonnées (durée, dimensions) sont chargées d'abord. La mise en mémoire de la
- * vidéo ne commence qu'à la première intention du visiteur (défilement, lecture, chapitre) ou, à défaut,
- * quelques secondes après le chargement complet de la page.
+ * GSAP ScrollTrigger mesure le défilement et déclenche les apparitions ; la position affichée de la vidéo
+ * rattrape sa cible en douceur, et l'on n'envoie jamais une nouvelle recherche tant que la précédente n'est pas
+ * terminée : pas d'embouteillage de requêtes, même sur une connexion lente ou un téléphone modeste.
+ *
+ * Images fixes (`still`) : si le visiteur a demandé moins d'animations ou l'économie de données, ou si l'appareil
+ * met trop de temps à afficher les images en défilant (mesuré en continu), la vidéo ne défile plus : chaque
+ * passage montre une image fixe de son lieu. Le parcours et tout le contenu restent identiques.
+ *
+ * Chargement : seules les métadonnées sont chargées d'abord ; la mise en mémoire commence à la première
+ * intention du visiteur (défilement, toucher) ou quelques secondes après le chargement de la page.
+ * Écran tenu debout : la vidéo verticale (recadrée plan par plan) remplace la vidéo paysage.
  *
  * La vidéo est un fichier MP4 servi par le site (élément <video> natif) : un lecteur YouTube intégré ne permet
  * pas ce pilotage image par image.
  */
-
-/* Découpage du parcours (part du défilement de la section) : l'accueil s'efface, puis la vidéo se déroule. */
-const HERO_OUT = 0.076; // l'écran d'accueil a disparu
-const VIDEO_FROM = 0.06; // la vidéo commence à avancer
-const VIDEO_TO = 0.965; // dernière image ; ensuite, fondu vers la suite de la page
-const clamp01 = (n) => Math.min(Math.max(n, 0), 1);
-
 export async function initFilm() {
   const root = document.querySelector('[data-film]');
   if (!root) return;
@@ -36,37 +31,21 @@ export async function initFilm() {
   const $ = (sel) => root.querySelector(sel);
   const video = $('[data-film-video]');
   const t = data.film ?? {};
-  const scenes = JSON.parse(root.dataset.scenes || '[]');
-  const captions = [...root.querySelectorAll('[data-film-caption]')];
-  const captionsEl = $('[data-film-captions]');
-  const hud = $('[data-film-hud]');
   const fill = $('[data-film-fill]');
-  const bufferedEl = $('[data-film-buffered]');
-  const ticksEl = $('[data-film-ticks]');
-  const toggle = $('[data-film-toggle]');
-  const startLinks = [...root.querySelectorAll('[data-film-play]')];
   const statusText = $('[data-film-status-text]');
-  const hero = $('[data-film-hero]');
-  const heroMedia = $('[data-film-hero-media]');
-  const heroText = $('[data-film-hero-text]');
-  const stage = $('[data-film-stage]');
-  const screen = $('[data-film-screen]');
   const flash = $('[data-film-flash]');
   const scan = $('[data-film-scan]');
   const ambient = $('[data-film-ambient]');
-  const poster = $('.film__poster');
+  const poster = $('.world__poster img');
+  const intro = $('[data-film-intro]');
+  const actLinks = [...root.querySelectorAll('[data-film-act]')];
 
-  const mq = (q) => window.matchMedia(q).matches;
-  const small = mq('(max-width: 959px)');
-  const touch = mq('(hover: none), (pointer: coarse)');
-  const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // la vidéo occupe alors le haut de l'écran (film.css)
+  const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // écran tenu debout : vidéo verticale (film.css)
   const rtl = document.documentElement.dir === 'rtl';
-  const saveData = Boolean(navigator.connection?.saveData);
-  let mode = reducedMotion() || saveData || ((small || touch) && root.dataset.mobileMode !== 'scroll') ? 'play' : 'scroll';
+  let still = reducedMotion() || Boolean(navigator.connection?.saveData);
 
-  video.controls = false;
-  root.style.setProperty('--film-screens', root.dataset.screens || '6');
-  hud.hidden = false;
+  root.style.setProperty('--pace', root.dataset.pace || '10');
+  for (const el of root.querySelectorAll('[data-len]')) el.style.setProperty('--len', el.dataset.len);
 
   /* ── État : chargement, erreur ── */
   let statusTimer;
@@ -77,10 +56,10 @@ export async function initFilm() {
       statusTimer = setTimeout(() => {
         statusText.textContent = t.loading ?? '';
         root.classList.add('is-loading');
-      }, 450);
+      }, 500);
     } else {
       root.classList.remove('is-loading');
-      if (!root.classList.contains('is-error')) statusText.textContent = '';
+      statusText.textContent = '';
     }
   }
 
@@ -91,56 +70,42 @@ export async function initFilm() {
     failed = true;
     clearTimeout(statusTimer);
     teardown();
-    // Retour à la version simple : écran d'accueil, image d'attente, message et liste des lieux de la visite.
-    root.classList.remove('is-loading', 'film--scroll', 'film--play', 'is-started', 'is-playing', 'is-ending');
-    root.classList.add('is-plain', 'is-error');
-    statusText.textContent = t.error ?? '';
-    hud.hidden = true;
+    // Version simple : le contenu défile sur l'image d'ouverture assombrie (voir film.css, .is-plain).
+    root.classList.remove('is-loading', 'is-reading', 'has-frame');
+    root.classList.add('is-plain');
+    for (const el of root.querySelectorAll('.is-active')) el.classList.remove('is-active');
   }
 
   // Format non pris en charge (H.264 dans un MP4) : inutile d'essayer.
   if (!video.canPlayType?.('video/mp4; codecs="avc1.42E01E"') && !video.canPlayType?.('video/mp4')) return fail();
   video.addEventListener('error', fail);
-  // La vidéo commence à charger avant ce script : une erreur a pu survenir avant l'écoute ci-dessus.
-  if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) return fail();
-
-  // Version allégée pour les petits écrans (ne charge, là encore, que les métadonnées).
-  if (small && root.dataset.srcMobile) video.src = root.dataset.srcMobile;
+  const pick = () => (portrait.matches && root.dataset.srcMobile) || root.dataset.src;
+  let source = pick();
+  video.src = source;
 
   /* ── Mise en mémoire de la vidéo, à la première intention ── */
   let buffering = false;
   function startBuffering() {
-    if (buffering || failed) return;
+    if (buffering || failed || still) return;
     buffering = true;
     video.preload = 'auto';
     // Certains navigateurs ne chargent les images qu'une fois la lecture demandée : lecture puis pause immédiate.
-    if (mode === 'scroll' && video.readyState < 2) {
-      video.play().then(() => mode === 'scroll' && video.pause()).catch(() => {});
-    }
+    if (video.readyState < 2) video.play().then(() => video.pause()).catch(() => {});
   }
   window.addEventListener('scroll', startBuffering, { passive: true, once: true });
-  root.addEventListener('pointerdown', startBuffering, { once: true });
+  window.addEventListener('pointerdown', startBuffering, { passive: true, once: true });
   if (document.readyState === 'complete') setTimeout(startBuffering, 2500);
   else window.addEventListener('load', () => setTimeout(startBuffering, 2500), { once: true });
 
-  video.addEventListener('progress', showBuffered);
   video.addEventListener('waiting', () => setStatus('loading'));
   video.addEventListener('seeking', () => setStatus('loading'));
   for (const ev of ['seeked', 'canplay', 'playing', 'pause']) video.addEventListener(ev, () => setStatus());
-  // Première image disponible : elle remplace l'image d'attente (identique) en fondu.
-  // (Elle peut déjà être là : le navigateur commence à charger la vidéo avant ce script.)
-  if (video.readyState >= 2) root.classList.add('has-frame');
-  else video.addEventListener('loadeddata', () => root.classList.add('has-frame'), { once: true });
+  // Première image disponible : elle remplace l'image d'ouverture (identique) en fondu.
+  // (Elle peut déjà être là : le navigateur commence parfois à charger avant la fin de ce script.)
+  const onFrame = () => video.readyState >= 2 && root.classList.add('has-frame');
+  video.addEventListener('loadeddata', onFrame);
+  onFrame();
 
-  function showBuffered() {
-    if (!duration || !video.buffered.length) return;
-    // Plage en mémoire autour de la position courante.
-    let end = 0;
-    for (let i = 0; i < video.buffered.length; i++) {
-      if (video.buffered.start(i) <= video.currentTime + 0.5) end = Math.max(end, video.buffered.end(i));
-    }
-    bufferedEl.style.transform = `scaleX(${Math.min(end / duration, 1)})`;
-  }
   const isBuffered = (time) => {
     for (let i = 0; i < video.buffered.length; i++) {
       if (video.buffered.start(i) <= time && time <= video.buffered.end(i)) return true;
@@ -151,298 +116,272 @@ export async function initFilm() {
   /* ── Halo (écran vertical) : l'image courante redessinée en 32 × 18 px sous la vidéo ── */
   const ambientCtx = ambient?.getContext('2d', { alpha: false }) ?? null;
   let lastPaint = 0;
-  function paint(source = video) {
+  function paint(image = video) {
     if (!ambientCtx || !portrait.matches) return;
     const now = performance.now();
-    if (source === video && now - lastPaint < 60) return; // 16 images/s suffisent à un halo
+    if (image === video && now - lastPaint < 80) return; // une douzaine d'images par seconde suffit à un halo
     lastPaint = now;
     try {
-      ambientCtx.drawImage(source, 0, 0, ambient.width, ambient.height);
+      ambientCtx.drawImage(image, 0, 0, ambient.width, ambient.height);
     } catch {
       /* image pas encore décodée : le halo reste sur la précédente */
     }
   }
   const paintPoster = () => video.readyState < 2 && poster?.complete && poster.naturalWidth && paint(poster);
   paintPoster();
-  poster?.addEventListener('load', paintPoster, { once: true });
-  for (const ev of ['loadeddata', 'seeked', 'timeupdate']) video.addEventListener(ev, () => video.readyState >= 2 && paint());
-  portrait.addEventListener?.('change', () => (video.readyState >= 2 ? paint() : paintPoster()));
+  poster?.addEventListener('load', paintPoster);
+  for (const ev of ['loadeddata', 'seeked']) video.addEventListener(ev, () => video.readyState >= 2 && paint());
 
-  /* ── Lieux de la visite ── */
-  let duration = 0;
-  let active = -1;
-  let onSceneChange = () => {};
-  const ticks = [];
-  const sceneAt = (time) => {
-    let i = 0;
-    while (i + 1 < scenes.length && scenes[i + 1].at <= time + 0.05) i++;
-    return i;
-  };
-  function showScene(i) {
-    if (i === active) return;
-    const previous = active;
-    active = i;
-    captions.forEach((c, k) => c.classList.toggle('is-active', k === i));
-    ticks.forEach((b, k) => {
-      b.classList.toggle('is-done', k < i);
-      if (k === i) b.setAttribute('aria-current', 'step');
-      else b.removeAttribute('aria-current');
-    });
-    if (previous !== -1) onSceneChange(i, previous);
-  }
-  function hideScenes() {
-    if (active === -1) return;
-    active = -1;
-    captions.forEach((c) => c.classList.remove('is-active'));
-  }
-
-  let goTo = () => {};
-  function buildTicks() {
-    ticksEl.replaceChildren(
-      ...scenes.map((s, i) => {
-        const li = document.createElement('li');
-        li.style.setProperty('--at', String(Math.min(s.at / duration, 1)));
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'film__tick';
-        btn.setAttribute('aria-label', fmt(t.goTo ?? '{name}', { name: s.name }));
-        const label = document.createElement('span');
-        label.className = 'film__tick-label';
-        label.textContent = s.name;
-        label.setAttribute('aria-hidden', 'true');
-        btn.append(label);
-        btn.addEventListener('click', () => goTo(i));
-        li.append(btn);
-        ticks.push(btn);
-        return li;
-      }),
-    );
-  }
-
-  let onReady = () => {};
-  function onMeta() {
-    duration = video.duration;
-    if (!Number.isFinite(duration) || duration <= 0) return fail();
-    // Un lieu placé après la fin de la vidéo (horodatages à régler) est ignoré plutôt que de casser la visite.
-    while (scenes.length > 1 && scenes.at(-1).at >= duration) {
-      scenes.pop();
-      captions.pop()?.remove();
+  /* ── Les passages : quelle partie de la vidéo correspond à quelle partie de la page ── */
+  const segs = [...root.querySelectorAll('[data-seg]')].map((el) => ({
+    el,
+    from: Number(el.dataset.from),
+    to: Number(el.dataset.to),
+    read: el.hasAttribute('data-read'),
+    act: Number(el.closest('[data-act]')?.dataset.act ?? 0),
+    top: 0,
+    bottom: 0,
+  }));
+  let duration = Number(root.dataset.duration) || 0;
+  let top = 0;
+  let height = 1;
+  function measure() {
+    const y = window.scrollY;
+    for (const s of segs) {
+      const r = s.el.getBoundingClientRect();
+      s.top = r.top + y;
+      s.bottom = r.bottom + y;
     }
-    ticks.length = 0;
-    buildTicks();
-    root.classList.add('is-ready');
-    onReady();
+    // Au chargement, le bas de l'écran est déjà dans le premier passage : la vidéo y démarre à sa première image.
+    segs[0].top = Math.min(segs[0].top + window.innerHeight, segs[0].bottom - 1);
+    const r = root.getBoundingClientRect();
+    top = r.top + y;
+    height = Math.max(r.height - window.innerHeight, 1);
   }
-  if (video.readyState >= 1) onMeta();
-  else video.addEventListener('loadedmetadata', onMeta, { once: true });
-
-  // « Commencer la visite » et « Défiler » (écran d'accueil) : l'action dépend du mode.
-  let begin = () => {};
-  for (const a of startLinks) {
-    a.addEventListener('click', (e) => {
-      if (failed) return; // version simple : le lien mène au lecteur vidéo
-      e.preventDefault();
-      begin();
-    });
-  }
-
-  /* ════════════ Mode « play » : lecteur avec chapitres ════════════ */
-  function setupPlay() {
-    mode = 'play';
-    root.classList.remove('film--scroll', 'is-ending');
-    root.classList.add('film--play');
-    toggle.hidden = false;
-    const setToggle = () => {
-      const paused = video.paused;
-      toggle.setAttribute('aria-label', paused ? t.resume ?? '' : t.pause ?? '');
-      toggle.classList.toggle('is-paused', paused);
-    };
-    function start() {
-      startBuffering();
-      root.classList.add('is-started', 'is-playing');
-      video.play()?.catch(() => {
-        // Lecture refusée par le navigateur : on rend la main au lecteur natif.
-        video.controls = true;
-      });
+  /** Passage et instant de la vidéo quand le bas de l'écran est à `ref` (pixels depuis le haut de la page). */
+  function locate(ref) {
+    let last = null;
+    for (const s of segs) {
+      if (s.bottom - s.top < 1) continue; // passage absent de la page (avis Google non disponibles)
+      if (ref < s.top) return last ? { seg: last, time: last.to } : { seg: s, time: s.from };
+      if (ref < s.bottom) return { seg: s, time: s.from + ((s.to - s.from) * (ref - s.top)) / (s.bottom - s.top) };
+      last = s;
     }
-    begin = start;
-    toggle.onclick = () => (video.paused ? start() : video.pause());
-    video.addEventListener('play', setToggle);
-    video.addEventListener('pause', setToggle);
-    video.addEventListener('ended', () => {
-      root.classList.add('is-ended');
-      setToggle();
-    });
-    video.addEventListener('timeupdate', () => {
-      if (!duration || mode !== 'play') return;
-      fill.style.transform = `scaleX(${video.currentTime / duration})`;
-      if (root.classList.contains('is-started')) showScene(sceneAt(video.currentTime));
-      showBuffered();
-    });
-    goTo = (i) => {
-      video.currentTime = scenes[i].at;
-      root.classList.remove('is-ended');
-      if (video.paused) start();
-      showScene(i);
-    };
-    setToggle();
+    return { seg: last ?? segs[0], time: (last ?? segs[0]).to };
   }
 
-  if (mode === 'play') return setupPlay();
-
-  /* ════════════ Mode « scroll » : la vidéo suit le défilement (GSAP ScrollTrigger) ════════════ */
-  let gsap;
-  let ScrollTrigger;
-  try {
-    ({ gsap, ScrollTrigger } = await loadGsap());
-  } catch {
-    return failed ? undefined : setupPlay();
-  }
-  if (failed) return;
-  gsap.registerPlugin(ScrollTrigger);
-  root.classList.add('film--scroll');
-
-  const shown = { time: 0 }; // position affichée, qui rattrape la cible en douceur
-  let progress = 0;
+  /* ── La vidéo suit sa cible ── */
+  const shown = { time: 0 }; // position affichée
   let seekStart = 0;
   const seekSamples = [];
-  let degraded = false;
-
-  // La vidéo ne reçoit une nouvelle position que si la précédente recherche est terminée.
+  // Une nouvelle position n'est envoyée que si la recherche précédente est terminée.
   function seek() {
-    if (!duration || video.seeking) return;
-    if (Math.abs(video.currentTime - shown.time) < 1 / 45) return;
-    seekStart = isBuffered(shown.time) ? performance.now() : 0; // on ne mesure que le décodage, pas le réseau
-    video.currentTime = shown.time;
+    if (failed || video.seeking || video.readyState < 1) return;
+    const target = Math.min(shown.time, Math.max((duration || video.duration || 0) - 0.05, 0));
+    if (Math.abs(video.currentTime - target) < 1 / 45) return;
+    seekStart = !still && isBuffered(target) ? performance.now() : 0; // on ne mesure que le décodage, pas le réseau
+    video.currentTime = target;
   }
-  function onSeeked() {
-    if (mode !== 'scroll') return;
+  video.addEventListener('seeked', () => {
     if (seekStart) {
       seekSamples.push(performance.now() - seekStart);
       if (seekSamples.length > 16) seekSamples.shift();
-      // Appareil qui n'arrive pas à suivre : recherches à plus de 220 ms en moyenne → lecteur classique.
-      if (seekSamples.length >= 12 && seekSamples.reduce((a, b) => a + b, 0) / seekSamples.length > 220) return degrade();
+      // Appareil qui n'arrive pas à suivre (plus de 220 ms par image en moyenne) : passage aux images fixes.
+      if (seekSamples.length >= 12 && seekSamples.reduce((a, b) => a + b, 0) / seekSamples.length > 220) {
+        still = true;
+        stillSeg = null;
+        update();
+        return;
+      }
     }
-    showBuffered();
     seek();
-  }
-  video.addEventListener('seeked', onSeeked);
+  });
+  video.addEventListener('loadedmetadata', () => {
+    if (Number.isFinite(video.duration) && video.duration > 0) duration = Math.min(duration || video.duration, video.duration);
+    seek();
+  });
+  // Rotation de l'écran : l'autre cadrage prend le relais, au même instant.
+  portrait.addEventListener?.('change', () => {
+    const next = pick();
+    if (failed || next === source) return;
+    source = next;
+    root.classList.remove('has-frame');
+    video.src = next;
+    if (buffering) video.preload = 'auto';
+  });
 
-  const chase = gsap.quickTo(shown, 'time', {
-    duration: 0.55,
-    ease: 'power3.out',
-    onUpdate() {
+  /* ── Passage courant : texte du lieu, voile de lecture, scène courante ── */
+  let active = null;
+  let act = -1;
+  let pinned = false;
+  let pinManaged = null; // la présentation du médecin, quand son apparition est animée (elle pose alors elle-même le voile)
+  let stillSeg = null;
+  let chase = (time) => {
+    shown.time = time;
+    seek();
+  };
+  let pulse = () => {};
+  // Voile de lecture : posé tant qu'un passage de lecture occupe l'écran (du moment où il y entre nettement
+  // jusqu'à ce que son dernier tiers en sorte), ou que la présentation du médecin est en place.
+  const refreshReading = () => {
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    const reading = pinned || segs.some((s) => s.read && s.el !== pinManaged && s.bottom - s.top > 1 && s.top < y + vh * 0.88 && s.bottom > y + vh * 0.34);
+    root.classList.toggle('is-reading', reading);
+  };
+  function setActive(seg) {
+    if (seg === active) return;
+    active?.el.classList.remove('is-active');
+    seg.el.classList.add('is-active');
+    active = seg;
+    refreshReading();
+    if (seg.act !== act) {
+      const forward = seg.act > act;
+      const first = act === -1;
+      act = seg.act;
+      actLinks.forEach((a, i) => (i === act ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+      if (!first) pulse(forward);
+    }
+  }
+  function update() {
+    if (failed) return;
+    const y = window.scrollY;
+    const { seg, time } = locate(y + window.innerHeight);
+    setActive(seg);
+    refreshReading();
+    fill.style.transform = `scaleX(${Math.min(Math.max((y - top) / height, 0), 1).toFixed(4)})`;
+    if (!still) return chase(time);
+    // Images fixes : une image par passage (son milieu), changée au passage suivant.
+    if (seg !== stillSeg) {
+      stillSeg = seg;
+      shown.time = (seg.from + seg.to) / 2;
       seek();
-      if (progress > VIDEO_FROM) showScene(sceneAt(shown.time));
-    },
-  });
-
-  function update(p) {
-    progress = p;
-    root.classList.toggle('is-started', p > 0.045);
-    root.classList.toggle('is-ending', p > 0.975);
-    const v = clamp01((p - VIDEO_FROM) / (VIDEO_TO - VIDEO_FROM)); // part de la vidéo parcourue
-    fill.style.transform = `scaleX(${v})`;
-    if (!duration) return;
-    chase(v * Math.max(duration - 0.05, 0));
-    if (p <= VIDEO_FROM) hideScenes();
+    }
   }
 
-  const trigger = ScrollTrigger.create({
-    trigger: root,
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => update(self.progress),
-    onRefresh: (self) => update(self.progress),
+  /* ── Défilement : GSAP ScrollTrigger (ou, s'il n'a pas pu être chargé, un simple écouteur) ── */
+  let gsap = null;
+  let ScrollTrigger = null;
+  try {
+    ({ gsap, ScrollTrigger } = await loadGsap());
+    gsap.registerPlugin(ScrollTrigger);
+  } catch {
+    gsap = null;
+  }
+  if (failed) return;
+
+  let refreshTimer;
+  const resized = new ResizeObserver(() => {
+    // Le contenu a changé de hauteur (avis Google chargés, fiche d'examen dépliée, rotation de l'écran).
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => (ScrollTrigger ? ScrollTrigger.refresh() : (measure(), update())), 150);
   });
-  onReady = () => update(trigger.progress);
 
-  // « Caméra » : on s'approche de la photo de l'accueil, qui s'efface sur la vidéo (elle commence au même
-  // endroit) ; la vidéo se pose ; à la toute fin, elle s'éloigne et laisse place à la suite de la page.
-  const camera = gsap
-    .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5 } })
-    .to(heroText, { yPercent: -5, opacity: 0, duration: 0.04, ease: 'power1.in' }, 0)
-    .to(heroMedia, { scale: 1.5, duration: HERO_OUT, ease: 'power2.in' }, 0)
-    .to(heroMedia, { opacity: 0, duration: 0.04 }, HERO_OUT - 0.04)
-    .set(hero, { visibility: 'hidden' }, HERO_OUT)
-    .fromTo(stage, { scale: 1.12, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.025)
-    .to(stage, { scale: 1.04, opacity: 0.1, duration: 0.03, ease: 'power1.in' }, 0.97);
+  if (!gsap) {
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    const onResize = () => (measure(), update());
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    resized.observe($('.world__flow'));
+    teardown = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      resized.disconnect();
+    };
+    measure();
+    update();
+    return;
+  }
 
-  // Changement de lieu : bref fondu et ligne de balayage.
+  // La position affichée rattrape la cible en douceur : un grand saut de défilement devient un déplacement fluide.
+  chase = gsap.quickTo(shown, 'time', { duration: 0.5, ease: 'power3.out', onUpdate: seek });
+
+  const triggers = [
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: update,
+      onRefresh: () => (measure(), update()),
+    }),
+  ];
+
+  // Changement de scène : bref fondu et ligne de balayage.
   const scanTravel = 100 / 0.22 + 10;
-  onSceneChange = (i, previous) => {
-    if (mode !== 'scroll' || Math.abs(i - previous) !== 1) return;
-    const forward = (i > previous) !== rtl;
-    gsap.fromTo(flash, { opacity: 0.4 }, { opacity: 0, duration: 0.7, ease: 'power2.out', overwrite: true });
+  pulse = (forward) => {
+    if (still) return gsap.fromTo(flash, { opacity: 0.5 }, { opacity: 0, duration: 0.6, ease: 'power2.out', overwrite: true });
+    const ltr = forward !== rtl;
+    gsap.fromTo(flash, { opacity: 0.3 }, { opacity: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
     gsap.fromTo(
       scan,
-      { xPercent: forward ? -100 : scanTravel - 100, opacity: 1, scaleX: forward ? 1 : -1 },
-      { xPercent: forward ? scanTravel - 100 : -100, opacity: 0, duration: 0.9, ease: 'power2.inOut', overwrite: true },
+      { xPercent: ltr ? -100 : scanTravel - 100, opacity: 1, scaleX: ltr ? 1 : -1 },
+      { xPercent: ltr ? scanTravel - 100 : -100, opacity: 0, duration: 1, ease: 'power2.inOut', overwrite: true },
     );
   };
 
-  // Profondeur : au pointeur (ordinateur), l'image et les textes glissent légèrement en sens contraires.
-  let removeParallax = () => {};
-  if (!touch && !small) {
-    const opts = { duration: 0.9, ease: 'power3.out' };
-    const imgX = gsap.quickTo(screen, 'xPercent', opts);
-    const imgY = gsap.quickTo(screen, 'yPercent', opts);
-    const txtX = gsap.quickTo(captionsEl, 'x', opts);
-    const txtY = gsap.quickTo(captionsEl, 'y', opts);
-    const onMove = (e) => {
-      if (progress <= 0 || progress >= 1 || portrait.matches) return;
-      const dx = e.clientX / window.innerWidth - 0.5;
-      const dy = e.clientY / window.innerHeight - 0.5;
-      imgX(-dx * 1.6);
-      imgY(-dy * 1.6);
-      txtX(dx * 10);
-      txtY(dy * 6);
+  const animated = [flash, scan];
+  if (!reducedMotion()) {
+    // L'arrivée : le nom et la phrase d'accueil s'effacent à mesure que l'on entre.
+    if (intro) {
+      animated.push(intro);
+      const tween = gsap.fromTo(intro, { autoAlpha: 1, yPercent: 0 }, {
+        autoAlpha: 0,
+        yPercent: -6,
+        ease: 'power1.in',
+        scrollTrigger: { trigger: intro.closest('.act'), start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+      });
+      triggers.push(tween.scrollTrigger);
+    }
+    // Compositions qui apparaissent élément par élément : la présentation du médecin, la fin.
+    const rise = (group, trigger, start, end, onToggle) => {
+      const items = [...group.querySelectorAll('[data-rise]')];
+      if (!items.length) return;
+      animated.push(...items);
+      gsap.set(items, { autoAlpha: 0, y: 28 });
+      const tl = gsap.timeline({ paused: true }).to(items, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.11 });
+      triggers.push(
+        ScrollTrigger.create({
+          trigger,
+          start,
+          end,
+          onToggle: (self) => {
+            if (self.isActive) tl.timeScale(1).play();
+            else tl.timeScale(2.2).reverse();
+            onToggle?.(self.isActive);
+          },
+        }),
+      );
     };
-    root.addEventListener('pointermove', onMove, { passive: true });
-    removeParallax = () => root.removeEventListener('pointermove', onMove);
+    const pin = $('[data-film-pin]');
+    if (pin) {
+      pinManaged = pin;
+      // Le médecin : la vidéo de son bureau reste à l'écran, assombrie, pendant que sa présentation se compose.
+      rise(pin, pin, 'top 42%', 'bottom 96%', (on) => {
+        pinned = on;
+        refreshReading();
+      });
+    }
+    const end = $('[data-film-end]');
+    if (end) rise(end, end.closest('[data-seg]'), 'top 45%', 'bottom top');
   }
 
-  const travel = () => root.offsetHeight - window.innerHeight;
-  const topOf = () => root.getBoundingClientRect().top + window.scrollY;
-  const scrollToProgress = (p) => window.scrollTo({ top: topOf() + p * travel(), behavior: 'smooth' });
-  goTo = (i) => {
-    startBuffering();
-    // Juste après le début du lieu — et, pour le premier, une fois l'écran d'accueil effacé.
-    const v = duration ? (scenes[i].at + 0.15) / duration : 0;
-    scrollToProgress(Math.max(VIDEO_FROM + v * (VIDEO_TO - VIDEO_FROM), HERO_OUT + 0.008));
-  };
-  begin = () => goTo(0);
-
+  resized.observe($('.world__flow'));
   teardown = () => {
-    video.removeEventListener('seeked', onSeeked);
-    camera.scrollTrigger?.kill();
-    camera.kill();
-    trigger.kill();
-    removeParallax();
-    const animated = [hero, heroMedia, heroText, stage, screen, captionsEl, flash, scan];
+    resized.disconnect();
+    for (const tr of triggers) tr?.kill();
     gsap.killTweensOf([shown, ...animated]);
     gsap.set(animated, { clearProps: 'all' });
   };
-
-  /* Bascule automatique vers le lecteur classique quand l'appareil ne suit pas. */
-  function degrade() {
-    if (degraded || failed) return;
-    degraded = true;
-    const resumeAt = shown.time;
-    const rect = root.getBoundingClientRect();
-    const inside = rect.top <= 0 && rect.bottom > 0;
-    teardown();
-    teardown = () => {};
-    setupPlay();
-    root.classList.add('is-started');
-    // La section passe de N écrans à un seul : on replace le visiteur sur la visite, là où il en était.
-    if (inside) window.scrollTo({ top: topOf(), behavior: 'auto' });
-    ScrollTrigger.refresh();
-    video.currentTime = resumeAt;
-    showScene(sceneAt(resumeAt));
-  }
-
-  update(trigger.progress);
+  measure();
+  update();
 }
 
 /** GSAP et ScrollTrigger : chargés uniquement sur la page de la visite, depuis notre propre domaine. */

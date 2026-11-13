@@ -1,236 +1,140 @@
-/* ═════════════════════════ VISITE FILMÉE ═════════════════════════
-   La section s'ouvre sur l'écran d'accueil du site (.film__hero : mêmes styles que .hero, voir home.css), qui est
-   le premier plan de la visite : au défilement, la photo de l'accueil s'approche et s'efface sur la vidéo, en
-   plein écran, qui avance de salle en salle.
+/* ═════════════════════════ LA VISITE : PAGE D'ACCUEIL ═════════════════════════
+   Toute la page d'accueil est une seule visite du centre (gabarit : pages/film.js, moteur : js/film.js).
 
-   Version de base (sans JavaScript, ou vidéo illisible → .is-plain) : écran d'accueil, lecteur vidéo classique,
-   liste des lieux. Version immersive (classe « js » posée avant le premier affichage par boot.js) :
-     - .film--scroll : parcours épinglé, la vidéo suit le défilement (GSAP ScrollTrigger, voir js/film.js) ;
-     - .film--play   : lecteur avec chapitres (animations réduites, économie de données, appareil trop lent). */
+   .world__stage  la vidéo du centre, épinglée derrière tout le contenu pendant toute la page ;
+   .world__hud    repères épinglés au-dessus du contenu (progression, scènes, état du chargement) ;
+   .world__flow   le contenu, qui défile par-dessus la vidéo et commande sa progression :
+                    .step   un lieu de la visite : son texte reste posé en bas de l'écran tant qu'on y est ;
+                    .panel  un passage de lecture (médecin, centre, accès) : la vidéo ralentit et s'assombrit.
 
-.film { position: relative; background: var(--ink); color: var(--on-ink); }
-.film__sticky, .film__stage { position: relative; }
-.film__hero-text { display: grid; grid-template-rows: 1fr auto; grid-row: 1 / -1; min-height: 0; }
-.film__screen { position: relative; aspect-ratio: 16 / 9; max-height: 72svh; width: 100%; overflow: hidden; background: var(--ink); }
-.film__video, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film__poster { display: none; }
-.film__ambient, .film__shade, .film__grain, .film__flash, .film__scan, .film__hud, .film__status { display: none; }
-.film__captions { display: grid; gap: var(--s-5); padding: var(--s-7) var(--gutter); max-width: var(--container, 82rem); margin-inline: auto; }
-.film__index { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--f-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--lumen); }
-:root[lang='ar'] .film__index { text-transform: none; font-size: var(--fs-sm); }
-.film__total { color: var(--on-ink-2); }
-.film__name { margin-inline-start: var(--s-3); padding-inline-start: var(--s-3); border-inline-start: 1px solid var(--line-ink); color: var(--on-ink); }
-.film__heading { margin-top: var(--s-3); font-family: var(--f-display); font-size: var(--fs-2xl); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
-:root[lang='ar'] .film__heading { line-height: 1.4; letter-spacing: 0; }
-.film__text { margin-top: var(--s-3); max-width: 44ch; color: var(--on-ink-2); font-size: var(--fs-md); }
+   Sans JavaScript (ou si la vidéo est illisible → .is-plain), le contenu défile sur l'image d'ouverture,
+   assombrie : tout reste lisible et utilisable. */
 
-/* ── Version immersive : le cadre épinglé ── */
-.js .film:not(.is-plain) .film__sticky {
+.world {
+  /* Les composants du site (listes, étapes, avis, carte…) sont dessinés pour un fond clair :
+     ici, sur la vidéo, leurs couleurs neutres passent en clair sur sombre. */
+  --text: var(--on-ink);
+  --text-2: rgb(238 242 239 / 0.84);
+  --text-3: rgb(238 242 239 / 0.62);
+  --paper: rgb(13 20 18 / 0.58);
+  --stone: rgb(255 255 255 / 0.08);
+  --ivory: rgb(255 255 255 / 0.06);
+  --line: rgb(238 242 239 / 0.16);
+  --line-strong: rgb(238 242 239 / 0.3);
+  --lumen-soft: rgb(143 227 178 / 0.16);
+  --shadow-1: none;
+  --edge: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  position: relative;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* ── Le décor : la vidéo, épinglée ── */
+.world__stage {
   position: sticky;
   top: 0;
+  z-index: 0;
   height: 100vh;
-  height: 100svh;
+  margin-bottom: -100vh;
   overflow: hidden;
-  isolation: isolate;
   background: var(--ink);
 }
-
-/* L'écran d'accueil, posé sur la vidéo : identique à l'accueil du site, il s'efface au défilement. */
-.js .film:not(.is-plain) .film__hero { position: absolute; inset: 0; z-index: 6; min-height: 0; background: transparent; }
-/* On s'approche du comptoir et de l'enseigne (à gauche de la photo) : la vidéo commence face à eux. */
-.js .film:not(.is-plain) .film__hero .hero__media { transform-origin: 28% 46%; will-change: transform, opacity; }
-.js .film--scroll.is-started .film__hero { pointer-events: none; }
-.js .film--play .film__hero { transition: opacity 900ms var(--ease-out), visibility 0s linear 0s; }
-.js .film--play .film__hero .hero__media { transition: transform 1400ms var(--ease-io); }
-.js .film--play.is-started .film__hero { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 900ms; }
-.js .film--play.is-started .film__hero .hero__media { transform: scale(1.3); }
-/* Écran bas (téléphone à l'horizontale) : l'essentiel de l'accueil tient dans la hauteur. */
-@media (max-height: 600px) {
-  .js .film:not(.is-plain) .film__hero .hero__lead, .js .film:not(.is-plain) .film__hero .hero__foot { display: none; }
-  .js .film:not(.is-plain) .film__hero .hero__title { font-size: clamp(2.25rem, 13vh, 4.5rem); }
-  .js .film:not(.is-plain) .film__hero .hero__content { padding-top: calc(var(--header-h) + var(--s-4)); padding-bottom: var(--s-5); }
-  .js .film:not(.is-plain) .film__hero .hero__actions { margin-top: var(--s-4); }
-}
-
-/* ── La vidéo, en plein écran ── */
-.js .film:not(.is-plain) .film__stage {
+@supports (height: 100svh) { .world__stage { height: 100svh; margin-bottom: -100svh; } }
+.world__screen { position: absolute; inset: 0; overflow: hidden; }
+.world__poster img, .world__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.world__video { opacity: 0; transition: opacity 700ms var(--ease-out); }
+.world.has-frame .world__video { opacity: 1; }
+.world__ambient { display: none; }
+/* Lisibilité : haut assombri pour le menu, bas et côté de lecture pour les textes, vignette cinéma. */
+.world__shade {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  will-change: transform, opacity;
-  transition: transform 1400ms var(--ease-io), opacity 900ms var(--ease-out);
-}
-.js .film--scroll .film__stage { transition: none; } /* piloté image par image par GSAP */
-.js .film:not(.is-plain):not(.is-started) .film__stage { transform: scale(1.12); }
-/* Légère marge hors cadre : la parallaxe au pointeur ne découvre jamais les bords. */
-.js .film:not(.is-plain) .film__screen { position: absolute; inset: -1.25%; width: auto; max-height: none; aspect-ratio: auto; }
-.js .film:not(.is-plain) .film__poster { display: block; }
-.js .film:not(.is-plain) .film__video { opacity: 0; transition: opacity 600ms var(--ease-out); }
-.js .film.has-frame:not(.is-plain) .film__video { opacity: 1; }
-
-/* Lisibilité des textes : bas et côté de lecture assombris, haut pour le menu, vignette cinéma. */
-.js .film:not(.is-plain) .film__shade {
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
   background:
-    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.5) 24%, transparent 54%),
-    linear-gradient(to right, rgb(13 20 18 / 0.62) 0%, rgb(13 20 18 / 0.18) 38%, transparent 58%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.62), transparent 20%),
-    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.42));
+    linear-gradient(to top, rgb(13 20 18 / 0.9) 0%, rgb(13 20 18 / 0.45) 26%, transparent 56%),
+    linear-gradient(to right, rgb(13 20 18 / 0.6) 0%, rgb(13 20 18 / 0.15) 40%, transparent 60%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.6), transparent 20%),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.4));
 }
-:root.js[dir='rtl'] .film:not(.is-plain) .film__shade {
+:root[dir='rtl'] .world__shade {
   background:
-    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.5) 24%, transparent 54%),
-    linear-gradient(to left, rgb(13 20 18 / 0.62) 0%, rgb(13 20 18 / 0.18) 38%, transparent 58%),
-    linear-gradient(to bottom, rgb(13 20 18 / 0.62), transparent 20%),
-    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.42));
+    linear-gradient(to top, rgb(13 20 18 / 0.9) 0%, rgb(13 20 18 / 0.45) 26%, transparent 56%),
+    linear-gradient(to left, rgb(13 20 18 / 0.6) 0%, rgb(13 20 18 / 0.15) 40%, transparent 60%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.6), transparent 20%),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.4));
 }
+/* Voile de lecture : posé pendant les passages de lecture ; permanent sans JavaScript. */
+.world__dim { position: absolute; inset: 0; background: var(--ink); opacity: 0.68; }
+.js .world:not(.is-plain) .world__dim { opacity: 0; transition: opacity 900ms var(--ease-out); }
+.js .world.is-reading:not(.is-plain) .world__dim { opacity: 0.62; }
 /* Grain de pellicule : une petite tuile de bruit, calculée une seule fois par le navigateur. */
-.js .film:not(.is-plain) .film__grain {
-  display: block;
+.world__grain {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  opacity: 0.09;
+  opacity: 0.08;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 240px 240px;
 }
-/* Changement de lieu : bref fondu + ligne de balayage (motif « scan » du site). */
-.js .film:not(.is-plain) .film__flash { display: block; position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
-.js .film:not(.is-plain) .film__scan {
-  display: block;
+/* Passage d'une scène à l'autre : bref fondu + ligne de balayage (motif « scan » du site). */
+.world__flash { position: absolute; inset: 0; background: var(--ink); opacity: 0; }
+.world__scan {
   position: absolute;
   inset-block: 0;
   left: 0;
   width: 22%;
   opacity: 0;
-  pointer-events: none;
   background: linear-gradient(to right, transparent 0%, rgb(143 227 178 / 0.08) 70%, rgb(143 227 178 / 0.24) 98.6%, var(--lumen) 99.4%, transparent 100%);
 }
 
-/* ── Textes des lieux : un seul à la fois, entrée « mise au point » ── */
-.js .film:not(.is-plain) .film__captions {
-  position: absolute;
-  z-index: 3;
-  inset-inline: 0;
-  bottom: calc(var(--s-7) + 4.5rem);
+/* ── Les repères, épinglés au-dessus du contenu ── */
+.world__hud { display: none; }
+.js .world:not(.is-plain) .world__hud {
   display: block;
-  max-width: none;
-  padding-block: 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 100vh;
+  margin-bottom: -100vh;
   pointer-events: none;
 }
-.js .film:not(.is-plain) .film__caption {
-  position: absolute;
-  inset-inline-start: var(--gutter);
-  bottom: 0;
-  width: min(40rem, calc(100% - 2 * var(--gutter)));
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 500ms var(--ease-out), visibility 0s linear 500ms;
+@supports (height: 100svh) { .js .world:not(.is-plain) .world__hud { height: 100svh; margin-bottom: -100svh; } }
+/* Le contenu qui remonte s'efface sous le menu au lieu de le croiser. */
+.world__top { position: absolute; inset: 0 0 auto; height: 9rem; background: linear-gradient(to bottom, var(--ink) 0, var(--ink) calc(var(--header-h) - 0.75rem), rgb(13 20 18 / 0.78) calc(var(--header-h) + 0.75rem), transparent 100%); opacity: 0; transition: opacity 600ms var(--ease-out); }
+.world.is-reading .world__top { opacity: 1; }
+.world__progress { position: absolute; inset: auto 0 0; height: 2px; background: rgb(255 255 255 / 0.12); }
+.world__progress span { position: absolute; inset: 0; background: var(--lumen); box-shadow: 0 0 12px rgb(143 227 178 / 0.8); transform: scaleX(0); transform-origin: left; }
+:root[dir='rtl'] .world__progress span { transform-origin: right; }
+.world__rail { display: none; }
+@media (min-width: 1100px) {
+  .world__rail { display: block; position: absolute; top: 50%; inset-inline-end: clamp(0.75rem, 1.6vw, 1.75rem); translate: 0 -50%; pointer-events: auto; }
+  .world__rail ol { display: grid; gap: 0.2rem; justify-items: end; }
+  .world__rail a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.45rem;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgb(255 255 255 / 0.6);
+  }
+  :root[lang='ar'] .world__rail a { text-transform: none; font-size: var(--fs-xs); }
+  .world__rail a::after { content: ''; width: 1.1rem; height: 1px; background: currentColor; transition: width 400ms var(--ease-out), background-color 300ms, box-shadow 300ms; }
+  .world__rail a span { opacity: 0; transform: translateX(0.4rem); transition: opacity 300ms, transform 400ms var(--ease-out); text-shadow: 0 1px 12px rgb(0 0 0 / 0.6); }
+  :root[dir='rtl'] .world__rail a span { transform: translateX(-0.4rem); }
+  .world__rail a:hover, .world__rail a:focus-visible, .world__rail a[aria-current] { color: #fff; }
+  .world__rail a:hover span, .world__rail a:focus-visible span, .world__rail a[aria-current] span { opacity: 1; transform: none; }
+  .world__rail a[aria-current]::after { width: 2.4rem; background: var(--lumen); box-shadow: 0 0 10px rgb(143 227 178 / 0.9); }
 }
-@media (min-width: 1280px) { .js .film:not(.is-plain) .film__caption { inset-inline-start: max(var(--gutter), calc((100vw - 82rem) / 2 + var(--gutter))); } }
-.js .film:not(.is-plain) .film__caption > * { transform: translateY(1.25rem); filter: blur(6px); opacity: 0; transition: transform 900ms var(--ease-out), filter 900ms var(--ease-out), opacity 700ms var(--ease-out); }
-.js .film:not(.is-plain) .film__caption.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
-.js .film:not(.is-plain) .film__caption.is-active > * { transform: none; filter: none; opacity: 1; }
-.js .film:not(.is-plain) .film__caption.is-active > :nth-child(2) { transition-delay: 90ms; }
-.js .film:not(.is-plain) .film__caption.is-active > :nth-child(3) { transition-delay: 180ms; }
-.js .film:not(.is-plain) .film__heading { font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.75rem); line-height: 1; text-shadow: 0 2px 30px rgb(0 0 0 / 0.45); text-wrap: balance; }
-:root.js[lang='ar'] .film:not(.is-plain) .film__heading { line-height: 1.35; }
-.js .film:not(.is-plain) .film__text { margin-top: var(--s-4); color: rgb(238 242 239 / 0.9); text-shadow: 0 1px 16px rgb(0 0 0 / 0.55); }
-
-/* ── Barre de progression : piste, mémoire tampon, repères des lieux (visible une fois entré dans le centre) ── */
-.js .film:not(.is-plain) .film__hud {
-  display: flex;
-  align-items: center;
-  gap: var(--s-5);
+.world__status {
   position: absolute;
-  z-index: 4;
-  inset-inline: var(--gutter);
-  bottom: var(--s-6);
-  padding-inline-end: 10rem; /* place du bouton flottant « Rendez-vous » */
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 600ms var(--ease-out), visibility 0s linear 600ms;
-}
-.js .film.is-ready.is-started:not(.is-plain) .film__hud { opacity: 1; visibility: visible; transition-delay: 0s; }
-.film__hud[hidden] { display: none !important; }
-.film__rail { position: relative; flex: 1; height: 2.75rem; }
-.film__track { position: absolute; inset-inline: 0; top: 50%; height: 2px; translate: 0 -50%; border-radius: 2px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
-.film__buffered, .film__fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; }
-:root[dir='rtl'] .film__buffered, :root[dir='rtl'] .film__fill { transform-origin: right; }
-.film__buffered { background: rgb(255 255 255 / 0.22); transition: transform 400ms linear; }
-.film__fill { background: var(--lumen); box-shadow: 0 0 12px rgb(143 227 178 / 0.8); }
-.film__ticks { position: absolute; inset: 0; }
-.film__ticks li { position: absolute; top: 0; bottom: 0; inset-inline-start: calc(var(--at) * 100%); }
-.film__tick { position: absolute; top: 50%; inset-inline-start: 0; width: 2.75rem; height: 2.75rem; translate: -50% -50%; }
-:root[dir='rtl'] .film__tick { translate: 50% -50%; }
-.film__tick::before {
-  content: '';
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 9px;
-  height: 9px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--ink);
-  border: 1.5px solid rgb(255 255 255 / 0.7);
-  transition: background 300ms, border-color 300ms, box-shadow 300ms, scale 300ms;
-}
-.film__tick.is-done::before { background: rgb(255 255 255 / 0.85); border-color: transparent; }
-.film__tick[aria-current='step']::before { background: var(--lumen); border-color: var(--lumen); box-shadow: 0 0 0 5px rgb(143 227 178 / 0.18), 0 0 14px rgb(143 227 178 / 0.9); scale: 1.2; }
-.film__tick-label {
-  position: absolute;
-  bottom: 100%;
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-family: var(--f-mono);
-  font-size: 0.6875rem;
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.55);
-  opacity: 0;
-  transition: opacity 300ms, color 300ms;
-}
-:root[dir='rtl'] .film__tick-label { translate: 50% 0; }
-:root[lang='ar'] .film__tick-label { text-transform: none; font-size: var(--fs-xs); }
-.film__tick:hover .film__tick-label, .film__tick:focus-visible .film__tick-label, .film__tick[aria-current='step'] .film__tick-label { opacity: 1; color: #fff; }
-.film__ticks li:first-child .film__tick-label { translate: 0 0; inset-inline-start: 50%; margin-inline-start: -0.4rem; }
-
-.film__controls { display: flex; align-items: center; gap: var(--s-3); }
-.film__toggle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: #fff; background: rgb(13 20 18 / 0.45); border: 1px solid rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.film__toggle[hidden] { display: none; }
-.film__toggle.is-paused .icon { display: none; }
-.film__toggle.is-paused::before { content: ''; width: 0; height: 0; margin-inline-start: 3px; border-block: 7px solid transparent; border-inline-start: 11px solid currentColor; }
-.film__skip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  padding: 0.55rem 0.95rem;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-sm);
-  color: #fff;
-  background: rgb(13 20 18 / 0.45);
-  border: 1px solid rgb(255 255 255 / 0.22);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  white-space: nowrap;
-}
-.film__skip:hover, .film__toggle:hover { background: rgb(13 20 18 / 0.7); }
-
-/* ── Chargement / erreur ── */
-.js .film:not(.is-plain) .film__status {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  position: absolute;
-  z-index: 5;
   top: calc(var(--header-h) + var(--s-4));
   inset-inline-start: 50%;
   translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
   max-width: calc(100% - 2 * var(--gutter));
   padding: 0.55rem 1rem;
   border-radius: var(--r-pill);
@@ -243,115 +147,237 @@
   visibility: hidden;
   transition: opacity 300ms, visibility 0s linear 300ms;
 }
-:root.js[dir='rtl'] .film:not(.is-plain) .film__status { translate: 50% 0; }
-.film.is-loading.is-started .film__status { opacity: 1; visibility: visible; transition-delay: 0s; }
-.film__spinner { width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); border-top-color: var(--lumen); animation: spin 900ms linear infinite; }
+:root[dir='rtl'] .world__status { translate: 50% 0; }
+.world.is-loading .world__status { opacity: 1; visibility: visible; transition-delay: 0s; }
+.world__spinner { width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); border-top-color: var(--lumen); animation: spin 900ms linear infinite; }
 
-/* Erreur : version simple, avec l'image d'attente à la place de la vidéo et le message au-dessus des lieux. */
-.film.is-error .film__poster { display: block; }
-.film.is-error .film__video { display: none; }
-.film.is-error .film__status { display: block; max-width: var(--container); margin: 0 auto; padding: var(--s-5) var(--gutter) 0; color: var(--on-ink-2); }
-.film.is-error .film__spinner { display: none; }
+/* ── Le contenu ── */
+.world__flow { position: relative; z-index: 1; }
+.act { position: relative; }
+.world__noscript { display: block; width: min(100% - 2 * var(--gutter), 60rem); margin: var(--s-7) auto 0; border-radius: var(--r-md); }
+.act__pin { position: sticky; top: 0; display: grid; height: 100vh; align-items: end; }
+@supports (height: 100svh) { .act__pin { height: 100svh; } }
 
-/* ── Mode « scroll » : la longueur du parcours ── */
-.film--scroll { height: calc(var(--film-screens, 6) * 100vh); height: calc(var(--film-screens, 6) * 100svh); }
-.js .film.is-ready.is-ending:not(.is-plain) .film__hud, .js .film.is-ending:not(.is-plain) .film__captions { opacity: 0; pointer-events: none; transition: opacity 400ms; }
+/* Acte 0 — l'arrivée : le nom du lieu, une phrase, l'invitation à entrer */
+.js .world:not(.is-plain) .act--arrival { height: 185vh; }
+@supports (height: 100svh) { .js .world:not(.is-plain) .act--arrival { height: 185svh; } }
+.intro { padding-bottom: clamp(3.5rem, 11vh, 7.5rem); }
+.intro__title { display: grid; gap: var(--s-5); }
+.intro__eyebrow { animation: rise 1100ms 500ms var(--ease-out) both; }
+.intro__name {
+  max-width: 12ch;
+  font-size: var(--fs-hero);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 40px rgb(13 20 18 / 0.35);
+  animation: rise-line 1400ms 650ms var(--ease-out) both;
+}
+:root[lang='ar'] .intro__name { letter-spacing: -0.02em; line-height: 0.95; }
+.intro__tagline { margin-top: var(--s-5); font-size: var(--fs-xl); line-height: 1.15; color: rgb(255 255 255 / 0.92); animation: rise 1100ms 950ms var(--ease-out) both; }
+.intro__tagline em { color: #dff7e9; }
+.intro__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-7);
+  font-family: var(--f-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+  animation: rise 1100ms 1500ms var(--ease-out) both;
+}
+:root[lang='ar'] .intro__hint { text-transform: none; font-size: var(--fs-sm); }
+.intro__hint-line { position: relative; width: 1px; height: 2.5rem; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+.intro__hint-line::after { content: ''; position: absolute; inset: 0; background: var(--lumen); animation: scroll-cue 2.2s var(--ease-io) infinite; }
+html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 
-/* ── Mode « play » : un écran, lecteur avec chapitres ── */
-.film--play:not(.is-started) .film__captions { display: none; }
+/* Acte 1 — les lieux : un texte discret par lieu, posé en bas de l'écran tant qu'on s'y trouve */
+.step { display: flex; flex-direction: column; justify-content: flex-end; padding-block: var(--s-7); }
+.js .world:not(.is-plain) .step { min-height: max(92vh, calc(var(--len, 9) * var(--pace, 10) * 1vh)); padding-block: 0; }
+@supports (height: 100svh) { .js .world:not(.is-plain) .step { min-height: max(92svh, calc(var(--len, 9) * var(--pace, 10) * 1svh)); } }
+.step__caption { width: min(31rem, calc(100% - 2 * var(--gutter))); margin-inline-start: var(--edge); }
+.js .world:not(.is-plain) .step__caption {
+  position: sticky;
+  bottom: clamp(2rem, 8vh, 5rem);
+  padding-block: var(--s-4);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity 450ms var(--ease-out), transform 800ms var(--ease-out);
+}
+.js .world:not(.is-plain) .step.is-active .step__caption { opacity: 1; transform: none; pointer-events: auto; }
+.film__index { display: flex; align-items: baseline; gap: var(--s-2); font-family: var(--f-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--lumen); }
+:root[lang='ar'] .film__index { text-transform: none; font-size: var(--fs-sm); }
+.film__total { color: var(--on-ink-2); }
+.film__name { margin-inline-start: var(--s-3); padding-inline-start: var(--s-3); border-inline-start: 1px solid var(--line-ink); color: var(--on-ink); }
+.film__name--solo { margin-inline-start: 0; padding-inline-start: 0; border: 0; color: var(--lumen); }
+.step__title { margin-top: var(--s-3); font-family: var(--f-display); font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem); line-height: 1.05; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 30px rgb(0 0 0 / 0.45); text-wrap: balance; }
+:root[lang='ar'] .step__title { line-height: 1.4; letter-spacing: 0; }
+.step__text { margin-top: var(--s-3); max-width: 42ch; font-size: var(--fs-base); color: rgb(238 242 239 / 0.9); text-shadow: 0 1px 16px rgb(0 0 0 / 0.55); }
+.step__points { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
+.step__points li { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--lumen); }
+:root[lang='ar'] .step__points li { text-transform: none; font-size: var(--fs-xs); }
+.step__tagline { font-family: var(--f-display); font-style: italic; font-size: var(--fs-lg); line-height: 1.2; color: #dff7e9; }
+:root[lang='ar'] .step__tagline { font-style: normal; line-height: 1.5; }
+.step__more { margin-top: var(--s-3); }
+.step__more summary, .step__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.35rem;
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  border-bottom: 1px solid rgb(255 255 255 / 0.35);
+  cursor: pointer;
+  transition: border-color 300ms, color 300ms;
+}
+:root[lang='ar'] .step__more summary, :root[lang='ar'] .step__link { text-transform: none; font-size: var(--fs-xs); }
+.step__more summary { list-style: none; }
+.step__more summary::-webkit-details-marker { display: none; }
+.step__more summary::after { content: '+'; font-size: 0.9rem; line-height: 1; }
+.step__more[open] summary::after { content: '–'; }
+.step__more summary:hover, .step__link:hover { border-color: var(--lumen); color: #dff7e9; }
+.step__sheet { display: grid; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--r-sm); border: 1px solid var(--line); background: rgb(13 20 18 / 0.66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: var(--fs-sm); color: var(--text-2); }
+.step__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
 
-@media (max-width: 959px) {
-  .js .film:not(.is-plain) .film__captions { bottom: calc(var(--s-6) + 4rem); }
-  .js .film:not(.is-plain) .film__hud { bottom: var(--s-5); padding-inline-end: 0; gap: var(--s-3); }
-  .js .film:not(.is-plain) .film__heading { font-size: var(--fs-2xl); }
-  .js .film:not(.is-plain) .film__text { font-size: var(--fs-base); }
-  .film__skip { font-size: var(--fs-xs); }
-  .film__tick-label { display: none; }
-  /* Sur téléphone, le bouton flottant se place au-dessus de la barre de progression. */
-  .has-film .fab { bottom: calc(var(--s-5) + 3.5rem); }
+/* Passages de lecture */
+.panel { padding-block: clamp(5rem, 18vh, 12rem); scroll-margin-top: 0; }
+.panel__sticky { padding-block: 0; }
+.centre__title { margin-top: var(--s-4); font-family: var(--f-display); font-size: var(--fs-2xl); line-height: 1.05; letter-spacing: -0.01em; color: #fff; text-wrap: balance; }
+:root[lang='ar'] .centre__title { line-height: 1.45; letter-spacing: 0; }
+
+/* Acte 2 — le médecin : sa présentation apparaît sur la vidéo de son bureau */
+.doctor { display: grid; gap: var(--s-6); align-items: center; }
+.doctor__figure { width: min(9.5rem, 36vw); }
+.doctor__figure .frame { box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(238 242 239 / 0.16); }
+.doctor__name { margin-top: var(--s-4); font-size: var(--fs-2xl); line-height: 1; color: #fff; }
+:root[lang='ar'] .doctor__name { line-height: 1.35; }
+.doctor__role { margin-top: var(--s-4); font-family: var(--f-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--lumen); }
+:root[lang='ar'] .doctor__role { text-transform: none; font-size: var(--fs-sm); }
+.doctor__body { margin-top: var(--s-4); max-width: 48ch; font-size: var(--fs-base); color: var(--text-2); }
+.doctor__areas { margin-top: var(--s-4); }
+.doctor .actions { margin-top: var(--s-5); }
+@media (min-width: 960px) {
+  .doctor { grid-template-columns: minmax(14rem, 23rem) 1fr; gap: clamp(3rem, 7vw, 7rem); }
+  .doctor__figure { width: 100%; }
+  .doctor__name { font-size: var(--fs-3xl); }
+  .doctor__body { font-size: var(--fs-md); }
+}
+/* Écran assez haut : la présentation reste en place pendant qu'elle se compose (épinglée). */
+@media (min-width: 960px) and (min-height: 620px), (max-width: 959px) and (min-height: 780px) {
+  .js .world:not(.is-plain) .panel--pin { height: 250vh; padding-block: 0; }
+  .js .world:not(.is-plain) .panel--pin .panel__sticky { position: sticky; top: 0; display: grid; align-items: center; min-height: 100vh; padding-block: calc(var(--header-h) + var(--s-3)) var(--s-6); }
+  @supports (height: 100svh) {
+    .js .world:not(.is-plain) .panel--pin { height: 250svh; }
+    .js .world:not(.is-plain) .panel--pin .panel__sticky { min-height: 100svh; }
+  }
 }
 
-/* ── Écran vertical (téléphone, tablette tenue debout) : une vidéo au format paysage ne peut pas remplir l'écran
-   sans perdre les trois quarts de l'image. Elle occupe donc le haut, bord à bord, et se fond dans la page ;
-   les textes viennent dessous, sur un halo de lumière tiré de l'image. ── */
+/* Acte 3 — devant le bâtiment : le centre, ses engagements, les avis */
+.centre { display: grid; gap: clamp(3rem, 8vh, 6rem) clamp(3rem, 7vw, 7rem); }
+.centre__statement { margin-top: var(--s-4); color: #fff; }
+.centre__body { margin-top: var(--s-5); max-width: 54ch; font-size: var(--fs-md); color: var(--text-2); }
+.centre__address { display: flex; gap: var(--s-3); max-width: 54ch; margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-3); }
+.centre__address .icon { flex: none; margin-top: 0.15rem; color: var(--lumen); }
+.world .pillars { margin-top: 0; }
+.world .pillars__n, .world .steps__n, .world .slot .icon, .world .review__more, .world .review__reply-label, .world .info-list .icon { color: var(--lumen); }
+.pledges { display: grid; margin-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+.pledges__item { display: grid; grid-template-columns: 2.75rem 1fr; gap: var(--s-4); padding-block: var(--s-5); border-bottom: 1px solid var(--line); }
+.pledges__n { padding-top: 0.3rem; font-family: var(--f-mono); font-size: var(--fs-xs); color: var(--lumen); }
+.pledges__title { font-family: var(--f-display); font-size: var(--fs-lg); line-height: 1.2; }
+.pledges__item p { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--text-2); }
+@media (min-width: 960px) {
+  .centre { grid-template-columns: 7fr 5fr; align-items: end; }
+  .centre__commit { grid-column: 1 / -1; }
+  .pledges { grid-template-columns: 1fr 1fr; column-gap: clamp(3rem, 7vw, 7rem); }
+}
+.panel--reviews { padding-block: 0; }
+.world .reviews { background: none; padding-block: clamp(3rem, 12vh, 8rem); }
+.world .reviews .section-title { color: #fff; }
+.world .review, .world .reviews__score { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.world .review--skeleton span { background: rgb(255 255 255 / 0.1); animation: none; }
+.world .icon-btn { color: #fff; border-color: var(--line-strong); }
+.world .icon-btn:hover { background: rgb(255 255 255 / 0.1); }
+
+/* Acte 4 — l'accès et le rendez-vous */
+.contact { display: grid; gap: clamp(2.5rem, 6vh, 5rem) clamp(3rem, 6vw, 6rem); }
+.contact__lead { max-width: 46ch; margin-top: var(--s-5); font-size: var(--fs-md); color: var(--text-2); }
+.world .map { width: 100%; aspect-ratio: 4 / 3; border-color: var(--line-strong); background: var(--ink-2); box-shadow: 0 40px 90px -50px rgb(0 0 0 / 0.9); }
+.contact__booking { display: grid; gap: var(--s-7) clamp(3rem, 6vw, 6rem); padding-top: clamp(2.5rem, 6vh, 5rem); border-top: 1px solid var(--line); }
+.world .steps { margin-top: 0; }
+.notice--world { background: rgb(143 227 178 / 0.12); color: #dff7e9; }
+.contact__other { max-width: 46ch; margin-top: var(--s-5); font-size: var(--fs-sm); color: var(--text-3); }
+@media (min-width: 960px) {
+  .contact { grid-template-columns: 1fr 1fr; align-items: center; }
+  .contact__booking { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+/* Acte 5 — la fin, à la tombée du soir */
+/* D'abord le soir tombe (rien à l'écran que l'image), puis le mot de la fin se pose. */
+.js .world:not(.is-plain) .end__dusk { height: 80vh; }
+.js .world:not(.is-plain) .end__stay { height: 180vh; }
+@supports (height: 100svh) {
+  .js .world:not(.is-plain) .end__dusk { height: 80svh; }
+  .js .world:not(.is-plain) .end__stay { height: 180svh; }
+}
+.act--end .act__pin { align-items: center; }
+.end { --logo-dark: #eef3ef; display: grid; justify-items: center; text-align: center; }
+.end__name { margin-top: var(--s-5); font-size: var(--fs-3xl); line-height: 1; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 40px rgb(13 20 18 / 0.5); }
+.end__title { max-width: 24ch; margin-top: var(--s-5); font-family: var(--f-display); font-style: italic; font-size: var(--fs-xl); line-height: 1.2; color: #dff7e9; }
+:root[lang='ar'] .end__title { font-style: normal; line-height: 1.5; }
+.end__text { max-width: 46ch; margin-top: var(--s-4); color: var(--text-2); }
+.end__actions { justify-content: center; }
+.end__replay { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-6); font-size: var(--fs-sm); color: var(--text-3); text-decoration: none; }
+.end__replay:hover { color: #fff; }
+
+/* ── Écran vertical (téléphone, tablette tenue debout) : la vidéo, recadrée à la verticale plan par plan,
+   occupe le haut de l'écran bord à bord et se fond dans la page ; un halo tiré de l'image prolonge le décor. ── */
 @media (max-aspect-ratio: 4 / 5) {
-  .js .film:not(.is-plain) .film__sticky { --film-h: min(calc(100vw * 0.9 + var(--header-h)), 54vh); }
-  .js .film:not(.is-plain) .film__stage { inset: 0 0 auto 0; height: var(--film-h); transform-origin: 50% 0; }
-  .js .film:not(.is-plain) .film__screen { inset: 0; }
-  .js .film:not(.is-plain) .film__shade, :root.js[dir='rtl'] .film:not(.is-plain) .film__shade {
+  .world__screen { inset: 0 0 auto; height: min(133.34vw, 72vh); }
+  @supports (height: 100svh) { .world__screen { height: min(133.34vw, 72svh); } }
+  .world__shade, :root[dir='rtl'] .world__shade {
     background:
-      linear-gradient(to bottom, rgb(13 20 18 / 0.7), transparent 30%),
-      linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.35) 22%, transparent 46%);
+      linear-gradient(to bottom, rgb(13 20 18 / 0.66), transparent 26%),
+      linear-gradient(to top, var(--ink) 0%, rgb(13 20 18 / 0.72) 20%, rgb(13 20 18 / 0.2) 44%, transparent 60%);
   }
-  .js .film:not(.is-plain) .film__ambient {
+  .world__ambient {
     display: block;
     position: absolute;
-    z-index: 0;
-    top: 62%;
+    top: 74%;
     left: 50%;
     width: 30%;
-    height: 20%;
+    height: 16%;
     transform: translate(-50%, -50%) scale(4.6);
     filter: blur(14px) saturate(1.3);
-    opacity: 0.32;
-    pointer-events: none;
+    opacity: 0.3;
   }
-  .js .film:not(.is-plain) .film__captions { top: calc(var(--film-h) - var(--s-4)); bottom: auto; }
-  .js .film:not(.is-plain) .film__caption { top: 0; bottom: auto; }
+  .intro { padding-bottom: clamp(2.5rem, 8vh, 5rem); }
+  .js .world:not(.is-plain) .step__caption { bottom: clamp(1.5rem, 5vh, 3rem); }
+}
+@media (max-width: 719px) {
+  .doctor .actions .btn, .end__actions .btn { flex: 1 1 100%; }
+  .intro__tagline { font-size: var(--fs-lg); }
+}
+
+/* Écran bas (téléphone tenu à l'horizontale) : l'arrivée tient dans la hauteur, sous le menu. */
+@media (max-height: 520px) {
+  .intro { padding-bottom: var(--s-5); }
+  .intro__title { gap: var(--s-3); }
+  .intro__name { font-size: clamp(2.25rem, 15vh, 4rem); }
+  .intro__tagline { margin-top: var(--s-3); font-size: var(--fs-lg); }
+  .intro__hint { margin-top: var(--s-4); }
+  .intro__hint-line { height: 1.5rem; }
+  .panel { padding-block: calc(var(--header-h) + var(--s-4)) var(--s-7); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .film:not(.is-plain) .film__caption > * { filter: none; transform: none; }
-  .js .film:not(.is-plain) .film__stage { transition: none; transform: none !important; }
-  .js .film--play .film__hero .hero__media { transition: none; transform: none !important; }
+  .js .world:not(.is-plain) .step__caption { transform: none; transition: opacity 200ms; }
+  .js .world:not(.is-plain) .world__dim, .world__video, .world__top { transition: none; }
+  .intro__eyebrow, .intro__name, .intro__tagline, .intro__hint, .intro__hint-line::after { animation: none; }
 }
-
-/* ═════════════════════════ FIN DE VISITE : RENDEZ-VOUS ═════════════════════════ */
-.film-end {
-  position: relative;
-  padding-block: clamp(5rem, 4rem + 6vw, 9rem);
-  background: var(--ink);
-  color: var(--on-ink);
-  overflow: clip;
-}
-.film-end::before {
-  content: '';
-  position: absolute;
-  inset: -30% -10% auto;
-  height: 46rem;
-  background: radial-gradient(ellipse 50% 50% at 50% 30%, rgb(143 227 178 / 0.16), transparent 70%);
-  pointer-events: none;
-}
-.film-end__inner { position: relative; display: grid; justify-items: center; text-align: center; }
-.film-end__title { max-width: 18ch; margin-top: var(--s-4); font-size: var(--fs-3xl); color: #fff; }
-.film-end__text { max-width: 50ch; margin-top: var(--s-5); font-size: var(--fs-md); color: var(--on-ink-2); }
-.film-end__actions { display: grid; gap: var(--s-3); width: min(100%, 76rem); margin-top: var(--s-8); }
-.film-end__card {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-5) var(--s-5);
-  border-radius: var(--r-md);
-  text-align: start;
-  color: #fff;
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid var(--line-ink);
-  transition: background 300ms, border-color 300ms, transform 400ms var(--ease-out);
-}
-.film-end__card:hover { background: rgb(255 255 255 / 0.08); border-color: rgb(143 227 178 / 0.4); transform: translateY(-2px); }
-.film-end__card--primary { background: var(--wa); border-color: transparent; box-shadow: 0 20px 50px -20px rgb(31 143 85 / 0.8); }
-.film-end__card--primary:hover { background: #18784a; border-color: transparent; }
-.film-end__icon { --logo-dark: #eef3ef; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; background: rgb(255 255 255 / 0.1); }
-.film-end__label { flex: 1; font-size: var(--fs-md); font-weight: 500; }
-.film-end__arrow { flex: none; opacity: 0.7; }
-.film-end__replay { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-7); font-size: var(--fs-sm); color: var(--on-ink-2); }
-.film-end__replay:hover { color: #fff; }
-@media (min-width: 840px) {
-  .film-end__actions { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
-  .film-end__card { flex-direction: column; align-items: flex-start; min-height: 11rem; }
-  .film-end__label { flex: 1; display: flex; align-items: flex-end; }
-  .film-end__arrow { position: absolute; }
-  .film-end__card { position: relative; }
-  .film-end__arrow { top: var(--s-5); inset-inline-end: var(--s-5); }
-}
-.film-end__card, .film-end__card:hover, .film-end__replay, .film__skip { text-decoration: none; }

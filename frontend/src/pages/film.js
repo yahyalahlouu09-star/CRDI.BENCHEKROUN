@@ -1,128 +1,264 @@
-import { html } from '../lib/html.js';
+import { html, fmt } from '../lib/html.js';
 import { icon, logoMark } from '../lib/icons.js';
-import { photo } from '../lib/photo.js';
+import { photo, photoData } from '../lib/photo.js';
 import { waDirectUrl } from './shared.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
 /**
- * Visite filmée : la vidéo réelle de l'intérieur du centre, pilotée par le défilement (frontend/src/js/film.js).
+ * Page d'accueil : une seule visite du centre, pilotée par le défilement (frontend/src/js/film.js).
  *
- * La section s'ouvre sur l'écran d'accueil du site (photo de l'accueil, titre, boutons) : c'est le premier plan
- * de la visite. Au défilement, cette image s'approche puis s'efface sur la vidéo, qui commence à l'accueil du
- * centre et avance de salle en salle, en plein écran.
+ * La vidéo réelle du centre est le décor, fixe, de toute la page ; le contenu du site défile par-dessus et
+ * commande sa progression. Six actes, dans l'ordre du parcours d'un patient :
+ *   0. l'arrivée à l'accueil (nom du lieu, phrase d'accueil) ;
+ *   1. la visite des salles (un texte discret par lieu ; les examens y sont présentés là où on les voit) ;
+ *   2. le bureau du médecin (sa présentation apparaît par-dessus la vidéo du bureau) ;
+ *   3. la sortie devant le bâtiment : le centre, ses engagements, les avis Google ;
+ *   4. l'accès et le rendez-vous (adresse, carte, téléphone, WhatsApp) ;
+ *   5. la fin, à la tombée du soir.
  *
- * Sans JavaScript, la section reste complète : écran d'accueil, lecteur vidéo classique (métadonnées seules au
- * chargement) et liste des lieux. Avec JavaScript, elle devient un parcours épinglé de `scrollScreens` hauteurs
- * d'écran (GSAP ScrollTrigger), ou un lecteur avec chapitres (animations réduites, appareil trop lent).
+ * Chaque élément `data-seg` couvre un passage de la vidéo (`data-from` → `data-to`, en secondes) : la vidéo
+ * avance pendant que cet élément franchit le bas de l'écran. `data-read` marque les passages de lecture, où
+ * l'image ralentit et s'assombrit pour laisser lire.
+ *
+ * Sans JavaScript, tout le contenu reste lisible, sur l'image d'ouverture de la visite.
  */
-export function film(ctx, hero) {
-  const { d, film: f } = ctx;
+export function film(ctx, parts) {
+  const { d, center, film: f } = ctx;
   const h = d.home;
   const t = h.film;
-  const scenes = f.scenes.map((s, i) => {
+  const at = (id) => {
+    const s = f.scenes.find((x) => x.id === id);
+    if (!s) throw new Error(`Visite filmée : le moment « ${id} » manque dans center.config.js → film.scenes.`);
+    return s.at;
+  };
+  const doctorAt = at('doctor');
+  const buildingAt = at('building');
+  const eveningAt = at('evening');
+
+  // Les lieux de la visite : tout ce qui précède le bureau du médecin.
+  const rooms = f.scenes.filter((s) => s.at < doctorAt);
+  const steps = rooms.map((s, i) => {
     const txt = t.scenes[s.id];
     if (!txt) throw new Error(`Texte manquant : home.film.scenes.${s.id} (${ctx.lang})`);
-    return { ...s, ...txt, n: pad(i + 1) };
+    const from = i === 0 ? f.introUntil : s.at;
+    const to = i + 1 < rooms.length ? rooms[i + 1].at : doctorAt - 0.2;
+    return { ...s, ...txt, from, to, n: pad(i + 1) };
   });
-  const total = pad(scenes.length);
+  const total = pad(steps.length);
 
-  return html`<section class="film" id="visite" data-film data-screens="${f.scrollScreens}" data-mobile-mode="${f.mobile}"
-    data-src="${f.src.url}"${f.srcMobile ? html` data-src-mobile="${f.srcMobile.url}"` : ''}
-    data-scenes="${JSON.stringify(scenes.map(({ id, at, name }) => ({ id, at, name })))}"
-    aria-labelledby="hero-title">
-  <div class="film__sticky" data-film-sticky>
-    <div class="hero film__hero" data-film-hero>
-      ${hero.media}
-      <div class="film__hero-text" data-film-hero-text>
-        ${hero.content}
-        ${hero.foot}
-      </div>
-    </div>
+  // Passages de la vidéo (secondes) pour le médecin, la sortie, la lecture devant le bâtiment et la fin.
+  const T = {
+    arrive: [doctorAt - 0.2, doctorAt + 1.2],
+    doctor: [doctorAt + 1.2, buildingAt - 0.7],
+    exit: [buildingAt - 0.7, buildingAt + 1.3],
+    centre: [buildingAt + 1.3, buildingAt + 2.4],
+    reviews: [buildingAt + 2.4, buildingAt + 3.0],
+    contact: [buildingAt + 3.0, eveningAt - 0.6],
+    dusk: [eveningAt - 0.6, eveningAt + 0.5], //  le soir tombe (fondu de la façade vers la vue du soir)
+    end: [eveningAt + 0.5, f.duration - 0.05],
+  };
+  const seg = ([from, to], read = false) => html`data-seg data-from="${from.toFixed(2)}" data-to="${to.toFixed(2)}"${read ? html` data-read` : ''}`;
 
-    <canvas class="film__ambient" width="32" height="18" aria-hidden="true" data-film-ambient></canvas>
-    <div class="film__stage" id="visite-video" data-film-stage>
-      <div class="film__screen" data-film-screen>
-        ${photo(ctx, f.poster, { sizes: '100vw', cls: 'film__poster', alt: '' })}
-        <video class="film__video" src="${f.src.url}" preload="metadata" muted playsinline controls disablepictureinpicture
-          aria-label="${t.label}" data-film-video></video>
-      </div>
-      <div class="film__shade" aria-hidden="true"></div>
-      <div class="film__grain" aria-hidden="true"></div>
-      <div class="film__flash" aria-hidden="true" data-film-flash></div>
-      <div class="film__scan" aria-hidden="true" data-film-scan></div>
-    </div>
+  /* Les examens sont présentés là où on les voit : fiche de l'appareil dans le texte du lieu. */
+  const EQUIPMENT = { ct: 'ct', mri: 'mri', mammo: 'mammo', ultrasound: 'us' };
+  const stepExtras = (s) => {
+    const item = h.equipment.items.find((it) => it.id === EQUIPMENT[s.id]);
+    if (!item) return '';
+    const exam = center.exams.find((e) => e.id === item.id);
+    return html`<ul class="step__points">${item.points.map((pt) => html`<li>${icon('check', { size: 14 })}<span>${pt}</span></li>`)}</ul>
+          <details class="step__more">
+            <summary>${fmt(h.tour.hotspot, { name: item.name })}</summary>
+            <div class="step__sheet"><p class="step__tagline">${item.tagline}</p><p>${item.text}</p></div>
+          </details>
+          <p class="step__links">
+            ${exam ? html`<a class="step__link" href="${ctx.url({ id: 'exam', exam })}">${h.equipment.more}${icon('arrow', { size: 14, cls: 'icon--flip' })}</a>` : ''}
+            <button class="step__link" type="button" data-book${exam ? html` data-exam="${exam.id}"` : ''}>${exam ? d.exams[exam.id].bookCta : d.common.bookCta}${icon('arrow', { size: 14, cls: 'icon--flip' })}</button>
+          </p>`;
+  };
 
-    <ol class="film__captions" aria-label="${t.chapters}" data-film-captions>
-      ${scenes.map(
-        (s) => html`<li class="film__caption" data-film-caption data-at="${s.at}">
-          <p class="film__index"><span>${s.n}</span><span class="film__total">/ ${total}</span><span class="film__name">${s.name}</span></p>
-          <h2 class="film__heading">${s.title}</h2>
-          <p class="film__text">${s.text}</p>
-        </li>`,
-      )}
-    </ol>
-
-    <div class="film__hud" data-film-hud hidden>
-      <div class="film__rail" role="group" aria-label="${t.progress}">
-        <div class="film__track" aria-hidden="true"><span class="film__buffered" data-film-buffered></span><span class="film__fill" data-film-fill></span></div>
-        <ol class="film__ticks" data-film-ticks></ol>
-      </div>
-      <div class="film__controls">
-        <button class="film__toggle" type="button" data-film-toggle hidden aria-label="${t.pause}">${icon('pause', { size: 18 })}</button>
-        <a class="film__skip" href="#visite-fin">${t.skip}${icon('arrowDown', { size: 16 })}</a>
-      </div>
-    </div>
-
-    <p class="film__status" data-film-status role="status" aria-live="polite"><span class="film__spinner" aria-hidden="true"></span><span data-film-status-text></span></p>
-  </div>
-</section>
-
-${filmEnd(ctx)}`;
-}
-
-/** Fin de la visite : section rendez-vous. */
-function filmEnd(ctx) {
-  const { d } = ctx;
-  const e = d.home.filmEnd;
+  const poster = photoData(ctx, f.poster);
+  const posterTall = f.posterMobile ? photoData(ctx, f.posterMobile) : null;
+  const srcset = (p) => p.variants.map((v) => `${v.url} ${v.w}w`).join(', ');
   const wa = waDirectUrl(ctx);
-  return html`<section class="film-end" id="visite-fin" aria-labelledby="film-end-title">
-  <div class="container film-end__inner">
-    <p class="eyebrow eyebrow--light" data-reveal>${e.eyebrow}</p>
-    <h2 class="display film-end__title" id="film-end-title" data-reveal>${e.title}</h2>
-    <p class="film-end__text" data-reveal>${e.text}</p>
-    <div class="film-end__actions" data-reveal>
-      <button class="film-end__card film-end__card--primary" type="button" data-book>
-        <span class="film-end__icon">${icon('whatsapp', { size: 24 })}</span>
-        <span class="film-end__label">${d.common.bookCta}</span>
-        ${icon('arrow', { size: 18, cls: 'icon--flip film-end__arrow' })}
-      </button>
-      <a class="film-end__card" href="#examens">
-        <span class="film-end__icon">${icon('scan', { size: 24 })}</span>
-        <span class="film-end__label">${e.exams}</span>
-        ${icon('arrow', { size: 18, cls: 'icon--flip film-end__arrow' })}
-      </a>
-      <a class="film-end__card" href="${ctx.url({ id: 'doctor' })}">
-        <span class="film-end__icon">${logoMark({ size: 22 })}</span>
-        <span class="film-end__label">${e.doctor}</span>
-        ${icon('arrow', { size: 18, cls: 'icon--flip film-end__arrow' })}
-      </a>
-      <a class="film-end__card" href="#centre">
-        <span class="film-end__icon">${icon('pin', { size: 24 })}</span>
-        <span class="film-end__label">${e.centre}</span>
-        ${icon('arrowDown', { size: 18, cls: 'film-end__arrow' })}
-      </a>
-      ${
-        wa
-          ? html`<a class="film-end__card" href="${wa}" target="_blank" rel="noopener">
-        <span class="film-end__icon">${icon('chat', { size: 24 })}</span>
-        <span class="film-end__label">${e.whatsapp}</span>
-        ${icon('external', { size: 18, cls: 'film-end__arrow' })}
-      </a>`
-          : ''
-      }
+  const tel = center.phone ? center.phone.replace(/\s+/g, '') : null;
+  const building = h.tour.scenes.building;
+  const acts = [
+    ['#visite', t.scenes.reception.name],
+    ['#examens', d.nav.visit],
+    ['#medecin', d.nav.doctor],
+    ['#centre', h.intro.eyebrow],
+    ['#contact', d.nav.contact],
+    ['#fin', d.nav.book],
+  ];
+
+  return html`<div class="world" id="visite" data-film data-src="${f.src.url}"${f.srcMobile ? html` data-src-mobile="${f.srcMobile.url}"` : ''} data-duration="${f.duration}" data-pace="${f.pace}">
+  <div class="world__stage" aria-hidden="true" data-film-stage>
+    <canvas class="world__ambient" width="32" height="18" data-film-ambient></canvas>
+    <div class="world__screen" data-film-screen>
+      <picture class="world__poster">
+        ${posterTall ? html`<source media="(max-aspect-ratio: 4/5)" srcset="${srcset(posterTall)}" sizes="100vw" width="${posterTall.w}" height="${posterTall.h}">` : ''}
+        <img class="ph--${poster.id}" src="${poster.src}" srcset="${srcset(poster)}" sizes="100vw" width="${poster.w}" height="${poster.h}" alt="" loading="eager" decoding="async" fetchpriority="high">
+      </picture>
+      <video class="world__video" preload="metadata" muted playsinline disablepictureinpicture tabindex="-1" data-film-video></video>
+      <div class="world__shade"></div>
     </div>
-    <a class="film-end__replay" href="#visite">${icon('arrowUp', { size: 16 })}<span>${e.replay}</span></a>
+    <div class="world__dim"></div>
+    <div class="world__grain"></div>
+    <div class="world__flash" data-film-flash></div>
+    <div class="world__scan" data-film-scan></div>
   </div>
-</section>`;
+
+  <div class="world__hud" data-film-hud>
+    <div class="world__top" aria-hidden="true"></div>
+    <nav class="world__rail" aria-label="${t.chapters}">
+      <ol>${acts.map(([href, label]) => html`<li><a href="${href}" data-film-act><span>${label}</span></a></li>`)}</ol>
+    </nav>
+    <div class="world__progress" aria-hidden="true"><span data-film-fill></span></div>
+    <p class="world__status" data-film-status role="status" aria-live="polite"><span class="world__spinner" aria-hidden="true"></span><span data-film-status-text></span></p>
+  </div>
+
+  <div class="world__flow">
+    <section class="act act--arrival" data-act="0" ${seg([0, f.introUntil])} aria-labelledby="hero-title">
+      <div class="act__pin">
+        <div class="container intro" data-film-intro>
+          <h1 class="intro__title" id="hero-title"><span class="eyebrow eyebrow--light intro__eyebrow">${h.hero.eyebrow}</span> <span class="display intro__name">${f.title}</span></h1>
+          <p class="display intro__tagline"><span>${h.hero.title1}</span> <em>${h.hero.title2}</em></p>
+          <p class="intro__hint" aria-hidden="true"><span class="intro__hint-line"></span>${t.scrollHint}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act--tour" data-act="1" aria-label="${d.nav.visit}">
+      <noscript><video class="world__noscript" src="${f.src.url}" controls preload="none" playsinline aria-label="${t.label}"></video></noscript>
+      ${steps.map(
+        (s) => html`<article class="step" data-len="${(s.to - s.from).toFixed(2)}" ${seg([s.from, s.to])}${s.id === 'ct' ? html` id="examens"` : ''}>
+        <div class="step__caption">
+          <p class="film__index"><span>${s.n}</span><span class="film__total">/ ${total}</span><span class="film__name">${s.name}</span></p>
+          <h2 class="step__title">${s.title}</h2>
+          <p class="step__text">${s.text}</p>
+          ${stepExtras(s)}
+        </div>
+      </article>`,
+      )}
+    </section>
+
+    <section class="act act--doctor" data-act="2" aria-labelledby="doctor-title">
+      <div class="step" data-len="${(T.arrive[1] - T.arrive[0]).toFixed(2)}" ${seg(T.arrive)}>
+        <div class="step__caption">
+          <p class="film__index"><span class="film__name film__name--solo">${t.scenes.doctor.name}</span></p>
+          <p class="step__text">${t.scenes.doctor.text}</p>
+        </div>
+      </div>
+      <div class="panel panel--pin" id="medecin" ${seg(T.doctor, true)} data-film-pin>
+        <div class="panel__sticky">
+          <div class="container doctor">
+            <figure class="doctor__figure" data-rise><div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 24vw, 40vw' })}</div></figure>
+            <div class="doctor__text">
+              <p class="eyebrow eyebrow--light" data-rise>${h.doctor.eyebrow}</p>
+              <h2 class="display doctor__name" id="doctor-title" data-rise>${center.doctor.name}</h2>
+              <p class="doctor__role" data-rise>${h.doctor.role} — ${h.doctor.specialty}</p>
+              <p class="doctor__body" data-rise>${h.doctor.text}</p>
+              <ul class="chips doctor__areas" data-rise>${h.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
+              <div class="actions" data-rise>
+                <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
+                <a class="btn btn--glass" href="${ctx.url({ id: 'doctor' })}"><span>${h.doctor.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act--centre" data-act="3" aria-labelledby="intro-title">
+      <div class="step" data-len="${(T.exit[1] - T.exit[0]).toFixed(2)}" ${seg(T.exit)}>
+        <div class="step__caption">
+          <p class="film__index"><span class="film__name film__name--solo">${building.name}</span></p>
+          <h2 class="step__title">${building.title}</h2>
+        </div>
+      </div>
+      <div class="panel" id="centre" ${seg(T.centre, true)}>
+        <div class="container centre">
+          <div class="centre__lead">
+            <p class="eyebrow eyebrow--light" data-reveal>${h.intro.eyebrow}</p>
+            <h2 class="statement centre__statement" id="intro-title" data-reveal>${h.intro.statement}</h2>
+            <p class="centre__body" data-reveal>${h.intro.text}</p>
+            <p class="centre__address" data-reveal>${icon('pin', { size: 18 })}<span>${building.text}</span></p>
+          </div>
+          <ol class="pillars centre__pillars">${h.intro.pillars.map(
+            ([k, v], i) => html`<li class="pillars__item" data-reveal><span class="pillars__n">${pad(i + 1)}</span><h3 class="pillars__title">${k}</h3><p>${v}</p></li>`,
+          )}</ol>
+          <div class="centre__commit">
+            <p class="eyebrow eyebrow--light" data-reveal>${h.commitments.eyebrow}</p>
+            <h2 class="centre__title" data-reveal>${h.commitments.title}</h2>
+            <ol class="pledges">${h.commitments.items.map(
+              ([k, v], i) => html`<li class="pledges__item" data-reveal><span class="pledges__n">${pad(i + 1)}</span><div><h3 class="pledges__title">${k}</h3><p>${v}</p></div></li>`,
+            )}</ol>
+          </div>
+        </div>
+      </div>
+      <div class="panel panel--reviews" ${seg(T.reviews, true)}>${parts.reviews}</div>
+    </section>
+
+    <section class="act act--contact" data-act="4" aria-labelledby="access-title">
+      <div class="panel" id="contact" ${seg(T.contact, true)}>
+        <div class="container contact">
+          <div class="contact__info">
+            <p class="eyebrow eyebrow--light" data-reveal>${h.access.eyebrow}</p>
+            <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
+            <p class="contact__lead" data-reveal>${h.access.text}</p>
+            <ul class="info-list info-list--light" data-reveal>
+              <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${[center.address.street, [center.address.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</span></div></li>
+              <li>${icon('clock')}<div><span class="info-list__k">${h.how.slots}</span><span class="info-list__v">${d.periods.morning.label} ${d.periods.morning.hint} · ${d.periods.afternoon.label} ${d.periods.afternoon.hint}</span></div></li>
+              ${tel ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${tel}" dir="ltr">${center.phone}</a></div></li>` : ''}
+              ${center.email ? html`<li>${icon('mail')}<div><span class="info-list__k">${d.common.email}</span><a class="info-list__v" href="mailto:${center.email}" dir="ltr">${center.email}</a></div></li>` : ''}
+              ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
+            </ul>
+            <div class="actions" data-reveal>
+              ${center.address.mapsUrl ? html`<a class="btn btn--glass" href="${center.address.mapsUrl}" target="_blank" rel="noopener">${icon('pin', { size: 18 })}<span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}
+              ${tel ? html`<a class="btn btn--glass" href="tel:${tel}">${icon('phone', { size: 18 })}<span>${d.common.call}</span> <span dir="ltr">${center.phone}</span></a>` : ''}
+              ${wa ? html`<a class="btn btn--glass" href="${wa}" target="_blank" rel="noopener">${icon('whatsapp', { size: 18 })}<span>WhatsApp</span></a>` : ''}
+              <a class="btn btn--glass" href="${ctx.url({ id: 'contact' })}"><span>${h.access.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+            </div>
+          </div>
+          <div class="contact__map">${parts.map}</div>
+
+          <div class="contact__booking" id="rendez-vous">
+            <div>
+              <p class="eyebrow eyebrow--light" data-reveal>${h.how.eyebrow}</p>
+              <h2 class="centre__title" data-reveal>${h.how.title}</h2>
+              <p class="notice notice--world" data-reveal>${icon('clock', { size: 18 })}<span>${h.how.notice}</span></p>
+              <div class="actions" data-reveal>
+                <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
+              </div>
+              <p class="contact__other" data-reveal>${h.exams.other}</p>
+            </div>
+            <ol class="steps contact__steps">${h.how.steps.map(
+              ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
+            )}</ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act--end" data-act="5" aria-labelledby="end-title">
+      <div class="end__dusk" ${seg(T.dusk)}></div>
+      <div class="end__stay" id="fin" ${seg(T.end)}>
+      <div class="act__pin">
+        <div class="container end" data-film-end>
+          <span class="end__mark" data-rise>${logoMark({ size: 64 })}</span>
+          <p class="display end__name" data-rise>${f.title}</p>
+          <h2 class="end__title" id="end-title" data-rise>${h.filmEnd.title}</h2>
+          <p class="end__text" data-rise>${h.filmEnd.text}</p>
+          <div class="actions end__actions" data-rise>
+            <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
+            ${wa ? html`<a class="btn btn--glass btn--lg" href="${wa}" target="_blank" rel="noopener">${icon('chat', { size: 18 })}<span>${h.filmEnd.whatsapp}</span></a>` : ''}
+          </div>
+          <a class="end__replay" href="#visite" data-rise>${icon('arrowUp', { size: 16 })}<span>${h.filmEnd.replay}</span></a>
+        </div>
+      </div>
+      </div>
+    </section>
+  </div>
+</div>`;
 }
