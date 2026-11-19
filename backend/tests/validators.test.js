@@ -85,7 +85,9 @@ test('politique de mot de passe', () => {
   assert.equal(checkPasswordPolicy('aaaaaaaaaaaaaaa'), 'weak');
   assert.equal(checkPasswordPolicy('password1234'), 'weak');
   assert.equal(checkPasswordPolicy('salma.idrissi2026', { email: 'salma.idrissi@centre.ma' }), 'personal');
-  assert.equal(checkPasswordPolicy('x'.repeat(40) + 'é'.repeat(20)), 'too_long'); // > 72 octets (limite bcrypt)
+  assert.equal(checkPasswordPolicy('x'.repeat(40) + 'é'.repeat(20)), 'weak'); // trop peu de caractères différents
+  assert.equal(checkPasswordPolicy('abcdefghij'.repeat(26)), 'too_long'); // > 256 caractères
+  assert.equal(checkPasswordPolicy('é'.repeat(30) + 'abcdefghijklmnop'), null); // > 72 octets accepté (Argon2id)
   assert.equal(checkPasswordPolicy('trois cafés au soleil de Fès'), null);
 });
 

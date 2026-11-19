@@ -11,3 +11,5 @@ _archive/**/.env
 _archive/
 client/
 .vscode/
+backups/
+*.bkb

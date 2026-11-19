@@ -7,21 +7,26 @@
  */
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'error';
+process.env.MAX_REQUESTS_PER_PHONE_DAY = '100'; // le test envoie plusieurs demandes avec le même numéro
 
 const assert = (await import('node:assert/strict')).default;
 const { randomBytes } = await import('node:crypto');
 const env = (await import('../config/env.js')).default;
 const { connectDb, disconnectDb } = await import('../config/db.js');
 const { initCrypto } = await import('../utils/crypto.js');
+const { initAudit } = await import('../utils/audit.js');
+const { hashPassword } = await import('../utils/password.js');
+const { totpAt, currentStep } = await import('../utils/totp.js');
 const { createApp } = await import('../app.js');
-const bcrypt = (await import('bcrypt')).default;
 const User = (await import('../models/User.js')).default;
 const AppointmentRequest = (await import('../models/AppointmentRequest.js')).default;
 const AuditLog = (await import('../models/AuditLog.js')).default;
 const Prescription = (await import('../models/Prescription.js')).default;
+const Session = (await import('../models/Session.js')).default;
 const { COOKIE_NAME } = await import('../middleware/auth.js');
 
 initCrypto({ encryptionKey: env.DATA_ENCRYPTION_KEY, hashSecret: env.HASH_SECRET });
+initAudit(env.HASH_SECRET);
 await connectDb(env.MONGODB_URI);
 const server = createApp().listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
@@ -68,7 +73,7 @@ let requestId;
 
 console.log(`\nTest de bout en bout — ${BASE}\n`);
 try {
-  await User.create({ email: ADMIN.email, name: ADMIN.name, role: 'admin', passwordHash: await bcrypt.hash(ADMIN.password, 10) });
+  await User.create({ email: ADMIN.email, name: ADMIN.name, role: 'super_admin', passwordHash: await hashPassword(ADMIN.password) });
   created.users.push(ADMIN.email);
 
   console.log('Public');
@@ -138,22 +143,58 @@ try {
     assert.equal(b.status, 401);
     assert.equal(a.json.error, b.json.error);
   });
-  await step('connexion → cookie HttpOnly, SameSite=Strict', async () => {
+  let recoveryCodes = [];
+  await step('connexion super admin → configuration 2FA obligatoire, cookie HttpOnly SameSite=Strict', async () => {
     const r = await call('POST', '/auth/login', { body: { email: ADMIN.email.toUpperCase(), password: ADMIN.password } });
     assert.equal(r.status, 200, JSON.stringify(r.json));
-    assert.ok(r.token, 'cookie de session');
+    assert.equal(r.json.next, 'mfa_setup');
+    assert.equal(r.json.user, undefined, 'pas de profil avant la 2FA');
+    assert.ok(r.token, 'cookie de session en attente');
     assert.match(r.setCookie, /HttpOnly/i);
     assert.match(r.setCookie, /SameSite=Strict/i);
-    assert.equal(r.json.user.role, 'admin');
-    assert.equal(r.json.user.passwordHash, undefined);
-    adminCookie = r.token;
+    assert.equal((await call('GET', '/admin/requests', { cookie: r.token })).json.error, 'mfa_setup_required', 'aucun accès avant la 2FA');
+    const setup = await call('GET', '/auth/mfa/setup', { cookie: r.token });
+    assert.equal(setup.status, 200);
+    assert.match(setup.json.uri, /^otpauth:\/\/totp\//);
+    assert.match(setup.json.qr, /^data:image\/png;base64,/);
+    assert.equal((await call('POST', '/auth/mfa/enable', { cookie: r.token, body: { code: '000000' } })).status, 400);
+    const en = await call('POST', '/auth/mfa/enable', { cookie: r.token, body: { code: totpAt(setup.json.secret, currentStep()) } });
+    assert.equal(en.status, 200, JSON.stringify(en.json));
+    assert.equal(en.json.user.role, 'super_admin');
+    assert.equal(en.json.user.mfaEnabled, true);
+    assert.equal(en.json.user.passwordHash, undefined);
+    assert.equal(en.json.recoveryCodes.length, 10);
+    assert.ok(en.token && en.token !== r.token, 'nouvel identifiant de session (anti-fixation)');
+    assert.equal((await call('GET', '/auth/me', { cookie: r.token })).status, 401, 'ancienne session détruite');
+    recoveryCodes = en.json.recoveryCodes;
+    adminCookie = en.token;
+    const u = await User.findOne({ email: ADMIN.email }).select('+passwordHash +mfaSecretEnc').lean();
+    assert.match(u.passwordHash, /^\$argon2id\$/);
+    assert.ok(u.mfaSecretEnc.startsWith('v1.'), 'secret TOTP chiffré');
   });
-  await step('jeton falsifié → 401', async () => {
-    const [h, p] = adminCookie.split('.');
-    const forged = `${h}.${p}.${Buffer.from('signature-bidon').toString('base64url')}`;
-    assert.equal((await call('GET', '/auth/me', { cookie: forged })).status, 401);
-    const noneAlg = `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${p}.`;
-    assert.equal((await call('GET', '/auth/me', { cookie: noneAlg })).status, 401);
+  await step('connexion suivante : code 2FA exigé, code de secours à usage unique', async () => {
+    const r = await call('POST', '/auth/login', { body: { email: ADMIN.email, password: ADMIN.password } });
+    assert.equal(r.json.next, 'mfa');
+    assert.equal((await call('GET', '/admin/stats', { cookie: r.token })).json.error, 'mfa_required');
+    assert.equal((await call('POST', '/auth/mfa/verify', { cookie: r.token, body: { code: '123456' } })).json.error, 'mfa_invalid');
+    const ok = await call('POST', '/auth/mfa/verify', { cookie: r.token, body: { recoveryCode: recoveryCodes[0] } });
+    assert.equal(ok.status, 200, JSON.stringify(ok.json));
+    assert.equal(ok.json.recoveryCodesLeft, 9);
+    const again = await call('POST', '/auth/login', { body: { email: ADMIN.email, password: ADMIN.password } });
+    assert.equal((await call('POST', '/auth/mfa/verify', { cookie: again.token, body: { recoveryCode: recoveryCodes[0] } })).json.error, 'mfa_invalid', 'code de secours déjà utilisé');
+    // Vol de cookie : rejoué depuis un autre navigateur → session détruite.
+    assert.equal((await call('GET', '/auth/me', { cookie: ok.token, headers: { 'User-Agent': 'Navigateur-attaquant/1.0' } })).status, 401);
+    assert.equal((await call('GET', '/auth/me', { cookie: ok.token })).status, 401, 'la session volée est fermée pour tous');
+  });
+  await step('cookie inventé ou mal formé → 401', async () => {
+    assert.equal((await call('GET', '/auth/me', { cookie: 'A'.repeat(43) })).status, 401);
+    assert.equal((await call('GET', '/auth/me', { cookie: 'eyJhbGciOiJub25lIn0.e30.' })).status, 401);
+  });
+  await step('sessions : liste et fermeture limitée à ses propres sessions', async () => {
+    const r = await call('GET', '/auth/sessions', { cookie: adminCookie });
+    assert.equal(r.status, 200);
+    assert.ok(r.json.items.some((s) => s.current));
+    assert.equal((await call('DELETE', '/auth/sessions/000000000000000000000000', { cookie: adminCookie })).status, 404);
   });
 
   console.log('Administration');
@@ -201,18 +242,23 @@ try {
   await step('journal d’audit alimenté', async () => {
     const r = await call('GET', '/admin/audit', { cookie: adminCookie });
     assert.ok(r.json.items.some((a) => a.action === 'request_status' && a.target === created.refs[0]));
-    assert.ok(r.json.items.some((a) => a.action === 'login' && a.actor === ADMIN.email));
+    assert.ok(r.json.items.some((a) => a.action === 'mfa_enabled' && a.actor === ADMIN.email));
+  });
+  await step('journal d’audit : chaîne d’intégrité valide', async () => {
+    const r = await call('GET', '/admin/audit/verify', { cookie: adminCookie });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.ok, true, JSON.stringify(r.json));
   });
 
   console.log('Comptes & permissions');
   await step('création d’un compte secrétariat (mot de passe faible refusé)', async () => {
-    const weak = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: STAFF.name, role: 'staff', password: 'court' } });
+    const weak = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: STAFF.name, role: 'secretary', password: 'court' } });
     assert.equal(weak.status, 400);
-    const r = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: STAFF.name, role: 'staff', password: STAFF.temp } });
+    const r = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: STAFF.name, role: 'secretary', password: STAFF.temp } });
     assert.equal(r.status, 201, JSON.stringify(r.json));
     assert.equal(r.json.item.mustChangePassword, true);
     created.users.push(STAFF.email);
-    const dup = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: 'Xavier', role: 'staff', password: STAFF.temp } });
+    const dup = await call('POST', '/admin/users', { cookie: adminCookie, body: { email: STAFF.email, name: 'Xavier', role: 'secretary', password: STAFF.temp } });
     assert.equal(dup.status, 409);
   });
   await step('mot de passe temporaire : changement obligatoire avant tout accès', async () => {
@@ -226,6 +272,9 @@ try {
     assert.equal((await call('GET', '/admin/requests', { cookie: staffCookie })).status, 200);
   });
   await step('secrétariat : pas d’accès aux comptes, au journal, ni à la suppression', async () => {
+    assert.equal((await call('GET', '/admin/requests/' + requestId + '/prescription', { cookie: staffCookie })).status, 404, 'lecture autorisée (aucune ordonnance ici)');
+    assert.equal((await call('GET', '/admin/audit/verify', { cookie: staffCookie })).status, 403);
+    assert.equal((await call('DELETE', `/admin/requests/${requestId}/prescription`, { cookie: staffCookie })).status, 403);
     assert.equal((await call('GET', '/admin/users', { cookie: staffCookie })).status, 403);
     assert.equal((await call('GET', '/admin/audit', { cookie: staffCookie })).status, 403);
     assert.equal((await call('DELETE', `/admin/requests/${requestId}`, { cookie: staffCookie })).status, 403);
@@ -251,7 +300,7 @@ try {
   });
   await step('un admin ne peut pas se retirer ses propres droits', async () => {
     const me = await User.findOne({ email: ADMIN.email });
-    const r = await call('PATCH', `/admin/users/${me._id}`, { cookie: adminCookie, body: { role: 'staff' } });
+    const r = await call('PATCH', `/admin/users/${me._id}`, { cookie: adminCookie, body: { role: 'secretary' } });
     assert.equal(r.status, 400);
   });
   console.log('Ordonnance');
@@ -344,13 +393,9 @@ try {
   const reqIds = (await AppointmentRequest.collection.find({ ref: { $in: created.refs } }, { projection: { _id: 1 } }).toArray()).map((d) => d._id);
   await Prescription.collection.deleteMany({ request: { $in: reqIds } });
   await AppointmentRequest.collection.deleteMany({ ref: { $in: created.refs } });
-  await AuditLog.collection.deleteMany({
-    $or: [
-      { actorEmail: { $in: created.users } },
-      { target: { $in: [...created.refs, ...users.map((u) => u._id.toString())] } },
-      { 'meta.email': { $regex: `^(e2e-[a-z]+|inconnu)-${tag}@` } },
-    ],
-  });
+  // Le journal d'audit n'est PAS nettoyé : il est chaîné (inviolable) et toute suppression au milieu serait
+  // signalée comme une altération. Les entrées de test (comptes @test.invalid) expirent avec le journal (1 an).
+  await Session.collection.deleteMany({ user: { $in: users.map((u) => u._id) } });
   await User.collection.deleteMany({ email: { $in: created.users } });
   server.close();
   await disconnectDb();

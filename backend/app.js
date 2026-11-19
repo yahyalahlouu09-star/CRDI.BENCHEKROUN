@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import env from './config/env.js';
 import api from './routes/api.js';
-import { securityHeaders } from './middleware/security.js';
+import { allowedMethods, rejectMalformed, securityHeaders } from './middleware/security.js';
 import { errorHandler } from './middleware/error.js';
 
 export const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
@@ -25,6 +25,7 @@ export function createApp() {
   app.set('trust proxy', env.TRUST_PROXY);
   app.set('query parser', 'simple');
 
+  app.use(rejectMalformed, allowedMethods);
   app.use(securityHeaders());
   app.use(cookieParser());
   app.use('/api', express.json({ limit: '10kb', strict: true }), api);

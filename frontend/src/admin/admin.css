@@ -228,3 +228,15 @@ a.tile:hover { box-shadow: var(--shadow-2); }
 .glist__item span { display: grid; gap: 0.15rem; }
 .glist__form .btn { justify-self: start; margin-top: 0.25rem; }
 .gcard .check { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+
+/* ── Sécurité : double authentification, codes de secours, sessions ── */
+.qr { display: block; width: 220px; height: 220px; margin: 0 auto; border-radius: var(--r-sm); background: #fff; padding: 6px; border: 1px solid var(--line); image-rendering: pixelated; }
+.secret { text-align: center; font-size: 0.95rem; padding: 0.6rem; border-radius: var(--r-sm); background: var(--paper); border: 1px dashed var(--line); user-select: all; overflow-wrap: anywhere; }
+.codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1.5rem; margin: 0; padding: 0.9rem 1rem 0.9rem 2.2rem; border-radius: var(--r-sm); background: var(--paper); border: 1px solid var(--line); font-size: 0.95rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; }
+.sessions { list-style: none; margin: 0 0 var(--s-4); padding: 0; border-top: 1px solid var(--line); }
+.sessions__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.sessions__row .badge { margin-inline-start: 0.5rem; }
+.sessions__row p { margin: 0.2rem 0 0; }
+.panel--narrow + .panel--narrow { margin-top: var(--s-4); }

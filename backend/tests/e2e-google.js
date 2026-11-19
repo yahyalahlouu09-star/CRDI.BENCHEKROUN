@@ -78,10 +78,13 @@ Object.assign(process.env, {
 });
 
 /* ── Application ── */
+// Ce test porte sur l'intégration Google : la double authentification (testée dans e2e.js) n'y est pas exigée.
+process.env.MFA_REQUIRED_ROLES = 'super_admin';
 const assert = (await import('node:assert/strict')).default;
 const env = (await import('../config/env.js')).default;
 const { connectDb, disconnectDb } = await import('../config/db.js');
 const { initCrypto } = await import('../utils/crypto.js');
+const { initAudit } = await import('../utils/audit.js');
 const { createApp } = await import('../app.js');
 const bcrypt = (await import('bcrypt')).default;
 const User = (await import('../models/User.js')).default;
@@ -91,6 +94,7 @@ const ReviewCache = (await import('../models/ReviewCache.js')).default;
 const { COOKIE_NAME } = await import('../middleware/auth.js');
 
 initCrypto({ encryptionKey: env.DATA_ENCRYPTION_KEY, hashSecret: env.HASH_SECRET });
+initAudit(env.HASH_SECRET);
 await connectDb(env.MONGODB_URI);
 
 // Sauvegarde des réglages / copies existants (base de développement) : restaurés à la fin.
@@ -137,7 +141,7 @@ const waitIdle = () => new Promise((r) => setTimeout(r, 300));
 console.log(`\nAvis Google — test de bout en bout (simulateur Google : ${G})\n`);
 try {
   await User.create({ email: ADMIN.email, name: 'E2E Admin', role: 'admin', passwordHash: await bcrypt.hash(ADMIN.password, 10) });
-  await User.create({ email: STAFF.email, name: 'E2E Staff', role: 'staff', passwordHash: await bcrypt.hash(STAFF.password, 10) });
+  await User.create({ email: STAFF.email, name: 'E2E Staff', role: 'secretary', passwordHash: await bcrypt.hash(STAFF.password, 10) });
   const admin = (await call('POST', '/auth/login', { body: ADMIN })).token;
   const staff = (await call('POST', '/auth/login', { body: STAFF })).token;
 
@@ -245,7 +249,7 @@ try {
   });
 } finally {
   const users = await User.collection.find({ email: { $in: [ADMIN.email, STAFF.email] } }, { projection: { _id: 1 } }).toArray();
-  await AuditLog.collection.deleteMany({ $or: [{ actorEmail: { $in: [ADMIN.email, STAFF.email] } }, { action: 'google_connected', actor: null }, { target: { $in: users.map((u) => u._id.toString()) } }] });
+  // Journal d'audit chaîné : jamais nettoyé (une suppression serait signalée comme une altération).
   await User.collection.deleteMany({ email: { $in: [ADMIN.email, STAFF.email] } });
   await GoogleSettings.collection.deleteMany({});
   await ReviewCache.collection.deleteMany({});

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler as h } from '../utils/httpError.js';
-import { requireRole } from '../middleware/auth.js';
+import { requirePermission } from '../middleware/auth.js';
 import { syncLimiter } from '../middleware/rateLimit.js';
 import {
   googleConnect,
@@ -20,9 +20,9 @@ publicReviews.get('/reviews', h(listReviews));
 publicReviews.get('/reviews/summary', h(reviewsSummary));
 publicReviews.get('/google/oauth/callback', h(oauthCallback));
 
-/** Administration : réservée aux administrateurs (montée derrière requireAuth). */
+/** Administration : permission google:manage (montée derrière requireAuth). */
 export const adminGoogle = Router();
-adminGoogle.use(requireRole('admin'));
+adminGoogle.use(requirePermission('google:manage'));
 adminGoogle.get('/google', h(googleStatus));
 adminGoogle.get('/google/connect', h(googleConnect));
 adminGoogle.get('/google/locations', h(googleLocations));

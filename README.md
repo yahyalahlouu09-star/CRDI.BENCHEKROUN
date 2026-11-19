@@ -9,9 +9,9 @@ d'administration sécurisé pour le secrétariat.
 | Site public | HTML statique généré, CSS, JavaScript natif (aucun framework, aucune dépendance côté navigateur) |
 | API | Node.js ≥ 20.12, Express 5, REST |
 | Données | MongoDB 8 (Docker, authentification obligatoire), Mongoose |
-| Sécurité | JWT en cookie HttpOnly, bcrypt, Helmet (CSP stricte), limitation de débit, chiffrement AES-256-GCM |
+| Sécurité | sessions serveur en cookie HttpOnly, Argon2id, double authentification TOTP, RBAC 4 rôles, Helmet (CSP stricte), limitation de débit, chiffrement AES-256-GCM, antivirus ClamAV, audit chaîné — voir **[SECURITY.md](SECURITY.md)** |
 
-Dépendances serveur : `express`, `mongoose`, `helmet`, `bcrypt`, `jsonwebtoken`, `express-rate-limit`, `cookie-parser`.
+Dépendances serveur : `express`, `mongoose`, `helmet`, `argon2`, `bcrypt` (lecture des anciens hachages), `qrcode`, `express-rate-limit`, `cookie-parser`, `sharp`.
 Outil de build : `sharp` (optimisation des photos). Tests : `node --test`, intégré à Node.
 
 ---
@@ -46,7 +46,7 @@ Générer les secrets de `.env` :
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # DATA_ENCRYPTION_KEY
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))" # HASH_SECRET, JWT_SECRET
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))" # HASH_SECRET
 ```
 
 > ⚠️ **`DATA_ENCRYPTION_KEY` chiffre les données patients.** La perdre rend les demandes illisibles.
@@ -128,14 +128,22 @@ _archive/                 ancienne version (React / PHP), conservée pour réfé
 | DELETE | `/api/admin/requests/:id` | administrateur |
 | GET · POST · PATCH | `/api/admin/users[/:id]`, `POST /api/admin/users/:id/password` | administrateur |
 | GET | `/api/admin/audit` | administrateur |
+| POST | `/api/auth/mfa/verify` · `/enable` · `/disable` · `/recovery-codes`, GET `/api/auth/mfa/setup` | double authentification |
+| GET · DELETE | `/api/auth/sessions[/:id]`, POST `/api/auth/logout-all` | ses propres sessions |
+| DELETE | `/api/admin/users/:id/mfa`, POST `/api/admin/users/:id/sessions/revoke` | gestion des comptes |
+| GET | `/api/admin/audit/verify` | super administrateur |
+| GET | `/api/admin/quarantine` | administrateur |
 
 ---
 
 ## Administration
 
-- **Rôles** :
-  - `admin` : tout ;
-  - `staff` (secrétariat) : demandes et tableau de bord, sans gestion des comptes, sans journal, sans suppression.
+- **Rôles** (détail des droits : [SECURITY.md](SECURITY.md) § 2, définis dans `backend/config/roles.js`) :
+  - `super_admin` : tout, y compris les comptes administrateurs et la vérification du journal ;
+  - `admin` : demandes, ordonnances, suppressions, comptes Médecin/Secrétariat, journal, avis Google ;
+  - `doctor` : demandes et ordonnances (lecture), statut et note interne ;
+  - `secretary` : demandes (statut, note), lecture des ordonnances ; ni comptes, ni journal, ni suppression.
+- **Double authentification** (application TOTP) obligatoire pour les rôles de `MFA_REQUIRED_ROLES`, configurée à la première connexion.
 - **Fonctions** :
   - tableau de bord ;
   - recherche (nom, téléphone, référence) et filtres ;
@@ -146,7 +154,8 @@ _archive/                 ancienne version (React / PHP), conservée pour réfé
 - **Nouveau compte** : l'administrateur génère un mot de passe temporaire et le transmet de vive voix. Il doit être changé à la première connexion.
 - **Mot de passe oublié** (pas d'e-mail) :
   - un administrateur le réinitialise depuis « Comptes » ;
-  - pour un administrateur bloqué, sur le serveur : `npm run admin:reset -- email@exemple.ma`.
+  - pour un administrateur bloqué, sur le serveur : `npm run admin:reset -- email@exemple.ma` ;
+  - téléphone de double authentification perdu : « Réinitialiser la 2FA » dans « Comptes », ou `npm run admin:mfa-reset -- email@exemple.ma`.
 
 ---
 
@@ -160,15 +169,15 @@ _archive/                 ancienne version (React / PHP), conservée pour réfé
   - La recherche par téléphone passe par une empreinte HMAC.
   - Les adresses IP ne sont conservées que sous forme d'empreinte.
 - **Rétention** : les demandes sont supprimées automatiquement par MongoDB (index TTL) après `retentionDays` jours. Le journal d'audit est conservé 1 an.
-- **Données minimales** : aucun document médical n'est téléversé sur le site. Le patient peut envoyer son ordonnance dans la conversation WhatsApp.
+- **Ordonnances** : contrôle du format réel, antivirus ClamAV, réencodage des images, contenu chiffré en base, aucune URL publique, chaque accès journalisé (détails : [SECURITY.md](SECURITY.md) § 5).
 - **Authentification** :
-  - JWT signé en HS256, dans un cookie `HttpOnly`, `SameSite=Strict`, `Secure` et préfixé `__Host-` en production ;
-  - durée limitée (`SESSION_HOURS`).
-  - L'état du compte est vérifié en base à chaque requête : la déconnexion, la désactivation ou le changement de mot de passe révoquent immédiatement les jetons.
+  - sessions stockées côté serveur (identifiant aléatoire de 256 bits dans un cookie `HttpOnly`, `SameSite=Strict`, `Secure` et préfixé `__Host-` en production) ;
+  - déconnexion après inactivité (`SESSION_IDLE_MINUTES`) et durée maximale (`SESSION_HOURS`) ; déconnexion réelle côté serveur, liste et fermeture des sessions ;
+  - double authentification TOTP + codes de secours.
 - **Mots de passe** :
-  - hachés en bcrypt (coût 12) ;
+  - hachés en Argon2id (anciens hachages bcrypt convertis à la connexion) ;
   - 12 caractères minimum, mots de passe courants refusés, ni nom ni e-mail ;
-  - verrouillage 15 min après 5 échecs ;
+  - verrouillage progressif après 5 échecs (15 min → 24 h) ;
   - réponse identique que l'e-mail existe ou non.
 - **CSRF** : trois protections combinées :
   - cookie `SameSite=Strict` ;
@@ -345,7 +354,6 @@ l'administration sur une seule adresse HTTPS.
    MONGODB_URI=mongodb+srv://…
    DATA_ENCRYPTION_KEY=…
    HASH_SECRET=…   # copié depuis Render → Environment
-   JWT_SECRET=…    # copié depuis Render → Environment
    ENV
    node --env-file=.env.render backend/scripts/admin.js create email@exemple.ma "Nom"
    rm .env.render

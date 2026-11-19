@@ -65,6 +65,11 @@ export function validator(input) {
       out[field] = v;
       return v;
     },
+    /** Rejette toute propriété non prévue (mass assignment, champs parasites). */
+    only(allowed) {
+      for (const k of Object.keys(body)) if (!allowed.includes(k)) api.fail(k.slice(0, 40), 'unexpected');
+      return api;
+    },
     done() {
       if (Object.keys(errors).length) throw new HttpError(400, 'validation', errors);
       return out;

@@ -32,8 +32,16 @@ services:
         sync: false
       - key: HASH_SECRET
         generateValue: true
-      - key: JWT_SECRET
-        generateValue: true
+      # Double authentification obligatoire pour ces rôles.
+      - key: MFA_REQUIRED_ROLES
+        value: super_admin,admin,doctor,secretary
+      # Antivirus : service ClamAV privé (Render « Private Service », image clamav/clamav) — voir SECURITY.md.
+      - key: CLAMAV_HOST
+        sync: false
+      - key: CLAMAV_REQUIRED
+        value: "true"
+      - key: ALERT_WEBHOOK_URL
+        sync: false
       # Avis Google (facultatif) : voir README → « Avis Google ».
       - key: GOOGLE_CLIENT_ID
         sync: false

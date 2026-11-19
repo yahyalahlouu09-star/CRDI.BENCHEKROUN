@@ -81,6 +81,49 @@ function t(path, vars) {
 const examName = (id) => CFG.exams[id]?.[lang] ?? CFG.exams[id]?.fr ?? id;
 const fmtDate = (d, opts = { dateStyle: 'medium', timeStyle: 'short' }) => (d ? new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: TZ }).format(new Date(d)) : '—');
 
+/* Traductions : sécurité (rôles, double authentification, sessions). Fusionnées dans I18N ci-dessus. */
+const I18N_SECURITY = {
+  fr: {
+    roles: { super_admin: 'Super administrateur', admin: 'Administrateur', doctor: 'Médecin', secretary: 'Secrétariat', staff: 'Secrétariat' },
+    mfa: {
+      title: 'Double authentification', lead: 'Saisissez le code à 6 chiffres affiché par votre application d’authentification.', code: 'Code à 6 chiffres', verify: 'Valider', useRecovery: 'Utiliser un code de secours', useApp: 'Utiliser l’application', recovery: 'Code de secours', back: 'Retour à la connexion',
+      setupTitle: 'Configurer la double authentification', setupLead: 'Obligatoire pour votre rôle : votre compte donne accès à des données de santé.', step1: '1. Installez une application d’authentification (Google Authenticator, Microsoft Authenticator, 2FAS…).', step2: '2. Scannez ce QR code avec l’application, ou saisissez la clé ci-dessous.', step3: '3. Saisissez le code à 6 chiffres affiché par l’application.', key: 'Clé de configuration', enable: 'Activer',
+      codesTitle: 'Vos codes de secours', codesLead: 'Chaque code ne sert qu’une fois. Conservez-les hors de votre téléphone (papier rangé, coffre-fort de mots de passe). Ils ne seront plus jamais affichés.', copy: 'Copier', download: 'Télécharger (.txt)', saved: 'J’ai conservé ces codes en lieu sûr', continue: 'Continuer',
+      status: 'État', on: 'Activée', off: 'Désactivée', required: 'obligatoire pour votre rôle', activate: 'Activer la double authentification', regenerate: 'Nouveaux codes de secours', disable: 'Désactiver', password: 'Mot de passe', confirmDisable: 'Désactiver la double authentification ?', fewCodes: 'Il vous reste {n} code(s) de secours : pensez à en générer de nouveaux.',
+    },
+    sec: { sessions: 'Sessions ouvertes', current: 'cet appareil', since: 'ouverte le {date}', lastSeen: 'dernière activité {date}', revoke: 'Fermer', logoutAll: 'Se déconnecter de tous les appareils', confirmLogoutAll: 'Fermer toutes vos sessions, y compris celle-ci ?', none: 'Aucune autre session.', mfaReset: 'Réinitialiser la 2FA', confirmMfaReset: 'Effacer la double authentification de {name} ? Il devra la reconfigurer à sa prochaine connexion (téléphone perdu).', revokeSessions: 'Déconnecter partout', mfaOn: '2FA', mfaOff: 'Sans 2FA', verify: 'Vérifier l’intégrité', verifyOk: 'Journal intact : {n} entrées vérifiées.', verifyKo: 'ALERTE : journal altéré à partir de l’entrée n° {seq} ({reason}).' },
+    actions: { login_password_ok: 'Mot de passe correct (2FA en attente)', login_recovery_code: 'Connexion avec un code de secours', mfa_failed: 'Code 2FA incorrect', mfa_locked: 'Trop de codes 2FA incorrects', mfa_enabled: 'Double authentification activée', mfa_disabled: 'Double authentification désactivée', mfa_recovery_regenerated: 'Codes de secours régénérés', logout_all: 'Déconnexion de tous les appareils', session_revoked: 'Session fermée', session_hijack_suspected: 'Vol de session suspecté', password_change_failed: 'Échec de changement de mot de passe', user_mfa_reset: '2FA réinitialisée', user_sessions_revoked: 'Sessions fermées par un administrateur', super_admin_created: 'Super administrateur créé', file_quarantined: 'Fichier mis en quarantaine (antivirus)', audit_verified: 'Journal vérifié', audit_chain_broken: 'Journal altéré détecté' },
+    errors: { mfa_invalid: 'Code incorrect ou déjà utilisé.', mfa_too_many: 'Trop de codes incorrects : reconnectez-vous.', mfa_required: 'Double authentification requise.', session_idle: 'Session fermée après une période d’inactivité : reconnectez-vous.', mfa_required_for_role: 'La double authentification est obligatoire pour votre rôle.', use_account_page: 'Utilisez la page « Mon compte » pour votre propre compte.', unexpected: 'Champ non autorisé.', last_admin: 'Impossible : il doit rester au moins un super administrateur actif.' },
+  },
+  en: {
+    roles: { super_admin: 'Super administrator', admin: 'Administrator', doctor: 'Doctor', secretary: 'Front desk', staff: 'Front desk' },
+    mfa: {
+      title: 'Two-step verification', lead: 'Enter the 6-digit code shown in your authenticator app.', code: '6-digit code', verify: 'Verify', useRecovery: 'Use a recovery code', useApp: 'Use the app', recovery: 'Recovery code', back: 'Back to sign-in',
+      setupTitle: 'Set up two-step verification', setupLead: 'Required for your role: your account gives access to health data.', step1: '1. Install an authenticator app (Google Authenticator, Microsoft Authenticator, 2FAS…).', step2: '2. Scan this QR code with the app, or type the key below.', step3: '3. Enter the 6-digit code shown by the app.', key: 'Setup key', enable: 'Enable',
+      codesTitle: 'Your recovery codes', codesLead: 'Each code works once. Keep them away from your phone (stored paper, password manager). They will never be shown again.', copy: 'Copy', download: 'Download (.txt)', saved: 'I have stored these codes safely', continue: 'Continue',
+      status: 'Status', on: 'On', off: 'Off', required: 'required for your role', activate: 'Turn on two-step verification', regenerate: 'New recovery codes', disable: 'Turn off', password: 'Password', confirmDisable: 'Turn off two-step verification?', fewCodes: 'You have {n} recovery code(s) left: generate new ones.',
+    },
+    sec: { sessions: 'Open sessions', current: 'this device', since: 'opened {date}', lastSeen: 'last active {date}', revoke: 'Close', logoutAll: 'Sign out of all devices', confirmLogoutAll: 'Close all your sessions, including this one?', none: 'No other session.', mfaReset: 'Reset 2FA', confirmMfaReset: 'Clear two-step verification for {name}? They will set it up again at next sign-in (lost phone).', revokeSessions: 'Sign out everywhere', mfaOn: '2FA', mfaOff: 'No 2FA', verify: 'Check integrity', verifyOk: 'Log intact: {n} entries verified.', verifyKo: 'ALERT: log altered from entry #{seq} ({reason}).' },
+    actions: { login_password_ok: 'Password OK (2FA pending)', login_recovery_code: 'Signed in with a recovery code', mfa_failed: 'Wrong 2FA code', mfa_locked: 'Too many wrong 2FA codes', mfa_enabled: 'Two-step verification on', mfa_disabled: 'Two-step verification off', mfa_recovery_regenerated: 'Recovery codes regenerated', logout_all: 'Signed out of all devices', session_revoked: 'Session closed', session_hijack_suspected: 'Suspected session theft', password_change_failed: 'Failed password change', user_mfa_reset: '2FA reset', user_sessions_revoked: 'Sessions closed by an administrator', super_admin_created: 'Super administrator created', file_quarantined: 'File quarantined (antivirus)', audit_verified: 'Log verified', audit_chain_broken: 'Log tampering detected' },
+    errors: { mfa_invalid: 'Wrong or already used code.', mfa_too_many: 'Too many wrong codes: please sign in again.', mfa_required: 'Two-step verification required.', session_idle: 'Signed out after inactivity: please sign in again.', mfa_required_for_role: 'Two-step verification is required for your role.', use_account_page: 'Use “My account” for your own account.', unexpected: 'Field not allowed.', last_admin: 'Not possible: at least one active super administrator must remain.' },
+  },
+  ar: {
+    roles: { super_admin: 'مدير عام', admin: 'مدير', doctor: 'طبيب', secretary: 'الكتابة', staff: 'الكتابة' },
+    mfa: {
+      title: 'التحقق بخطوتين', lead: 'أدخل الرمز المكوّن من 6 أرقام الظاهر في تطبيق المصادقة.', code: 'رمز من 6 أرقام', verify: 'تحقّق', useRecovery: 'استعمال رمز احتياطي', useApp: 'استعمال التطبيق', recovery: 'رمز احتياطي', back: 'العودة إلى تسجيل الدخول',
+      setupTitle: 'إعداد التحقق بخطوتين', setupLead: 'إلزامي لدورك: حسابك يتيح الوصول إلى معطيات صحية.', step1: '1. ثبّت تطبيق مصادقة (Google Authenticator أو Microsoft Authenticator أو 2FAS…).', step2: '2. امسح رمز QR بالتطبيق أو أدخل المفتاح أدناه.', step3: '3. أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق.', key: 'مفتاح الإعداد', enable: 'تفعيل',
+      codesTitle: 'رموزك الاحتياطية', codesLead: 'كل رمز يُستعمل مرة واحدة. احفظها بعيدًا عن هاتفك. لن تُعرض مرة أخرى.', copy: 'نسخ', download: 'تنزيل (.txt)', saved: 'حفظتُ هذه الرموز في مكان آمن', continue: 'متابعة',
+      status: 'الحالة', on: 'مفعّل', off: 'غير مفعّل', required: 'إلزامي لدورك', activate: 'تفعيل التحقق بخطوتين', regenerate: 'رموز احتياطية جديدة', disable: 'إلغاء التفعيل', password: 'كلمة المرور', confirmDisable: 'إلغاء التحقق بخطوتين؟', fewCodes: 'تبقّى لك {n} رمز احتياطي: أنشئ رموزًا جديدة.',
+    },
+    sec: { sessions: 'الجلسات المفتوحة', current: 'هذا الجهاز', since: 'فُتحت في {date}', lastSeen: 'آخر نشاط {date}', revoke: 'إغلاق', logoutAll: 'تسجيل الخروج من جميع الأجهزة', confirmLogoutAll: 'إغلاق جميع جلساتك بما فيها هذه؟', none: 'لا توجد جلسة أخرى.', mfaReset: 'إعادة تعيين التحقق', confirmMfaReset: 'مسح التحقق بخطوتين لـ {name}؟ سيعيد إعداده عند الدخول القادم.', revokeSessions: 'تسجيل الخروج في كل مكان', mfaOn: '2FA', mfaOff: 'بدون 2FA', verify: 'التحقق من السلامة', verifyOk: 'السجل سليم: تم التحقق من {n} عنصر.', verifyKo: 'تنبيه: السجل معدَّل ابتداءً من العنصر {seq} ({reason}).' },
+    actions: { login_password_ok: 'كلمة مرور صحيحة (في انتظار التحقق)', login_recovery_code: 'دخول برمز احتياطي', mfa_failed: 'رمز تحقق خاطئ', mfa_locked: 'رموز تحقق خاطئة كثيرة', mfa_enabled: 'تفعيل التحقق بخطوتين', mfa_disabled: 'إلغاء التحقق بخطوتين', mfa_recovery_regenerated: 'رموز احتياطية جديدة', logout_all: 'خروج من جميع الأجهزة', session_revoked: 'إغلاق جلسة', session_hijack_suspected: 'اشتباه في سرقة جلسة', password_change_failed: 'فشل تغيير كلمة المرور', user_mfa_reset: 'إعادة تعيين التحقق', user_sessions_revoked: 'إغلاق الجلسات من طرف مدير', super_admin_created: 'إنشاء مدير عام', file_quarantined: 'ملف معزول (مضاد الفيروسات)', audit_verified: 'تم التحقق من السجل', audit_chain_broken: 'رُصد تعديل في السجل' },
+    errors: { mfa_invalid: 'رمز خاطئ أو مستعمل.', mfa_too_many: 'رموز خاطئة كثيرة: سجّل الدخول من جديد.', mfa_required: 'التحقق بخطوتين مطلوب.', session_idle: 'أُغلقت الجلسة بعد فترة خمول: سجّل الدخول من جديد.', mfa_required_for_role: 'التحقق بخطوتين إلزامي لدورك.', use_account_page: 'استعمل صفحة «حسابي» لحسابك.', unexpected: 'حقل غير مسموح.', last_admin: 'غير ممكن: يجب أن يبقى مدير عام نشط واحد على الأقل.' },
+  },
+};
+for (const [l, blocks] of Object.entries(I18N_SECURITY)) {
+  for (const [k, v] of Object.entries(blocks)) I18N[l][k] = { ...(I18N[l][k] ?? {}), ...v };
+}
+
 /* ═════════════════════════ DOM ═════════════════════════ */
 /** h('div', { class: 'x', onclick: fn }, 'texte', enfant…) — le texte est toujours inséré comme texte. */
 function h(tag, attrs = {}, ...children) {
@@ -163,9 +206,13 @@ async function api(method, path, body) {
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
   const err = new ApiError(res.status, data);
-  if (res.status === 401 && !path.startsWith('/auth/login')) {
+  if (err.code === 'mfa_required') {
+    renderMfa();
+  } else if (err.code === 'mfa_setup_required') {
+    renderMfaSetup();
+  } else if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/mfa/')) {
     state.user = null;
-    renderLogin(t('errors.session_expired'));
+    renderLogin(t(err.code === 'session_idle' ? 'errors.session_idle' : 'errors.session_expired'));
   } else if (err.code === 'password_change_required') {
     renderForcedPassword();
   }
@@ -175,6 +222,235 @@ const errText = (err) => t(`errors.${err.code}`) !== `errors.${err.code}` ? t(`e
 
 /* ═════════════════════════ État & routage ═════════════════════════ */
 const state = { user: null, filters: { page: 1 } };
+
+/* ═════════════════════════ Double authentification & sessions ═════════════════════════ */
+const can = (permission) => Boolean(state.user?.permissions?.includes(permission));
+
+function authCard(...children) {
+  mount(h('main', { class: 'auth' }, h('div', { class: 'auth__card' }, h('div', { class: 'auth__top' }, brand(), langPicker()), ...children)));
+}
+
+/** Après la connexion (ou la 2FA) : mot de passe temporaire à changer, sinon l'application. */
+function afterSignIn(user) {
+  state.user = user;
+  if (user.mustChangePassword) renderForcedPassword();
+  else route();
+}
+
+/** Étape 2 de la connexion : code TOTP ou code de secours. */
+function renderMfa(message) {
+  let recovery = false;
+  const codeField = () =>
+    recovery
+      ? field({ label: t('mfa.recovery'), name: 'recoveryCode', autocomplete: 'off', autofocus: true, maxlength: 12, spellcheck: 'false', class: 'input mono' })
+      : field({ label: t('mfa.code'), name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]*', autofocus: true, maxlength: 6, class: 'input mono' });
+  const slot = h('div', {}, codeField());
+  const toggle = h('button', { class: 'btn btn--ghost btn--block', type: 'button', onclick: () => {
+    recovery = !recovery;
+    slot.replaceChildren(codeField());
+    toggle.textContent = recovery ? t('mfa.useApp') : t('mfa.useRecovery');
+    slot.querySelector('input').focus();
+  } }, t('mfa.useRecovery'));
+  const form = h('form', { class: 'auth__form', novalidate: true }, slot, h('div', { class: 'form__actions' }, h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('mfa.verify'))));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = form.querySelector('input');
+    const value = input.value.replace(/\s/g, '');
+    if (!value) return setFieldErrors(form, { [input.name]: 'required' });
+    const btn = form.querySelector('button[type=submit]');
+    busy(btn, true);
+    try {
+      const res = await api('POST', '/auth/mfa/verify', recovery ? { recoveryCode: value } : { code: value });
+      if (res.recoveryCodesLeft !== undefined && res.recoveryCodesLeft <= 3) alert(t('mfa.fewCodes', { n: res.recoveryCodesLeft }));
+      afterSignIn(res.user);
+    } catch (err) {
+      if (err.code === 'mfa_too_many' || err.code === 'session_expired') return renderLogin(errText(err));
+      formAlert(form, err.code === 'validation' ? t('errors.mfa_invalid') : errText(err));
+      input.value = '';
+      input.focus();
+    } finally {
+      busy(btn, false);
+    }
+  });
+  if (message) queueMicrotask(() => formAlert(form, message));
+  authCard(h('h1', { class: 'auth__title' }, t('mfa.title')), h('p', { class: 'auth__lead' }, t('mfa.lead')), form, toggle, h('button', { class: 'btn btn--ghost btn--block', type: 'button', onclick: () => logout() }, t('mfa.back')));
+}
+
+/** Affiche les codes de secours (une seule fois) ; `onDone` quand l'utilisateur confirme les avoir conservés. */
+function recoveryCodesView(codes, onDone) {
+  const text = codes.join('\n');
+  const list = h('ol', { class: 'codes mono' }, codes.map((c) => h('li', {}, c)));
+  const check = h('input', { type: 'checkbox', id: 'codes-saved' });
+  const cont = h('button', { class: 'btn btn--primary btn--block', type: 'button', disabled: true, onclick: onDone }, t('mfa.continue'));
+  check.addEventListener('change', () => (cont.disabled = !check.checked));
+  const download = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => {
+    const url = URL.createObjectURL(new Blob([`Centre Benchekroun — ${state.user?.email ?? ''}\n\n${text}\n`], { type: 'text/plain' }));
+    const a = h('a', { href: url, download: 'codes-secours-centre-benchekroun.txt' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } }, t('mfa.download'));
+  const copy = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = t('users.copied');
+    } catch {}
+  } }, t('mfa.copy'));
+  return h('div', { class: 'stack' }, h('p', { class: 'hint-box' }, t('mfa.codesLead')), list, h('div', { class: 'row-actions' }, copy, download), h('label', { class: 'check', for: 'codes-saved' }, check, ' ', t('mfa.saved')), cont);
+}
+
+/** Configuration de la 2FA : plein écran (obligatoire à la connexion) ou dans une fenêtre (depuis « Mon compte »). */
+async function mfaSetupContent(onEnabled) {
+  const setup = await api('GET', '/auth/mfa/setup');
+  const form = h(
+    'form',
+    { class: 'stack', novalidate: true },
+    h('p', {}, t('mfa.step1')),
+    h('p', {}, t('mfa.step2')),
+    h('img', { class: 'qr', src: setup.qr, width: 220, height: 220, alt: 'QR code' }),
+    h('p', { class: 'muted small' }, t('mfa.key')),
+    h('p', { class: 'mono secret', dir: 'ltr' }, setup.secret.replace(/(.{4})/g, '$1 ').trim()),
+    h('p', {}, t('mfa.step3')),
+    field({ label: t('mfa.code'), name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, class: 'input mono' }),
+    h('div', { class: 'form__actions' }, h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, t('mfa.enable'))),
+  );
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = form.elements.code.value.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) return setFieldErrors(form, { code: 'invalid' });
+    const btn = form.querySelector('button[type=submit]');
+    busy(btn, true);
+    try {
+      const res = await api('POST', '/auth/mfa/enable', { code });
+      state.user = res.user;
+      onEnabled(res.recoveryCodes, res.user);
+    } catch (err) {
+      formAlert(form, errText(err));
+    } finally {
+      busy(btn, false);
+    }
+  });
+  return form;
+}
+
+async function renderMfaSetup() {
+  try {
+    const content = await mfaSetupContent((codes, user) => {
+      authCard(h('h1', { class: 'auth__title' }, t('mfa.codesTitle')), recoveryCodesView(codes, () => afterSignIn(user)));
+    });
+    authCard(h('h1', { class: 'auth__title' }, t('mfa.setupTitle')), h('p', { class: 'auth__lead' }, t('mfa.setupLead')), content, h('button', { class: 'btn btn--ghost btn--block', type: 'button', onclick: () => logout() }, t('mfa.back')));
+  } catch (err) {
+    if (err?.status !== 401) renderLogin(errText(err));
+  }
+}
+
+/** Bloc « Mon compte » : double authentification + sessions ouvertes. */
+async function accountSecurity() {
+  const u = state.user;
+  const wrap = h('div', { class: 'stack' });
+  const promptCode = (withPassword) =>
+    new Promise((resolve) => {
+      const form = h(
+        'form',
+        { class: 'stack', novalidate: true },
+        withPassword ? field({ label: t('mfa.password'), name: 'password', type: 'password', autocomplete: 'current-password' }) : null,
+        field({ label: t('mfa.code'), name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, class: 'input mono' }),
+        h('div', { class: 'form__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, t('mfa.verify'))),
+      );
+      const dlg = modal(t('mfa.title'), form);
+      dlg.addEventListener('close', () => resolve(null));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        resolve({ form, dlg, code: form.elements.code.value.replace(/\s/g, ''), password: withPassword ? form.elements.password.value : undefined });
+      });
+    });
+
+  const mfaRows = [h('div', {}, h('dt', {}, t('mfa.status')), h('dd', {}, u.mfaEnabled ? t('mfa.on') : t('mfa.off'), u.mfaRequired ? h('span', { class: 'muted' }, ` (${t('mfa.required')})`) : null))];
+  const mfaActions = h('div', { class: 'row-actions' });
+  if (!u.mfaEnabled) {
+    mfaActions.append(h('button', { class: 'btn btn--primary', type: 'button', onclick: async () => {
+      try {
+        let dlg;
+        const content = await mfaSetupContent((codes) => {
+          dlg.close();
+          const d2 = modal(t('mfa.codesTitle'), recoveryCodesView(codes, () => { d2.close(); route(); }));
+        });
+        dlg = modal(t('mfa.setupTitle'), content);
+      } catch (err) {
+        alert(errText(err));
+      }
+    } }, t('mfa.activate')));
+  } else {
+    mfaActions.append(h('button', { class: 'btn btn--line', type: 'button', onclick: async () => {
+      const r = await promptCode(false);
+      if (!r) return;
+      try {
+        const { recoveryCodes } = await api('POST', '/auth/mfa/recovery-codes', { code: r.code });
+        r.dlg.close();
+        const d2 = modal(t('mfa.codesTitle'), recoveryCodesView(recoveryCodes, () => d2.close()));
+      } catch (err) {
+        formAlert(r.form, errText(err));
+      }
+    } }, t('mfa.regenerate')));
+    if (!u.mfaRequired) {
+      mfaActions.append(h('button', { class: 'btn btn--danger', type: 'button', onclick: async () => {
+        if (!confirm(t('mfa.confirmDisable'))) return;
+        const r = await promptCode(true);
+        if (!r) return;
+        try {
+          const { user } = await api('POST', '/auth/mfa/disable', { code: r.code, password: r.password });
+          state.user = user;
+          r.dlg.close();
+          route();
+        } catch (err) {
+          if (err.code === 'validation') setFieldErrors(r.form, err.details);
+          else formAlert(r.form, errText(err));
+        }
+      } }, t('mfa.disable')));
+    }
+  }
+  wrap.append(h('h2', { class: 'panel__title' }, t('mfa.title')), h('dl', { class: 'kv' }, mfaRows), mfaActions);
+
+  // Sessions ouvertes.
+  const list = h('ul', { class: 'sessions' });
+  const loadSessions = async () => {
+    const { items } = await api('GET', '/auth/sessions');
+    list.replaceChildren(
+      ...items.map((s) =>
+        h(
+          'li',
+          { class: 'sessions__row' },
+          h('div', {}, h('strong', {}, s.device ?? '—'), s.current ? h('span', { class: 'badge badge--confirmed' }, t('sec.current')) : null, h('p', { class: 'muted small' }, `${t('sec.since', { date: fmtDate(s.createdAt) })} · ${t('sec.lastSeen', { date: fmtDate(s.lastSeenAt) })}`)),
+          s.current ? null : h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: async () => {
+            try {
+              await api('DELETE', `/auth/sessions/${s.id}`);
+              loadSessions();
+            } catch (err) {
+              alert(errText(err));
+            }
+          } }, t('sec.revoke')),
+        ),
+      ),
+    );
+  };
+  await loadSessions();
+  wrap.append(
+    h('h2', { class: 'panel__title' }, t('sec.sessions')),
+    list,
+    h('button', { class: 'btn btn--line', type: 'button', onclick: async () => {
+      if (!confirm(t('sec.confirmLogoutAll'))) return;
+      try {
+        await api('POST', '/auth/logout-all');
+      } catch {}
+      state.user = null;
+      location.hash = '';
+      renderLogin();
+    } }, icon('out'), t('sec.logoutAll')),
+  );
+  return wrap;
+}
+
 
 function setLang(l) {
   lang = l;
@@ -191,8 +467,7 @@ function route() {
   const [, page = '', id] = location.hash.replace(/^#/, '').split('/');
   // Lien reçu dans le message WhatsApp d'un patient : #/r/BK-XXXXXX → fiche de la demande.
   if (page === 'r') return void openByRef(id);
-  const isAdmin = state.user.role === 'admin';
-  const views = { '': viewDashboard, requests: viewRequests, users: isAdmin ? viewUsers : null, audit: isAdmin ? viewAudit : null, google: isAdmin ? viewGoogle : null, account: viewAccount };
+  const views = { '': viewDashboard, requests: viewRequests, users: can('users:read') ? viewUsers : null, audit: can('audit:read') ? viewAudit : null, google: can('google:manage') ? viewGoogle : null, account: viewAccount };
   const view = views[page] ?? viewDashboard;
   renderShell(page in views && views[page] ? page : '', view, id);
 }
@@ -287,10 +562,10 @@ function renderLogin(message) {
     const btn = form.querySelector('button[type=submit]');
     busy(btn, true);
     try {
-      const { user } = await api('POST', '/auth/login', { email, password });
-      state.user = user;
-      if (user.mustChangePassword) renderForcedPassword();
-      else route();
+      const res = await api('POST', '/auth/login', { email, password });
+      if (res.next === 'mfa') return void renderMfa();
+      if (res.next === 'mfa_setup') return void renderMfaSetup();
+      afterSignIn(res.user);
     } catch (err) {
       if (err.code === 'locked') formAlert(form, t('login.locked', { min: Math.max(1, Math.ceil((err.details?.retryAfter ?? 60) / 60)) }));
       else if (err.code === 'rate_limited') formAlert(form, t('login.rate'));
@@ -316,7 +591,7 @@ function passwordForm({ onDone, forced = false }) {
     'form',
     { class: 'stack', novalidate: true },
     field({ label: t('account.current'), name: 'currentPassword', type: 'password', autocomplete: 'current-password' }),
-    field({ label: t('account.new'), name: 'newPassword', type: 'password', autocomplete: 'new-password', minlength: 12, maxlength: 72, hint: t('account.policy') }),
+    field({ label: t('account.new'), name: 'newPassword', type: 'password', autocomplete: 'new-password', minlength: 12, maxlength: 256, hint: t('account.policy') }),
     field({ label: t('account.confirm'), name: 'confirm', type: 'password', autocomplete: 'new-password' }),
     h('div', { class: 'form__actions' }, h('button', { class: `btn btn--primary${forced ? ' btn--block' : ''}`, type: 'submit' }, t('account.submit'))),
   );
@@ -377,13 +652,12 @@ async function logout() {
 
 /* ═════════════════════════ Coquille ═════════════════════════ */
 function renderShell(page, view, id) {
-  const isAdmin = state.user.role === 'admin';
   const links = [
     ['', 'grid', t('nav.dashboard')],
     ['requests', 'inbox', t('nav.requests')],
-    isAdmin && ['users', 'users', t('nav.users')],
-    isAdmin && ['audit', 'list', t('nav.audit')],
-    isAdmin && ['google', 'star', t('nav.google')],
+    can('users:read') && ['users', 'users', t('nav.users')],
+    can('audit:read') && ['audit', 'list', t('nav.audit')],
+    can('google:manage') && ['google', 'star', t('nav.google')],
     ['account', 'user', t('nav.account')],
   ].filter(Boolean);
   const nav = h(
@@ -653,7 +927,7 @@ async function openDetail(id, reload) {
         h('section', { class: 'drawer__section' }, h('h3', {}, t('detail.status')), statusGroup, meta),
         h('section', { class: 'drawer__section' }, h('label', { for: 'staff-note' }, h('h3', {}, t('detail.staffNote'))), noteInput, h('div', { class: 'row-actions' }, saveNote, noteMsg)),
         h('p', { class: 'muted small' }, t('detail.expires', { date: fmtDate(r.expiresAt, { dateStyle: 'long' }) })),
-        state.user.role === 'admin'
+        can('requests:delete')
           ? h('button', { class: 'btn btn--danger', type: 'button', onclick: async () => {
               if (!confirm(t('detail.confirmDelete', { ref: r.ref }))) return;
               try {
@@ -697,7 +971,7 @@ function prescriptionSection(r, reload) {
       { class: 'row-actions' },
       h('a', { class: 'btn btn--line', href: url, target: '_blank', rel: 'noopener noreferrer' }, icon('ext'), t('rx.open')),
       h('a', { class: 'btn btn--line', href: `${url}?download=1`, rel: 'noopener noreferrer' }, icon('down'), t('rx.download')),
-      state.user.role === 'admin'
+      can('prescriptions:delete')
         ? h('button', { class: 'btn btn--danger', type: 'button', onclick: async () => {
             if (!confirm(t('rx.confirmDelete', { ref: r.ref }))) return;
             try {
@@ -867,7 +1141,7 @@ function modal(title, content) {
 }
 
 function tempPasswordField() {
-  const f = field({ label: t('users.tempPw'), name: 'password', type: 'text', autocomplete: 'off', value: strongPassword(), hint: t('users.tempHint'), minlength: 12, maxlength: 72, spellcheck: 'false' });
+  const f = field({ label: t('users.tempPw'), name: 'password', type: 'text', autocomplete: 'off', value: strongPassword(), hint: t('users.tempHint'), minlength: 12, maxlength: 256, spellcheck: 'false' });
   const input = f.querySelector('input');
   input.classList.add('mono');
   const copy = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: async () => {
@@ -883,8 +1157,9 @@ function tempPasswordField() {
 }
 
 async function viewUsers(main) {
-  const { items } = await api('GET', '/admin/users');
+  const { items, assignableRoles = [] } = await api('GET', '/admin/users');
   const reload = () => viewUsers(main);
+  const canManage = can('users:manage') && assignableRoles.length > 0;
 
   const addBtn = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => {
     const form = h(
@@ -892,7 +1167,7 @@ async function viewUsers(main) {
       { class: 'stack', novalidate: true },
       field({ label: t('users.name'), name: 'name', autocomplete: 'off', maxlength: 80 }),
       field({ label: t('users.email'), name: 'email', type: 'email', autocomplete: 'off', maxlength: 254 }),
-      h('div', { class: 'field', dataset: { name: 'role' } }, h('label', { class: 'field__label', for: 'new-role' }, t('users.role')), h('select', { class: 'input', id: 'new-role', name: 'role' }, ['staff', 'admin'].map((r) => h('option', { value: r }, t(`roles.${r}`)))), h('p', { class: 'field__error', hidden: true })),
+      h('div', { class: 'field', dataset: { name: 'role' } }, h('label', { class: 'field__label', for: 'new-role' }, t('users.role')), h('select', { class: 'input', id: 'new-role', name: 'role' }, assignableRoles.map((r) => h('option', { value: r }, t(`roles.${r}`)))), h('p', { class: 'field__error', hidden: true })),
       tempPasswordField(),
       h('div', { class: 'form__actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, t('users.create'))),
     );
@@ -936,14 +1211,16 @@ async function viewUsers(main) {
         const states = [u.active ? h('span', { class: 'badge badge--confirmed' }, t('users.active')) : h('span', { class: 'badge badge--cancelled' }, t('users.inactive'))];
         if (u.locked) states.push(h('span', { class: 'badge badge--no_reply' }, t('users.locked')));
         if (u.mustChangePassword) states.push(h('span', { class: 'badge badge--new' }, t('users.mustChange')));
-        const roleSelect = h('select', { class: 'input input--sm', 'aria-label': t('users.role'), disabled: self, onchange: async (e) => {
+        states.push(h('span', { class: `badge ${u.mfaEnabled ? 'badge--confirmed' : 'badge--no_reply'}` }, u.mfaEnabled ? t('sec.mfaOn') : t('sec.mfaOff')));
+        const roleOptions = [...new Set([u.role, ...assignableRoles])];
+        const roleSelect = h('select', { class: 'input input--sm', 'aria-label': t('users.role'), disabled: self || !u.manageable, onchange: async (e) => {
           try {
             await api('PATCH', `/admin/users/${u.id}`, { role: e.target.value });
           } catch (err) {
             alert(errText(err));
           }
           reload();
-        } }, ['staff', 'admin'].map((r) => h('option', { value: r, selected: r === u.role }, t(`roles.${r}`))));
+        } }, roleOptions.map((r) => h('option', { value: r, selected: r === u.role, disabled: r !== u.role && !assignableRoles.includes(r) }, t(`roles.${r}`))));
         return h(
           'tr',
           {},
@@ -952,7 +1229,7 @@ async function viewUsers(main) {
           h('td', { 'data-label': t('users.role') }, roleSelect),
           h('td', { 'data-label': t('users.state') }, h('span', { class: 'badges' }, states)),
           h('td', { 'data-label': t('users.lastLogin') }, u.lastLoginAt ? fmtDate(u.lastLoginAt) : t('users.never')),
-          h(
+          !u.manageable ? h('td', { class: 'cell-actions' }) : h(
             'td',
             { class: 'cell-actions' },
             act(t('users.resetPw'), () => new Promise((resolve, reject) => {
@@ -973,12 +1250,14 @@ async function viewUsers(main) {
             })),
             u.locked ? act(t('users.unlock'), () => api('PATCH', `/admin/users/${u.id}`, { unlock: true })) : null,
             self ? null : act(u.active ? t('users.deactivate') : t('users.activate'), () => api('PATCH', `/admin/users/${u.id}`, { active: !u.active })),
+            u.mfaEnabled ? act(t('sec.mfaReset'), () => (confirm(t('sec.confirmMfaReset', { name: u.name })) ? api('DELETE', `/admin/users/${u.id}/mfa`) : Promise.reject(null))) : null,
+            act(t('sec.revokeSessions'), () => api('POST', `/admin/users/${u.id}/sessions/revoke`)),
           ),
         );
       }),
     ),
   );
-  main.replaceChildren(pageHead(t('users.title'), addBtn), h('div', { class: 'table-wrap' }, table));
+  main.replaceChildren(pageHead(t('users.title'), canManage ? addBtn : null), h('div', { class: 'table-wrap' }, table));
 }
 
 /* ═════════════════════════ Journal ═════════════════════════ */
@@ -989,8 +1268,25 @@ async function viewAudit(main, _id, page = 1) {
     if (a.meta?.role) return t(`roles.${a.meta.role}`);
     return '';
   };
+  const verifyMsg = h('p', { role: 'status', hidden: true });
+  const verifyBtn = can('audit:verify')
+    ? h('button', { class: 'btn btn--line', type: 'button', onclick: async () => {
+        busy(verifyBtn, true);
+        try {
+          const r = await api('GET', '/admin/audit/verify');
+          verifyMsg.className = r.ok ? 'success' : 'alert';
+          verifyMsg.textContent = r.ok ? t('sec.verifyOk', { n: r.checked }) : t('sec.verifyKo', { seq: r.firstBroken?.seq, reason: r.firstBroken?.reason });
+          verifyMsg.hidden = false;
+        } catch (err) {
+          alert(errText(err));
+        } finally {
+          busy(verifyBtn, false);
+        }
+      } }, t('sec.verify'))
+    : null;
   main.replaceChildren(
-    pageHead(t('audit.title')),
+    pageHead(t('audit.title'), verifyBtn),
+    verifyMsg,
     data.items.length
       ? h(
           'div',
@@ -1025,6 +1321,7 @@ async function viewAccount(main) {
       ok,
       passwordForm({ onDone: () => (ok.hidden = false) }),
     ),
+    h('section', { class: 'panel panel--narrow' }, await accountSecurity()),
   );
 }
 
@@ -1033,10 +1330,13 @@ setLang(lang);
 (async () => {
   try {
     const res = await fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!res.ok) return renderLogin();
-    state.user = (await res.json()).user;
-    if (state.user.mustChangePassword) renderForcedPassword();
-    else route();
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      if (body.error === 'mfa_required') return renderMfa();
+      if (body.error === 'mfa_setup_required') return renderMfaSetup();
+      return renderLogin();
+    }
+    afterSignIn((await res.json()).user);
   } catch {
     renderLogin(t('errors.network'));
   }

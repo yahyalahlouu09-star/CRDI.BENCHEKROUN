@@ -1,5 +1,9 @@
+import { createHash } from 'node:crypto';
+import env from '../config/env.js';
 import AppointmentRequest from '../models/AppointmentRequest.js';
 import Prescription from '../models/Prescription.js';
+import Quarantine from '../models/Quarantine.js';
+import { clamavConfigured, scanBuffer } from '../utils/clamav.js';
 import { decrypt, decryptBuffer, encrypt, encryptBuffer, hmac, sameHash } from '../utils/crypto.js';
 import { inspectPrescription } from '../utils/prescriptionFile.js';
 import { audit } from '../utils/audit.js';
@@ -24,6 +28,8 @@ export async function uploadPrescription(req, res) {
   if (!doc.uploadTokenExpiresAt || doc.uploadTokenExpiresAt < new Date()) throw new HttpError(403, 'upload_expired');
   if (doc.hasPrescription) throw new HttpError(409, 'already_uploaded');
 
+  // Analyse antivirus du fichier TEL QU'ENVOYÉ (avant toute conversion) : un fichier infecté est mis en quarantaine.
+  await antivirus(req, ref, req.body);
   const file = await inspectPrescription(req.body, req.get('content-type'), req.get('x-file-name'));
 
   await Prescription.create({
@@ -43,6 +49,36 @@ export async function uploadPrescription(req, res) {
 
   logger.info({ ref, mime: file.mime, size: file.size }, 'Ordonnance reçue');
   res.status(201).json({ ok: true, size: file.size });
+}
+
+/**
+ * Antivirus ClamAV. Infecté → quarantaine chiffrée + alerte + refus. Antivirus absent ou en panne :
+ * refus si CLAMAV_REQUIRED=true (recommandé en production), sinon envoi accepté et avertissement journalisé
+ * (les contrôles de format, la réécriture des images et le blocage du contenu actif des PDF restent appliqués).
+ */
+async function antivirus(req, ref, buf) {
+  if (!Buffer.isBuffer(buf) || buf.length === 0) return;
+  if (!clamavConfigured()) {
+    if (env.CLAMAV_REQUIRED) throw new HttpError(503, 'scan_unavailable');
+    return;
+  }
+  const result = await scanBuffer(buf);
+  if (result.status === 'clean') return;
+  if (result.status === 'infected') {
+    await Quarantine.create({
+      ref,
+      reason: `antivirus:${result.signature}`,
+      mime: String(req.get('content-type') ?? '').slice(0, 64),
+      size: buf.length,
+      sha256: createHash('sha256').update(buf).digest('hex'),
+      data: encryptBuffer(buf),
+      ipHash: req.ip ? hmac(req.ip) : null,
+    });
+    await audit(req, 'file_quarantined', { target: ref, meta: { signature: result.signature } });
+    throw new HttpError(415, 'file_unsafe');
+  }
+  logger.warn({ reason: result.reason }, 'Antivirus indisponible');
+  if (env.CLAMAV_REQUIRED) throw new HttpError(503, 'scan_unavailable');
 }
 
 async function findWithPrescription(id) {

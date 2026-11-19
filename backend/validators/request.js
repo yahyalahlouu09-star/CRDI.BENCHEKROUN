@@ -12,6 +12,7 @@ export function validateNewRequest(body) {
 
   // Pot de miel : champ invisible pour les humains, rempli par les robots.
   if (v.body.website !== undefined && v.body.website !== '') throw new HttpError(400, 'rejected');
+  v.only(['exam', 'period', 'name', 'phone', 'note', 'lang', 'consent', 'prescription', 'website', 'submissionId', 'captchaToken']);
 
   v.oneOf('exam', EXAM_IDS, { required: true });
   v.oneOf('period', PERIODS, { required: true });
@@ -28,16 +29,31 @@ export function validateNewRequest(body) {
   if (v.body.prescription !== undefined && typeof v.body.prescription !== 'boolean') v.fail('prescription', 'invalid');
   else if (v.body.prescription === true) v.out.prescription = true;
 
+  // Identifiant unique de soumission (généré par le navigateur) : un double clic ou un renvoi réseau
+  // ne crée pas deux demandes.
+  const sid = v.body.submissionId;
+  if (sid !== undefined) {
+    if (typeof sid === 'string' && UUID_RE.test(sid)) v.out.submissionId = sid.toLowerCase();
+    else v.fail('submissionId', 'invalid');
+  }
+  const cap = v.body.captchaToken;
+  if (cap !== undefined) {
+    if (typeof cap === 'string' && cap.length > 0 && cap.length <= 2048) v.out.captchaToken = cap;
+    else v.fail('captchaToken', 'invalid');
+  }
+
   const out = v.done();
   out.lang ??= 'fr';
   return out;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Filtres de la liste d'administration (query string). */
 export function validateListQuery(query) {
   const v = validator(query);
+  v.only(['status', 'exam', 'period', 'q', 'from', 'to', 'page', 'limit']);
   v.oneOf('status', STATUSES);
   v.oneOf('exam', EXAM_IDS);
   v.oneOf('period', PERIODS);
@@ -57,6 +73,7 @@ export function validateListQuery(query) {
 /** Mise à jour d'une demande par le secrétariat. */
 export function validateRequestUpdate(body) {
   const v = validator(body);
+  v.only(['status', 'staffNote']);
   v.oneOf('status', STATUSES);
   if (v.body.staffNote !== undefined) {
     if (v.body.staffNote === '' || v.body.staffNote === null) v.out.staffNote = null;

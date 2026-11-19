@@ -24,6 +24,8 @@ const requestSchema = new mongoose.Schema(
     statusChangedAt: { type: Date, default: null },
     handledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     ipHash: { type: String, default: null },
+    /** Empreinte de l'identifiant de soumission (anti-doublon). */
+    submissionHash: { type: String, default: null, select: false },
     /** Une ordonnance est jointe (stockée à part, chiffrée : modèle Prescription). */
     hasPrescription: { type: Boolean, default: false },
     /** Jeton d'envoi de l'ordonnance : empreinte HMAC seulement, usage unique, valable 30 minutes. */
@@ -38,5 +40,8 @@ const requestSchema = new mongoose.Schema(
 requestSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 requestSchema.index({ status: 1, createdAt: -1 });
 requestSchema.index({ createdAt: -1 });
+requestSchema.index({ phoneHash: 1, createdAt: -1 });
+requestSchema.index({ ipHash: 1, createdAt: -1 });
+requestSchema.index({ submissionHash: 1 }, { unique: true, partialFilterExpression: { submissionHash: { $type: 'string' } } });
 
 export default mongoose.model('AppointmentRequest', requestSchema, 'appointment_requests');

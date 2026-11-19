@@ -24,5 +24,17 @@ services:
       timeout: 5s
       retries: 5
 
+  # Antivirus des ordonnances (démon clamd). Port exposé uniquement en local.
+  # Premier démarrage : téléchargement des signatures (quelques minutes). Puis mises à jour automatiques (freshclam).
+  clamav:
+    image: clamav/clamav:stable
+    container_name: benchekroun-clamav
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamav-db:/var/lib/clamav
+
 volumes:
   mongo-data:
+  clamav-db:

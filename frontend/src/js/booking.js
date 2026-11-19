@@ -271,6 +271,55 @@ export function initBooking() {
     alertBox.hidden = false;
   }
 
+  /* Identifiant unique de soumission : un double clic ou une relance après coupure réseau ne crée pas deux demandes. */
+  const newSubmissionId = () =>
+    crypto.randomUUID?.() ??
+    '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+  let submissionId = newSubmissionId();
+
+  /* CAPTCHA adaptatif (Cloudflare Turnstile) : chargé UNIQUEMENT si le serveur le demande (comportement suspect). */
+  let turnstileLoading = null;
+  function loadTurnstile() {
+    turnstileLoading ??= new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true;
+      sc.onload = () => resolve(window.turnstile);
+      sc.onerror = () => { turnstileLoading = null; reject(new Error('captcha')); };
+      document.head.append(sc);
+    });
+    return turnstileLoading;
+  }
+  async function solveCaptcha(siteKey) {
+    const ts = await loadTurnstile();
+    return new Promise((resolve, reject) => {
+      alertBox.replaceChildren();
+      const box = document.createElement('div');
+      alertBox.append(box);
+      alertBox.hidden = false;
+      ts.render(box, {
+        sitekey: siteKey,
+        language: data.lang,
+        callback: (token) => { alertBox.hidden = true; resolve(token); },
+        'error-callback': () => reject(new Error('captcha')),
+      });
+    });
+  }
+  async function postRequest(payload) {
+    const res = await fetch('/api/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 428 && body.details?.siteKey && !payload.captchaToken) {
+      const captchaToken = await solveCaptcha(body.details.siteKey);
+      return postRequest({ ...payload, captchaToken });
+    }
+    return { res, body };
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     alertBox.hidden = true;
@@ -287,6 +336,7 @@ export function initBooking() {
       lang: data.lang,
       consent: true,
       website: f.website.value,
+      submissionId,
       // Dépôt sur le serveur seulement s'il est activé (center.config.js → prescriptionUpload) ;
       // sinon l'ordonnance est envoyée par le patient dans la conversation WhatsApp.
       ...(file && data.prescriptionUpload ? { prescription: true } : {}),
@@ -295,14 +345,9 @@ export function initBooking() {
     setLoading(true);
     let handedOff = false; // l'envoi de l'ordonnance prend le relais (et gère lui-même l'état du bouton)
     try {
-      const res = await fetch('/api/requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify(payload),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (res.status === 201 && body.ref) {
+      const { res, body } = await postRequest(payload);
+      if ((res.status === 201 || res.status === 200) && body.ref) {
+        submissionId = newSubmissionId(); // la prochaine demande sera une nouvelle soumission
         if (file && body.uploadToken) {
           handedOff = true;
           return void sendPrescription(payload, body.ref, body.uploadToken);

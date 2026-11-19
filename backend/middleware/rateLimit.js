@@ -24,5 +24,8 @@ export const syncLimiter = rateLimit({ ...common, windowMs: 60 * 60 * 1000, limi
 /** Tentatives de connexion : 10 par 15 minutes et par IP (en plus du verrouillage par compte). */
 export const loginLimiter = rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 10 });
 
+/** Codes de double authentification : 10 par 15 minutes et par IP (en plus de la limite par session). */
+export const mfaLimiter = rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 10 });
+
 /** Garde-fou global de l'API. */
 export const apiLimiter = rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 600 });
