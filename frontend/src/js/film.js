@@ -39,6 +39,9 @@ export async function initFilm() {
   const poster = $('.world__poster img');
   const intro = $('[data-film-intro]');
   const actLinks = [...root.querySelectorAll('[data-film-act]')];
+  // Style de l'arrivée : réglé dans center.config.js (film.hero) ; ?hero=cinema|panel|mosaic pour comparer.
+  const heroParam = new URLSearchParams(location.search).get('hero');
+  if (['cinema', 'panel', 'mosaic'].includes(heroParam)) root.dataset.hero = heroParam;
 
   const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // écran tenu debout : vidéo verticale (film.css)
   const rtl = document.documentElement.dir === 'rtl';
@@ -363,15 +366,31 @@ export async function initFilm() {
   const animated = [flash, scan];
   if (!reducedMotion()) {
     // L'arrivée : le nom et la phrase d'accueil s'effacent à mesure que l'on entre.
+    // Le panneau glisse hors de l'écran (style « panel ») ; les cartes s'envolent l'une après l'autre (« mosaic »).
     if (intro) {
-      animated.push(intro);
-      const tween = gsap.fromTo(intro, { autoAlpha: 1, yPercent: 0 }, {
-        autoAlpha: 0,
-        yPercent: -6,
-        ease: 'power1.in',
+      const wide = window.matchMedia('(min-width: 960px) and (min-aspect-ratio: 4/5)').matches;
+      const style = wide ? root.dataset.hero : 'cinema';
+      const tl = gsap.timeline({
         scrollTrigger: { trigger: intro.closest('.act'), start: 'top top', end: 'bottom bottom', scrub: 0.4 },
       });
-      triggers.push(tween.scrollTrigger);
+      if (style === 'panel') {
+        const panel = $('[data-arrival-panel]');
+        const enter = $('.arrival__enter');
+        animated.push(panel, enter);
+        tl.fromTo(panel, { xPercent: 0 }, { xPercent: rtl ? 104 : -104, ease: 'power2.in', duration: 1 }, 0)
+          .fromTo(enter, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.35, ease: 'none' }, 0);
+      } else if (style === 'mosaic') {
+        const main = $('[data-arrival-main]');
+        const cards = [...root.querySelectorAll('.arrival .fact')];
+        animated.push(main, ...cards, intro);
+        tl.fromTo(main, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, ease: 'power1.in', duration: 0.7 }, 0)
+          .fromTo(cards, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -140, ease: 'power2.in', duration: 0.55, stagger: 0.07 }, 0)
+          .fromTo(intro, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 0.7);
+      } else {
+        animated.push(intro);
+        tl.fromTo(intro, { autoAlpha: 1, yPercent: 0 }, { autoAlpha: 0, yPercent: -6, ease: 'power1.in', duration: 1 }, 0);
+      }
+      triggers.push(tl.scrollTrigger);
     }
     // Compositions qui apparaissent élément par élément : la présentation du médecin, la fin.
     const rise = (group, trigger, start, end, onToggle) => {

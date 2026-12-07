@@ -162,7 +162,6 @@
 /* Acte 0 — l'arrivée : le nom du lieu, une phrase, l'invitation à entrer */
 .js .world:not(.is-plain) .act--arrival { height: 185vh; }
 @supports (height: 100svh) { .js .world:not(.is-plain) .act--arrival { height: 185svh; } }
-.intro { padding-bottom: clamp(3.5rem, 11vh, 7.5rem); }
 .intro__title { display: grid; gap: var(--s-5); }
 .intro__eyebrow { animation: rise 1100ms 500ms var(--ease-out) both; }
 .intro__name {
@@ -193,6 +192,224 @@
 .intro__hint-line { position: relative; width: 1px; height: 2.5rem; background: rgb(255 255 255 / 0.25); overflow: hidden; }
 .intro__hint-line::after { content: ''; position: absolute; inset: 0; background: var(--lumen); animation: scroll-cue 2.2s var(--ease-io) infinite; }
 html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
+
+/* ── L'arrivée remplie : trois styles au choix (center.config.js → film.hero, ou ?hero=… dans l'adresse) ──
+   Le même contenu dans les trois : nom, phrase, présentation, boutons (rendez-vous, visite), horaires,
+   les examens phares en cartes (avec leur photo) et le médecin. Il s'efface au défilement (js/film.js),
+   et la visite commence. */
+.arrival { position: relative; width: 100%; min-width: 0; padding-top: calc(var(--header-h) + var(--s-5)); padding-bottom: clamp(2.5rem, 8vh, 5.5rem); }
+.intro__name { font-size: clamp(2.8rem, 1.4rem + 5.4vw, 7rem); }
+.arrival__lead { max-width: 46ch; margin-top: var(--s-5); color: var(--text-2); font-size: var(--fs-md, 1.0625rem); line-height: 1.6; animation: rise 1100ms 1100ms var(--ease-out) both; }
+.arrival__actions { margin-top: var(--s-6); animation: rise 1100ms 1250ms var(--ease-out) both; }
+.arrival__info { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-5); font-family: var(--f-mono); font-size: var(--fs-xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--text-3); animation: rise 1100ms 1400ms var(--ease-out) both; }
+:root[lang='ar'] .arrival__info { text-transform: none; font-size: var(--fs-sm); }
+.arrival__info li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.arrival__info .icon { color: var(--lumen); }
+.arrival__info a { color: inherit; text-decoration: none; }
+.arrival__info a:hover { color: #fff; }
+.arrival__hint { justify-content: center; margin-top: var(--s-5); }
+.arrival__enter { display: none; }
+
+/* Cartes des examens (et du médecin) */
+.arrival__grid, .arrival__main { min-width: 0; }
+.arrival__facts { display: grid; }
+.fact { display: flex; min-width: 0; }
+.fact__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-width: 0;
+  color: #fff;
+  text-decoration: none;
+  animation: rise 1000ms var(--ease-out) both;
+  animation-delay: calc(1300ms + var(--i, 0) * 110ms);
+}
+.fact:nth-child(2) { --i: 1; } .fact:nth-child(3) { --i: 2; } .fact:nth-child(4) { --i: 3; } .fact:nth-child(5) { --i: 4; }
+.fact__media { position: relative; flex: none; overflow: hidden; background: rgb(255 255 255 / 0.08); }
+.fact__media .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.fact__card:hover .fact__media .ph { transform: scale(1.06); }
+.fact__glyph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--lumen); background: radial-gradient(circle at 50% 40%, rgb(143 227 178 / 0.22), transparent 70%); }
+.fact__text { display: grid; gap: 0.15rem; min-width: 0; }
+.fact__k { font-weight: 600; font-size: var(--fs-sm); line-height: 1.25; }
+.fact__v { font-size: var(--fs-xs); line-height: 1.35; color: var(--text-3); }
+.fact__go { flex: none; margin-inline-start: auto; color: var(--lumen); opacity: 0.7; transition: transform 400ms var(--ease-out), opacity 300ms; }
+.fact__card:hover .fact__go { opacity: 1; transform: translateX(3px); }
+:root[dir='rtl'] .fact__card:hover .fact__go { transform: translateX(-3px) scaleX(-1); }
+.fact--doctor { display: none; }
+
+/* ① Cinéma — tout se pose sur la vidéo plein écran ; les examens en bandeau vitré en bas */
+@media (min-width: 960px) and (min-aspect-ratio: 4 / 5) {
+  .world[data-hero='cinema'] .arrival__facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(1.75rem, 5vh, 3rem);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: var(--r-lg);
+    background: rgb(13 20 18 / 0.42);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    overflow: hidden;
+  }
+  .world[data-hero='cinema'] .fact + .fact { border-inline-start: 1px solid rgb(255 255 255 / 0.1); }
+  .world[data-hero='cinema'] .fact__card { padding: var(--s-4); transition: background-color 300ms; }
+  .world[data-hero='cinema'] .fact__card:hover { background: rgb(255 255 255 / 0.06); }
+  .world[data-hero='cinema'] .fact__media { width: 3.25rem; height: 3.25rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(143 227 178 / 0.35); }
+}
+.world[data-hero='cinema'] .arrival__main { max-width: 44rem; }
+.world[data-hero='cinema'] .world__shade { background:
+    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.55) 30%, transparent 62%),
+    linear-gradient(to right, rgb(13 20 18 / 0.72) 0%, rgb(13 20 18 / 0.25) 45%, transparent 68%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.6), transparent 20%); }
+:root[dir='rtl'] .world[data-hero='cinema'] .world__shade { background:
+    linear-gradient(to top, rgb(13 20 18 / 0.92) 0%, rgb(13 20 18 / 0.55) 30%, transparent 62%),
+    linear-gradient(to left, rgb(13 20 18 / 0.72) 0%, rgb(13 20 18 / 0.25) 45%, transparent 68%),
+    linear-gradient(to bottom, rgb(13 20 18 / 0.6), transparent 20%); }
+
+/* ② Panneau — un panneau d'accueil sur le côté ; la vidéo reste visible à côté, avec l'invitation à entrer.
+   Au défilement, le panneau glisse hors de l'écran et la visite prend toute la place. */
+@media (min-width: 960px) and (min-aspect-ratio: 4 / 5) {
+  .world[data-hero='panel'] .act--arrival .act__pin { align-items: stretch; }
+  .world[data-hero='panel'] .arrival { display: flex; padding: 0; height: 100%; }
+  .world[data-hero='panel'] .arrival__grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: min(38rem, 44vw);
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: calc(var(--header-h) + var(--s-6)) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 6vh, 3.5rem) var(--edge);
+    background: linear-gradient(160deg, rgb(13 20 18 / 0.9), rgb(13 20 18 / 0.78));
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(18px) saturate(1.1);
+    border-inline-end: 1px solid rgb(143 227 178 / 0.18);
+    box-shadow: 30px 0 80px rgb(0 0 0 / 0.25);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .world[data-hero='panel'] .intro__name { font-size: clamp(2.6rem, 1.2rem + 3.6vw, 5rem); }
+  .world[data-hero='panel'] .intro__tagline { font-size: var(--fs-lg); }
+  .world[data-hero='panel'] .arrival__facts { grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid rgb(255 255 255 / 0.1); }
+  .world[data-hero='panel'] .fact__card { padding: var(--s-2); border-radius: var(--r-md); transition: background-color 300ms; }
+  .world[data-hero='panel'] .fact__card:hover { background: rgb(255 255 255 / 0.06); }
+  .world[data-hero='panel'] .fact__media { width: 3.5rem; height: 3.5rem; border-radius: var(--r-sm); }
+  .world[data-hero='panel'] .arrival__hint { display: none; }
+  .world[data-hero='panel'] .arrival__enter {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(min(38rem, 44vw) + (100% - min(38rem, 44vw)) / 2);
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    gap: var(--s-2);
+    width: 10.5rem;
+    height: 10.5rem;
+    padding: var(--s-5);
+    border-radius: 50%;
+    text-align: center;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: #fff;
+    text-decoration: none;
+    background: rgb(13 20 18 / 0.35);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(255 255 255 / 0.3);
+  }
+  :root[dir='rtl'] .world[data-hero='panel'] .arrival__enter { translate: 50% -50%; }
+  :root[lang='ar'] .world[data-hero='panel'] .arrival__enter { text-transform: none; font-size: var(--fs-sm); }
+  .world[data-hero='panel'] .arrival__enter .icon { color: var(--lumen); }
+  .world[data-hero='panel'] .arrival__ring { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--lumen); animation: enter-ring 2.4s var(--ease-out) infinite; }
+  .world[data-hero='panel'] .arrival__enter:hover { background: rgb(13 20 18 / 0.55); }
+  .world[data-hero='panel'] .world__shade { background:
+      linear-gradient(to bottom, rgb(13 20 18 / 0.55), transparent 22%),
+      radial-gradient(ellipse 120% 95% at 70% 50%, transparent 60%, rgb(0 0 0 / 0.35)); }
+}
+@keyframes enter-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+
+/* ③ Mosaïque — le titre d'un côté, une mosaïque de cartes en photo de l'autre (examens, médecin) */
+@media (min-width: 960px) and (min-aspect-ratio: 4 / 5) {
+  .world[data-hero='mosaic'] .arrival__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: end; }
+  .world[data-hero='mosaic'] .intro__name { font-size: clamp(2.8rem, 1.2rem + 4.2vw, 6rem); }
+  .world[data-hero='mosaic'] .arrival__facts {
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'mri ct mammo' 'mri us doctor';
+    gap: var(--s-3);
+    height: min(58vh, 34rem);
+  }
+  .world[data-hero='mosaic'] .fact--mri { grid-area: mri; }
+  .world[data-hero='mosaic'] .fact--ct { grid-area: ct; }
+  .world[data-hero='mosaic'] .fact--mammo { grid-area: mammo; }
+  .world[data-hero='mosaic'] .fact--us { grid-area: us; }
+  .world[data-hero='mosaic'] .fact--doctor { display: flex; grid-area: doctor; }
+  .world[data-hero='mosaic'] .fact__card {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0;
+    padding: var(--s-4);
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(13 20 18 / 0.5);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.3);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .world[data-hero='mosaic'] .fact__media { position: absolute; inset: 0; background: transparent; }
+  .world[data-hero='mosaic'] .fact__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(13 20 18 / 0.9), rgb(13 20 18 / 0.15) 55%, transparent); }
+  .world[data-hero='mosaic'] .fact__text { position: relative; }
+  .world[data-hero='mosaic'] .fact__k { font-size: var(--fs-md, 1rem); }
+  .world[data-hero='mosaic'] .fact__v { color: var(--text-2); }
+  .world[data-hero='mosaic'] .fact__go { position: absolute; top: var(--s-4); inset-inline-end: var(--s-4); width: 2rem; height: 2rem; padding: 0.45rem; border-radius: 50%; background: rgb(13 20 18 / 0.55); opacity: 1; }
+  .world[data-hero='mosaic'] .fact--us .fact__card { background: linear-gradient(150deg, rgb(43 120 88 / 0.55), rgb(13 20 18 / 0.7)); }
+  .world[data-hero='mosaic'] .fact--mri .fact__k { font-size: var(--fs-lg); }
+  .world[data-hero='mosaic'] .arrival__hint { justify-content: flex-start; margin-inline-start: var(--edge); }
+}
+/* Mosaïque : laisse la place au sommaire des scènes, sur le bord de l'écran. */
+@media (min-width: 1100px) and (min-aspect-ratio: 4 / 5) {
+  .world[data-hero='mosaic'] .arrival__facts { margin-inline-end: clamp(3.5rem, 6vw, 6.5rem); }
+}
+
+/* Écrans étroits ou tenus debout : un seul enchaînement compact, sous la vidéo ; les examens en rangée
+   que l'on fait glisser au doigt (les trois styles se rejoignent). */
+@media (max-width: 959px), (max-aspect-ratio: 4 / 5) {
+  .arrival { padding-bottom: clamp(1.5rem, 5vh, 3rem); }
+  .intro__name { font-size: clamp(2.4rem, 1.4rem + 6vw, 4.5rem); }
+  .arrival__lead { display: none; }
+  .arrival__actions { margin-top: var(--s-5); }
+  .arrival__actions .btn { flex: 1 1 100%; justify-content: center; }
+  .intro__eyebrow { white-space: normal; }
+  .arrival__info { margin-top: var(--s-4); }
+  .arrival__facts {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(13.5rem, 72%);
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .arrival__facts::-webkit-scrollbar { display: none; }
+  .fact { scroll-snap-align: start; }
+  .fact__card { padding: var(--s-2); padding-inline-end: var(--s-3); border-radius: var(--r-md); border: 1px solid rgb(255 255 255 / 0.14); background: rgb(13 20 18 / 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .fact__media { width: 3rem; height: 3rem; border-radius: var(--r-sm); }
+  .world[data-hero='mosaic'] .fact--doctor { display: flex; }
+  .world[data-hero='panel'] .arrival__grid { padding-top: var(--s-5); padding-bottom: var(--s-4); border-radius: var(--r-lg) var(--r-lg) 0 0; background: linear-gradient(to bottom, rgb(13 20 18 / 0.2), rgb(13 20 18 / 0.85) 30%); }
+  .arrival__hint { margin-top: var(--s-4); }
+  .arrival__hint .intro__hint-line { height: 1.5rem; }
+}
+@media (max-aspect-ratio: 4 / 5) and (max-height: 760px) {
+  .arrival__info, .arrival__hint { display: none; }
+  .intro__tagline { margin-top: var(--s-3); }
+}
 
 /* Acte 1 — les lieux : un texte discret par lieu, posé en bas de l'écran tant qu'on s'y trouve */
 .step { display: flex; flex-direction: column; justify-content: flex-end; padding-block: var(--s-7); }
@@ -588,7 +805,6 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
     filter: blur(14px) saturate(1.3);
     opacity: 0.3;
   }
-  .intro { padding-bottom: clamp(2.5rem, 8vh, 5rem); }
   .js .world:not(.is-plain) .step__caption { bottom: clamp(1.5rem, 5vh, 3rem); }
 }
 @media (max-width: 719px) {
@@ -598,12 +814,11 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
 
 /* Écran bas (téléphone tenu à l'horizontale) : l'arrivée tient dans la hauteur, sous le menu. */
 @media (max-height: 520px) {
-  .intro { padding-bottom: var(--s-5); }
   .intro__title { gap: var(--s-3); }
   .intro__name { font-size: clamp(2.25rem, 15vh, 4rem); }
   .intro__tagline { margin-top: var(--s-3); font-size: var(--fs-lg); }
-  .intro__hint { margin-top: var(--s-4); }
-  .intro__hint-line { height: 1.5rem; }
+  .arrival__lead, .arrival__info, .arrival__facts, .arrival__hint { display: none; }
+  .arrival__actions { margin-top: var(--s-4); }
   .panel { padding-block: calc(var(--header-h) + var(--s-4)) var(--s-7); }
 }
 
@@ -614,5 +829,6 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
   .js .world:not(.is-plain) :is(.place__head, .place__body) > *, .js .world:not(.is-plain) .place.is-on :is(.place__head, .place__body) > * { transform: none; transition: opacity 200ms; transition-delay: 0s; }
   .js .world:not(.is-plain) .place__ring { scale: 1; transition: opacity 200ms; }
   .js .world:not(.is-plain) .world__dim, .world__video, .world__top { transition: none; }
-  .intro__eyebrow, .intro__name, .intro__tagline, .intro__hint, .intro__hint-line::after { animation: none; }
+  .intro__eyebrow, .intro__name, .intro__tagline, .intro__hint, .intro__hint-line::after,
+  .arrival__lead, .arrival__actions, .arrival__info, .fact__card, .arrival__enter, .arrival__ring { animation: none; }
 }

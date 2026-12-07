@@ -332,6 +332,14 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     posterMobile: 'tourOpeningMobile',
     /** Nom affiché en grand à l'arrivée et à la fin de la visite. */
     title: 'Health Fes Plaza',
+    /**
+     * Style de l'arrivée (premier écran, avant que la visite ne commence au défilement) :
+     *   'cinema'  — texte, boutons et bandeau des examens posés sur la vidéo plein écran ;
+     *   'panel'   — panneau d'accueil sur le côté, la vidéo visible à côté, qui s'ouvre au défilement ;
+     *   'mosaic'  — titre et mosaïque de cartes (examens en photo, médecin, horaires) sur la vidéo.
+     * Pour comparer sans rien changer ici : ajouter ?hero=cinema, ?hero=panel ou ?hero=mosaic à l'adresse.
+     */
+    hero: 'panel',
     /** Fin du plan d'arrivée (secondes) : jusque-là, seuls le nom et la phrase d'accueil sont à l'écran. */
     introUntil: 2.4,
     /** Rythme de la visite : hauteur de défilement (en % d'écran) par seconde de vidéo. Plus grand = plus lent. */

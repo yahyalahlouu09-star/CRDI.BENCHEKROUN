@@ -110,6 +110,24 @@ export function film(ctx, parts) {
   const wa = waDirectUrl(ctx);
   const tel = center.phone ? center.phone.replace(/\s+/g, '') : null;
   const building = h.tour.scenes.building;
+  /* Arrivée : les examens phares (textes `home.hero.facts`, même ordre), avec photo quand elle existe, et le médecin.
+     Le style de l'arrivée (cinema, panel, mosaic) se règle dans center.config.js → film.hero. */
+  const FACTS = ['mri', 'ct', 'us', 'mammo'];
+  const FACT_PLACE = { mri: 'mri', ct: 'ct', mammo: 'mammo', us: 'ultrasound' };
+  const factHref = (id) => {
+    const exam = center.exams.find((e) => e.id === id);
+    if (exam) return ctx.url({ id: 'exam', exam });
+    const step = steps.find((x) => x.id === FACT_PLACE[id]);
+    return step ? (step.id === 'ct' ? '#examens' : `#lieu-${step.id}`) : '#examens';
+  };
+  const factPhoto = (id) => {
+    const key = [`visit.${FACT_PLACE[id]}`, `tour.${FACT_PLACE[id]}`].find((k) => center.placements?.[k]);
+    return key ? photo(ctx, key, { sizes: '(min-width: 960px) 20vw, 40vw', alt: '' }) : html`<span class="fact__glyph">${icon('scan', { size: 32 })}</span>`;
+  };
+  const arrivalFacts = html`${h.hero.facts.map(([k, v], i) => {
+    const id = FACTS[i] ?? `fact${i}`;
+    return html`<li class="fact fact--${id}"><a class="fact__card" href="${factHref(id)}"><span class="fact__media">${factPhoto(id)}</span><span class="fact__text"><span class="fact__k">${k}</span><span class="fact__v">${v}</span></span>${icon('arrow', { size: 16, cls: 'icon--flip fact__go' })}</a></li>`;
+  })}<li class="fact fact--doctor"><a class="fact__card" href="${ctx.url({ id: 'doctor' })}"><span class="fact__media">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 20vw, 40vw', alt: '' })}</span><span class="fact__text"><span class="fact__k">${center.doctor.name}</span><span class="fact__v">${h.doctor.role}</span></span>${icon('arrow', { size: 16, cls: 'icon--flip fact__go' })}</a></li>`;
   const acts = [
     ['#visite', t.scenes.reception.name],
     ['#examens', d.nav.visit],
@@ -119,7 +137,7 @@ export function film(ctx, parts) {
     ['#fin', d.nav.book],
   ];
 
-  return html`<div class="world" id="visite" data-film data-src="${f.src.url}"${f.srcMobile ? html` data-src-mobile="${f.srcMobile.url}"` : ''} data-duration="${f.duration}" data-pace="${f.pace}">
+  return html`<div class="world" id="visite" data-film data-src="${f.src.url}"${f.srcMobile ? html` data-src-mobile="${f.srcMobile.url}"` : ''} data-duration="${f.duration}" data-pace="${f.pace}" data-hero="${f.hero ?? 'cinema'}">
   <div class="world__stage" aria-hidden="true" data-film-stage>
     <canvas class="world__ambient" width="32" height="18" data-film-ambient></canvas>
     <div class="world__screen" data-film-screen>
@@ -148,10 +166,26 @@ export function film(ctx, parts) {
   <div class="world__flow">
     <section class="act act--arrival" data-act="0" ${seg([0, f.introUntil])} aria-labelledby="hero-title">
       <div class="act__pin">
-        <div class="container intro" data-film-intro>
-          <h1 class="intro__title" id="hero-title"><span class="eyebrow eyebrow--light intro__eyebrow">${h.hero.eyebrow}</span> <span class="display intro__name">${f.title}</span></h1>
-          <p class="display intro__tagline"><span>${h.hero.title1}</span> <em>${h.hero.title2}</em></p>
-          <p class="intro__hint" aria-hidden="true"><span class="intro__hint-line"></span>${t.scrollHint}</p>
+        <div class="arrival" data-film-intro>
+          <div class="container arrival__grid" data-arrival-panel>
+            <div class="arrival__main" data-arrival-main>
+              <h1 class="intro__title" id="hero-title"><span class="eyebrow eyebrow--light intro__eyebrow">${h.hero.eyebrow}</span> <span class="display intro__name">${f.title}</span></h1>
+              <p class="display intro__tagline"><span>${h.hero.title1}</span> <em>${h.hero.title2}</em></p>
+              <p class="arrival__lead">${h.hero.lead}</p>
+              <div class="actions arrival__actions">
+                <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
+                <a class="btn btn--glass btn--lg" href="#lieu-${steps[0].id}"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
+              </div>
+              <ul class="arrival__info">
+                <li>${icon('clock', { size: 16 })}<span>${d.periods.morning.hint} · ${d.periods.afternoon.hint}</span></li>
+                ${tel ? html`<li>${icon('phone', { size: 16 })}<a href="tel:${tel}" dir="ltr">${center.phone}</a></li>` : ''}
+                <li>${icon('pin', { size: 16 })}<span>${d.common.fez}</span></li>
+              </ul>
+            </div>
+            <ul class="arrival__facts" aria-label="${d.nav.visit}">${arrivalFacts}</ul>
+          </div>
+          <a class="arrival__enter" href="#lieu-${steps[0].id}" aria-hidden="true" tabindex="-1"><span class="arrival__ring"></span><span class="arrival__enter-text">${t.scrollHint}</span>${icon('arrowDown', { size: 20 })}</a>
+          <p class="intro__hint arrival__hint" aria-hidden="true"><span class="intro__hint-line"></span>${t.scrollHint}</p>
         </div>
       </div>
     </section>
@@ -159,7 +193,7 @@ export function film(ctx, parts) {
     <section class="act act--tour" data-act="1" aria-label="${d.nav.visit}">
       <noscript><video class="world__noscript" src="${f.src.url}" controls preload="none" playsinline aria-label="${t.label}"></video></noscript>
       ${steps.map(
-        (s) => html`<article class="step place place--${s.id}" data-place data-len="${(s.to - s.from).toFixed(2)}" ${seg([s.from, s.to])}${s.id === 'ct' ? html` id="examens"` : ''}>
+        (s) => html`<article class="step place place--${s.id}" data-place data-len="${(s.to - s.from).toFixed(2)}" ${seg([s.from, s.to])}${s.id === 'ct' ? html` id="examens"` : html` id="lieu-${s.id}"`}>
         <div class="place__comp">
           ${placed(`visit.${s.id}`) ? '' : html`<span class="place__ring" aria-hidden="true"></span>`}
           ${placeMedia(s.id)}
