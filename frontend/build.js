@@ -370,7 +370,7 @@ async function processFilm(center, out) {
     poster: f.poster ?? 'home.hero',
     posterMobile: f.posterMobile ?? null,
     title: f.title,
-    hero: ['cinema', 'panel', 'mosaic'].includes(f.hero) ? f.hero : 'cinema',
+    hero: ['cinema', 'panel', 'mosaic', 'photo'].includes(f.hero) ? f.hero : 'cinema',
     introUntil: Number(f.introUntil) || 2,
     pace: Math.min(Math.max(Number(f.pace) || 10, 4), 30),
     duration: Number(f.duration),

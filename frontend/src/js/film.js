@@ -41,7 +41,7 @@ export async function initFilm() {
   const actLinks = [...root.querySelectorAll('[data-film-act]')];
   // Style de l'arrivée : réglé dans center.config.js (film.hero) ; ?hero=cinema|panel|mosaic pour comparer.
   const heroParam = new URLSearchParams(location.search).get('hero');
-  if (['cinema', 'panel', 'mosaic'].includes(heroParam)) root.dataset.hero = heroParam;
+  if (['cinema', 'panel', 'mosaic', 'photo'].includes(heroParam)) root.dataset.hero = heroParam;
 
   const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // écran tenu debout : vidéo verticale (film.css)
   const rtl = document.documentElement.dir === 'rtl';
@@ -373,7 +373,14 @@ export async function initFilm() {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: intro.closest('.act'), start: 'top top', end: 'bottom bottom', scrub: 0.4 },
       });
-      if (style === 'panel') {
+      if (root.dataset.hero === 'photo') {
+        // Une seule photo de l'accueil : elle grandit légèrement et s'efface, la vidéo prend le relais.
+        const frame = $('[data-arrival-frame]');
+        const hint = $('.arrival__entry-hint');
+        animated.push(frame, hint);
+        tl.fromTo(frame, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 1.12, ease: 'power1.in', duration: 1 }, 0)
+          .fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 0);
+      } else if (style === 'panel') {
         const panel = $('[data-arrival-panel]');
         const enter = $('.arrival__enter');
         animated.push(panel, enter);

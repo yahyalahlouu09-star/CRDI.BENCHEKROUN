@@ -185,6 +185,10 @@ export function film(ctx, parts) {
             </div>
             <ul class="arrival__facts" aria-label="${d.nav.visit}">${arrivalFacts}</ul>
           </div>
+          ${placed('visit.entry') ? html`<div class="arrival__entry" aria-hidden="true">
+            <figure class="arrival__frame" data-arrival-frame><div class="arrival__frame-in">${photo(ctx, 'visit.entry', { sizes: '(max-aspect-ratio: 4/5) 92vw, 70vw', eager: f.hero === 'photo', priority: f.hero === 'photo', alt: '' })}</div></figure>
+            <p class="intro__hint arrival__entry-hint"><span class="intro__hint-line"></span>${t.scrollHint}</p>
+          </div>` : ''}
           <a class="arrival__enter" href="#lieu-${steps[0].id}" aria-hidden="true" tabindex="-1"><span class="arrival__ring"></span><span class="arrival__enter-text">${t.scrollHint}</span>${icon('arrowDown', { size: 20 })}</a>
           <p class="intro__hint arrival__hint" aria-hidden="true"><span class="intro__hint-line"></span>${t.scrollHint}</p>
         </div>

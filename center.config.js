@@ -291,6 +291,7 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     'visit.centre': 'care', //            « Le centre » : l'espace de soins…
     'visit.centre.detail': 'reception:desk', //  …et le comptoir d'accueil
     'visit.access': 'building', //        « Nous rendre visite » : la façade
+    'visit.entry': 'reception', //       arrivée (style « photo ») : la photo de l'accueil dans le cadre en verre
     'visit.arrival': 'reception:panorama', // arrivée (style « panel ») : photo de l'accueil dans le panneau vitré
     // Page médecin
     'doctor.portrait': 'doctor', //       portrait en arche, en tête de page
@@ -337,10 +338,12 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
      * Style de l'arrivée (premier écran, avant que la visite ne commence au défilement) :
      *   'cinema'  — texte, boutons et bandeau des examens posés sur la vidéo plein écran ;
      *   'panel'   — panneau d'accueil sur le côté, la vidéo visible à côté, qui s'ouvre au défilement ;
-     *   'mosaic'  — titre et mosaïque de cartes (examens en photo, médecin, horaires) sur la vidéo.
-     * Pour comparer sans rien changer ici : ajouter ?hero=cinema, ?hero=panel ou ?hero=mosaic à l'adresse.
+     *   'mosaic'  — titre et mosaïque de cartes (examens en photo, médecin, horaires) sur la vidéo ;
+     *   'photo'   — seulement une photo de l'accueil dans un cadre en verre, sur la vidéo : elle s'efface
+     *               au défilement et la visite continue (photo : `placements` → « visit.entry »).
+     * Pour comparer sans rien changer ici : ajouter ?hero=cinema, ?hero=panel, ?hero=mosaic ou ?hero=photo à l'adresse.
      */
-    hero: 'panel',
+    hero: 'photo',
     /** Fin du plan d'arrivée (secondes) : jusque-là, seuls le nom et la phrase d'accueil sont à l'écran. */
     introUntil: 2.4,
     /** Rythme de la visite : hauteur de défilement (en % d'écran) par seconde de vidéo. Plus grand = plus lent. */
