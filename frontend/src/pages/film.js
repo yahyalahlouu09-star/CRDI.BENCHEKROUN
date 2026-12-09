@@ -169,6 +169,7 @@ export function film(ctx, parts) {
         <div class="arrival" data-film-intro>
           <div class="container arrival__grid" data-arrival-panel>
             <div class="arrival__main" data-arrival-main>
+              ${placed('visit.arrival') ? html`<figure class="arrival__photo">${photo(ctx, 'visit.arrival', { sizes: '(min-width: 960px) 36vw, 1px', eager: f.hero === 'panel', alt: '' })}<figcaption class="arrival__photo-tag">${t.scenes.reception.name}</figcaption></figure>` : ''}
               <h1 class="intro__title" id="hero-title"><span class="eyebrow eyebrow--light intro__eyebrow">${h.hero.eyebrow}</span> <span class="display intro__name">${f.title}</span></h1>
               <p class="display intro__tagline"><span>${h.hero.title1}</span> <em>${h.hero.title2}</em></p>
               <p class="arrival__lead">${h.hero.lead}</p>

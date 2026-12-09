@@ -291,6 +291,7 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     'visit.centre': 'care', //            « Le centre » : l'espace de soins…
     'visit.centre.detail': 'reception:desk', //  …et le comptoir d'accueil
     'visit.access': 'building', //        « Nous rendre visite » : la façade
+    'visit.arrival': 'reception:panorama', // arrivée (style « panel ») : photo de l'accueil dans le panneau vitré
     // Page médecin
     'doctor.portrait': 'doctor', //       portrait en arche, en tête de page
     'doctor.band': 'reception:panorama', // bandeau panoramique sous le parcours (format 2:1)
