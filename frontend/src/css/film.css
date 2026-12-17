@@ -981,3 +981,6 @@ html:not(.js) .intro__hint, .world.is-plain .intro__hint { display: none; }
   .intro__eyebrow, .intro__name, .intro__tagline, .intro__hint, .intro__hint-line::after,
   .arrival__lead, .arrival__actions, .arrival__info, .fact__card, .arrival__enter, .arrival__ring { animation: none; }
 }
+
+/* En-tête du site (pastille vitrée plus haute que l’ancienne barre) : décalages de la visite en conséquence */
+.page-visit { --header-h: 6.75rem; }

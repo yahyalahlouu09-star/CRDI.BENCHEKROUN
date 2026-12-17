@@ -27,7 +27,8 @@ const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
 /** Feuilles du site (design « menthe et verre », dossier src/css/site). */
 const CSS_FILES = ['tokens', 'base', 'components', 'layout', 'pages', 'booking'];
 /** Feuilles de la page Visite virtuelle (expérience vidéo plein écran, dossier src/css). */
-const VISIT_CSS_FILES = ['tokens', 'base', 'layout', 'components', 'home', 'film', 'pages', 'booking'];
+// La visite garde sa feuille immersive, mais avec l'en-tête et le pied de page du site (site/layout).
+const VISIT_CSS_FILES = ['tokens', 'base', 'layout', 'site/layout', 'components', 'home', 'film', 'pages', 'booking'];
 const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
 const sha = (data, n = 10) => createHash('sha256').update(data).digest('hex').slice(0, n);

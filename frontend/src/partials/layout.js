@@ -188,86 +188,6 @@ function siteFooter(ctx) {
 </footer>`;
 }
 
-/* ───────────── Page Visite virtuelle : en-tête transparent posé sur la vidéo ───────────── */
-function header(ctx) {
-  const { d } = ctx;
-  const home = ctx.url({ id: 'home' });
-  const links = navLinks(ctx).map(([href, label, current]) => [href, label, current]);
-  return html`<header class="site-header" data-header>
-  <div class="container site-header__inner">
-    <a class="brand" href="${home}" aria-label="${d.nav.home}">
-      ${logoMark({ size: 44 })}
-      <span class="brand__text"><span class="brand__name">${d.meta.siteName}</span><span class="brand__tag">${d.brand.tagline}</span></span>
-    </a>
-    <nav class="nav" aria-label="${d.nav.menu}">
-      <ul class="nav__list">${links.map(
-        ([href, label, current]) => html`<li><a class="nav__link" href="${href}"${current ? raw(' aria-current="page"') : ''}>${label}</a></li>`,
-      )}</ul>
-    </nav>
-    <div class="site-header__actions">
-      ${langSwitch(ctx, 'lang-switch--header')}
-      <button class="btn btn--primary btn--sm site-header__book" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.nav.book}</span></button>
-      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
-        <span class="sr-only">${d.nav.openMenu}</span><span class="burger__lines" aria-hidden="true"></span>
-      </button>
-    </div>
-  </div>
-  <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
-    <nav class="container mobile-menu__inner" aria-label="${d.nav.menu}">
-      <ul class="mobile-menu__list">${links.map(
-        ([href, label], i) => html`<li><a class="mobile-menu__link" href="${href}"><span class="mono">0${i + 1}</span>${label}</a></li>`,
-      )}</ul>
-      <div class="mobile-menu__foot">
-        <button class="btn btn--primary btn--lg btn--block" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
-        ${langSwitch(ctx, 'lang-switch--menu')}
-      </div>
-    </nav>
-  </div>
-</header>`;
-}
-
-function footer(ctx) {
-  const { d, center } = ctx;
-  const home = ctx.url({ id: 'home' });
-  const year = new Date().getFullYear();
-  return html`<footer class="site-footer">
-  <div class="container site-footer__grid">
-    <div class="site-footer__brand">
-      <a class="brand brand--light" href="${home}" aria-label="${d.nav.home}">
-        ${logoMark({ size: 48 })}
-        <span class="brand__text"><span class="brand__name">${d.meta.siteName}</span><span class="brand__tag">${d.brand.tagline}</span></span>
-      </a>
-      <p class="site-footer__tagline">${d.footer.tagline}</p>
-      <p class="site-footer__secure">${icon('lock', { size: 16 })}<span>${d.footer.secure}</span></p>
-    </div>
-    <nav class="site-footer__col" aria-label="${d.footer.explore}">
-      <p class="site-footer__title">${d.footer.explore}</p>
-      <ul>
-        <li><a href="${ctx.url({ id: 'visit' })}">${d.nav.visit}</a></li>
-        <li><a href="${ctx.url({ id: 'doctor' })}">${d.nav.doctor}</a></li>
-        <li><a href="${ctx.url({ id: 'contact' })}">${d.nav.contact}</a></li>
-      </ul>
-    </nav>
-    <nav class="site-footer__col" aria-label="${d.footer.exams}">
-      <p class="site-footer__title">${d.footer.exams}</p>
-      <ul>${center.exams.map((e) => html`<li><a href="${ctx.url({ id: 'exam', exam: e })}">${d.exams[e.id].name}</a></li>`)}</ul>
-    </nav>
-    <div class="site-footer__col">
-      <p class="site-footer__title">${d.footer.info}</p>
-      <ul>
-        <li><a href="${ctx.url({ id: 'privacy' })}">${d.footer.privacy}</a></li>
-        ${center.instagram ? html`<li><a class="site-footer__social" href="${center.instagram}" target="_blank" rel="noopener">${icon('instagram', { size: 18 })}<span>${d.common.instagramHandle}</span></a></li>` : ''}
-      </ul>
-      ${langSwitch(ctx, 'lang-switch--footer')}
-    </div>
-  </div>
-  <div class="container site-footer__base">
-    <p>© ${year} ${d.meta.siteName}. ${d.footer.rights}</p>
-    <p>${d.footer.emergency}</p>
-  </div>
-</footer>`;
-}
-
 function bookingDialog(ctx) {
   const { d } = ctx;
   const b = d.booking;
@@ -402,9 +322,9 @@ export function layout(ctx, { meta, body, bodyClass = '', theme = 'site' }) {
 ${head(ctx, meta, theme)}
 <body class="${bodyClass}">
 <a class="skip-link" href="#main">${d.nav.skip}</a>
-${visit ? header(ctx) : siteHeader(ctx)}
+${siteHeader(ctx)}
 ${body}
-${visit ? footer(ctx) : `${ctx.page.id === 'home' ? '' : valuesStrip(ctx)}${siteFooter(ctx)}`}
+${visit ? '' : ctx.page.id === 'home' ? '' : valuesStrip(ctx)}${siteFooter(ctx)}
 ${visit ? '' : contactDock(ctx)}
 ${bookingDialog(ctx)}
 ${appData(ctx)}

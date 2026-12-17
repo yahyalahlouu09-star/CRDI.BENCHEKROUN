@@ -95,6 +95,11 @@
   --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
   --container: 82rem;
   --header-h: 4.5rem;
+  /* Repris du site (en-tête et pied de page partagés avec la visite) */
+  --g-100: #e9ece0; --g-300: #b8d59c; --g-500: #4f8757; --g-700: #2c5639; --g-800: #234430; --g-900: #1b3527;
+  --glass-strong: rgb(255 252 247 / 0.86);
+  --glass-line: rgb(255 255 255 / 0.7);
+  --blur: blur(18px) saturate(160%);
 
   /* ── Formes & profondeur ── */
   --r-xs: 4px; --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
