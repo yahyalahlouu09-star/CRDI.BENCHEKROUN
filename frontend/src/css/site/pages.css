@@ -464,6 +464,7 @@
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 18%);
 }
+:root[dir='rtl'] .ph-hero__img { inset-inline-end: -1%; } /* enseigne entière à gauche */
 :root[dir='rtl'] .ph-hero__img { -webkit-mask-image: linear-gradient(270deg, transparent 0%, #000 18%); mask-image: linear-gradient(270deg, transparent 0%, #000 18%); }
 .ph-hero .veil { width: 128%; height: 158%; }
 :root[dir='rtl'] .ph-hero .veil { inset-inline-start: auto; right: 0; left: auto; transform-origin: center; inset: 0 0 auto auto; }

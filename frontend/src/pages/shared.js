@@ -17,7 +17,7 @@ export function breadcrumb(ctx, items) {
  */
 export function pageHero(ctx, { crumbs, eyebrow, title, lead, media, extra = '' }) {
   return html`<section class="ph-hero${media ? ' ph-hero--media' : ''}" aria-labelledby="page-title">
-    <div class="ph-hero__bg" aria-hidden="true">${mock('hall', 1344, 792, 'ph-hero__img')}</div>
+    <div class="ph-hero__bg" aria-hidden="true">${mock('hall-reel', 1344, 756, 'ph-hero__img')}</div>
     ${heroVeil()}
     <div class="container ph-hero__grid">
       <div class="ph-hero__text">
