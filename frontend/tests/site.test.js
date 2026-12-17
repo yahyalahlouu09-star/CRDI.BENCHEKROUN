@@ -49,7 +49,7 @@ test('gabarits : les valeurs interpolées sont échappées (anti-XSS)', () => {
 });
 
 test('site généré : pages, référencement et sécurité (après `npm run build`)', { skip: !existsSync(DIST) && 'lancer npm run build' }, () => {
-  const pages = ['fr/index.html', 'ar/index.html', 'en/index.html', 'fr/examens/irm/index.html', 'en/exams/mri/index.html', 'fr/medecin/index.html', 'fr/contact/index.html', 'fr/confidentialite/index.html', 'fr/404.html', 'admin/index.html'];
+  const pages = ['fr/index.html', 'ar/index.html', 'en/index.html', 'fr/examens/irm/index.html', 'en/exams/mri/index.html', 'fr/le-centre/index.html', 'fr/examens/index.html', 'fr/rendez-vous/index.html', 'fr/contact/index.html', 'fr/confidentialite/index.html', 'fr/404.html', 'admin/index.html'];
   for (const p of pages) assert.ok(existsSync(path.join(DIST, p)), p);
 
   const home = readFileSync(path.join(DIST, 'fr/index.html'), 'utf8');
@@ -61,14 +61,16 @@ test('site généré : pages, référencement et sécurité (après `npm run bui
   assert.doesNotMatch(home, /\bon(click|load|error)=/i);
 
   if (center.film?.src) {
-    assert.match(home, /<div class="world" id="visite" data-film data-src="\/videos\/[\w-]+\.mp4"/, 'visite filmée : vidéo servie par le site');
-    assert.match(home, /<video class="world__video" preload="metadata"/, 'vidéo native, métadonnées seules');
+    const visit = readFileSync(path.join(DIST, 'fr/visite/index.html'), 'utf8');
+    assert.match(home, /href="\/fr\/visite\/"/, 'accueil : lien vers la visite virtuelle');
+    assert.match(visit, /<div class="world" id="visite" data-film data-src="\/videos\/[\w-]+\.mp4"/, 'visite filmée : vidéo servie par le site');
+    assert.match(visit, /<video class="world__video" preload="metadata"/, 'vidéo native, métadonnées seules');
     const rooms = center.film.scenes.filter((s) => s.at < center.film.scenes.find((x) => x.id === 'doctor').at);
-    assert.equal((home.match(/ data-place /g) ?? []).length, rooms.length, 'une composition par lieu de la visite');
-    assert.ok((home.match(/<figure class="shot /g) ?? []).length >= 8, 'les photographies du centre sont intégrées aux scènes');
-    for (const id of ['examens', 'medecin', 'centre', 'contact', 'rendez-vous', 'fin']) assert.match(home, new RegExp(` id="${id}"`), `scène #${id}`);
-    assert.match(home, /data-reviews/, 'avis Google réintégrés dans la visite');
-    assert.match(home, /class="map /, 'carte réintégrée dans la visite');
+    assert.equal((visit.match(/ data-place /g) ?? []).length, rooms.length, 'une composition par lieu de la visite');
+    assert.ok((visit.match(/<figure class="shot /g) ?? []).length >= 8, 'les photographies du centre sont intégrées aux scènes');
+    for (const id of ['examens', 'medecin', 'centre', 'contact', 'rendez-vous', 'fin']) assert.match(visit, new RegExp(` id="${id}"`), `scène #${id}`);
+    assert.match(visit, /data-reviews/, 'avis Google réintégrés dans la visite');
+    assert.match(visit, /class="map /, 'carte réintégrée dans la visite');
     assert.ok(readdirSync(path.join(DIST, 'assets')).some((v) => existsSync(path.join(DIST, 'assets', v, 'vendor', 'ScrollTrigger.min.js'))), 'GSAP servi par le site');
   }
 

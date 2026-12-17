@@ -1,76 +1,95 @@
 import { html } from '../lib/html.js';
+import { icon } from '../lib/icons.js';
 import { photo, illustrationBadge } from '../lib/photo.js';
-import { breadcrumbLd, doctorLd } from '../lib/seo.js';
+import { breadcrumbLd, clinicLd, doctorLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
-import { breadcrumb, ctaBand } from './shared.js';
+import { ctaBand, pageHero } from './shared.js';
 
-export default function doctorPage(ctx) {
+/** Salles montrées dans la galerie (photos de center.config.js ; noms : textes `home.tour.scenes`). */
+const GALLERY = ['ct', 'mri', 'mammo', 'care'];
+
+/** « Le centre » : le lieu, le médecin (biographie dépliable) et les engagements, en bref. */
+export default function aboutPage(ctx) {
   const { d, center } = ctx;
-  const p = d.doctorPage;
+  const p = d.aboutPage;
   const home = ctx.url({ id: 'home' });
   const bio = center.doctor.bio?.[ctx.lang];
+  const bioHtml = bio
+    ? bio.split(/\n{2,}/).map((block) => {
+        const items = block.split('\n');
+        return items.every((l) => /^\s*-\s/.test(l))
+          ? html`<ul class="checks">${items.map((l) => html`<li>${icon('check', { size: 16 })}<span>${l.replace(/^\s*-\s+/, '')}</span></li>`)}</ul>`
+          : html`<p>${block}</p>`;
+      })
+    : '';
 
   const body = html`<main id="main">
-  <section class="page-hero page-hero--doctor" aria-labelledby="page-title">
-    <div class="container page-hero__grid page-hero__grid--doctor">
-      <figure class="page-hero__figure">
-        <div class="frame frame--portal frame--reveal">${photo(ctx, 'doctor.portrait', { sizes: '(min-width: 960px) 34vw, 80vw', eager: true, priority: true })}</div>
+  ${pageHero(ctx, {
+    crumbs: [[d.nav.doctor, null]],
+    eyebrow: p.eyebrow,
+    title: p.title,
+    lead: p.lead,
+    media: html`<div class="frame frame--tall about-hero__frame">${photo(ctx, 'about.hero', { sizes: '(min-width: 960px) 36vw, 92vw', eager: true, priority: true })}</div>`,
+  })}
+
+  <section class="section--tight">
+    <ul class="container pillars">${p.pillars.map(
+      ([k, v], i) => html`<li class="card" data-reveal><span class="card__icon">${icon(['scan', 'user', 'check'][i] ?? 'check', { size: 22 })}</span><h2 class="card__title">${k}</h2><p class="card__text">${v}</p></li>`,
+    )}</ul>
+  </section>
+
+  <section class="section" aria-labelledby="doctor-title">
+    <div class="container doctor">
+      <figure class="doctor__figure" data-reveal>
+        <div class="frame frame--tall">${photo(ctx, 'doctor.portrait', { sizes: '(min-width: 960px) 32vw, 80vw' })}</div>
       </figure>
-      <div class="page-hero__text">
-        ${breadcrumb(ctx, [[d.nav.homeShort, home], [d.nav.doctor, null]])}
-        <p class="eyebrow">${p.eyebrow}</p>
-        <h1 class="display page-hero__title" id="page-title">${center.doctor.name}</h1>
-        <p class="page-hero__role">${d.home.doctor.role} — ${d.home.doctor.specialty}</p>
-        <p class="page-hero__lead">${p.lead}</p>
+      <div class="doctor__text">
+        <p class="eyebrow" data-reveal>${p.doctorEyebrow}</p>
+        <h2 class="section-title" id="doctor-title" data-reveal>${center.doctor.name}</h2>
+        <p class="doctor__role" data-reveal>${d.home.doctor.role} — ${d.home.doctor.specialty}</p>
+        <p class="section-lead" data-reveal>${p.doctorText}</p>
+        <ul class="chips" data-reveal>${d.home.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
+        ${bio ? html`<details class="bio" data-reveal><summary>${p.bioToggle}${icon('plus', { size: 18 })}</summary><div class="bio__body">${bioHtml}</div></details>` : ''}
       </div>
     </div>
   </section>
 
-  <section class="section article" aria-label="${center.doctor.name}">
-    <div class="container article__grid article__grid--single">
-      <div class="article__body">
-        <section class="article__section" data-reveal>
-          <h2 class="article__title"><span class="mono">01</span>${p.roleTitle}</h2>
-          ${p.roleText.map((t) => html`<p>${t}</p>`)}
-        </section>
-        <section class="article__section" data-reveal>
-          <h2 class="article__title"><span class="mono">02</span>${p.areasTitle}</h2>
-          <ul class="chips chips--lg">${d.home.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
-        </section>
-        ${
-          bio
-            ? html`<section class="article__section" data-reveal>
-          <h2 class="article__title"><span class="mono">03</span>${p.bioTitle}</h2>
-          ${bio.split(/\n{2,}/).map((block) => {
-            const items = block.split('\n');
-            return items.every((l) => /^\s*-\s/.test(l))
-              ? html`<ul class="bullets">${items.map((l) => html`<li>${l.replace(/^\s*-\s+/, '')}</li>`)}</ul>`
-              : html`<p>${block}</p>`;
-          })}
-        </section>`
-            : ''
-        }
+  <section class="section--tight" aria-labelledby="commit-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">${d.home.commitments.eyebrow}</p>
+        <h2 class="section-title" id="commit-title">${d.home.commitments.title}</h2>
       </div>
+      <ol class="commit glass">${d.home.commitments.items.map(
+        ([k, v], i) => html`<li class="commit__item" data-reveal><span class="commit__n">${String(i + 1).padStart(2, '0')}</span><div><h3 class="commit__title">${k}</h3><p class="commit__text">${v}</p></div></li>`,
+      )}</ol>
     </div>
   </section>
 
-  <section class="band" aria-label="${p.bandCaption}">
-    <figure class="container band__figure" data-reveal>
-      <div class="frame band__frame">${photo(ctx, 'doctor.band', { sizes: '(min-width: 1280px) 1200px, 100vw' })}${illustrationBadge(ctx, 'doctor.band')}</div>
-      <figcaption class="caption band__caption"><span class="band__line" aria-hidden="true"></span>${p.bandCaption}</figcaption>
-    </figure>
+  <section class="section--tight" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">${p.galleryEyebrow}</p>
+        <h2 class="section-title" id="gallery-title">${p.galleryTitle}</h2>
+      </div>
+      <ul class="gallery">${GALLERY.map(
+        (key) => html`<li class="gallery__item" data-reveal>
+          <figure class="frame gallery__frame">${photo(ctx, key, { sizes: '(min-width: 960px) 24vw, 46vw' })}${illustrationBadge(ctx, key)}<figcaption class="gallery__cap glass">${d.home.tour.scenes[key].name}</figcaption></figure>
+        </li>`,
+      )}</ul>
+    </div>
   </section>
 
   ${ctaBand(ctx, { title: p.ctaTitle, text: p.ctaText })}
 </main>`;
 
   return layout(ctx, {
-    bodyClass: 'page-doctor',
+    bodyClass: 'page-about',
     meta: {
       title: d.meta.doctor.title,
       description: d.meta.doctor.description,
-      ogImage: 'doctor.portrait',
-      jsonLd: [doctorLd(ctx), breadcrumbLd(ctx, [[d.meta.siteName, home], [center.doctor.name, ctx.url(ctx.page)]])],
+      ogImage: 'about.hero',
+      jsonLd: [clinicLd(ctx), doctorLd(ctx), breadcrumbLd(ctx, [[d.meta.siteName, home], [d.nav.doctor, ctx.url(ctx.page)]])],
     },
     body,
   });

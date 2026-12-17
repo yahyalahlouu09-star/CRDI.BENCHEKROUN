@@ -1,348 +1,102 @@
-import { html, fmt, get, lines } from '../lib/html.js';
+import { html } from '../lib/html.js';
+import { heroVeil, mock } from '../lib/homeArt.js';
 import { icon } from '../lib/icons.js';
-import { photo, photoData, isFullBleed, illustrationBadge } from '../lib/photo.js';
 import { clinicLd, doctorLd, websiteLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
-import { mapFrame } from './shared.js';
-import { film } from './film.js';
+import { reviewsSection, valuesStrip, visitBand } from './shared.js';
 
-const pad = (n) => String(n).padStart(2, '0');
+/** Examens mis en avant sur la photo d'accueil (vignettes « imagerie »), dans l'ordre. */
+const SHOWCASE = ['mri', 'ct', 'xray', 'mammo', 'us'];
 
-function eyebrow(n, text, cls = '') {
-  return html`<p class="eyebrow ${cls}"><span class="eyebrow__n">${pad(n)}</span><span>${text}</span></p>`;
-}
-
-/** Bouton d'action d'un repère ou d'une scène : réservation (tiroir) ou lien vers une page. */
-function action(ctx, link, label, { primary = false, exam } = {}) {
-  const cls = primary ? 'btn btn--primary' : 'btn btn--glass';
-  if (link === 'book') {
-    return html`<button class="${cls}" type="button" data-book${exam ? html` data-exam="${exam}"` : ''}>${icon('whatsapp', { size: 18 })}<span>${label}</span></button>`;
-  }
-  return html`<a class="${cls}" href="${link}"><span>${label}</span>${icon('arrow', { size: 18, cls: 'icon--flip' })}</a>`;
-}
-
-function hotspots(ctx, ref) {
-  const slot = photoData(ctx, ref).id;
-  const hs = photoData(ctx, ref).hotspots;
-  return hs.map((h, i) => {
-    const t = get(ctx.d.home, h.label); // ex. 'tour.hs.mri' → d.home.tour.hs.mri
-    if (!t) throw new Error(`Texte de repère introuvable : home.${h.label}`);
-    const id = `hs-${slot}-${i}`;
-    const examId = h.link.startsWith('exam:') ? h.link.slice(5) : null;
-    const exam = examId && ctx.center.exams.find((e) => e.id === examId);
-    const cta = exam
-      ? html`<a class="hotspot__cta" href="${ctx.url({ id: 'exam', exam })}">${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>`
-      : html`<a class="hotspot__cta" href="#rendez-vous">${t.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>`;
-    return html`<div class="hotspot" data-hotspot data-x="${h.x}" data-y="${h.y}">
-      <button class="hotspot__dot" type="button" aria-expanded="false" aria-controls="${id}"><span class="sr-only">${fmt(ctx.d.home.tour.hotspot, { name: t.title })}</span></button>
-      <div class="hotspot__card" id="${id}" role="group" aria-label="${t.title}" hidden><strong>${t.title}</strong><p>${t.text}</p>${cta}</div>
-    </div>`;
-  });
-}
-
-function scenes(ctx) {
-  const { d, center } = ctx;
-  const sc = d.home.tour.scenes;
-  // Scènes dans l'ordre de center.config.js → tour. Boutons : examen publié → demande + page de l'examen ;
-  // bâtiment → contact ; médecin → page du médecin ; autre lieu → demande de rendez-vous.
-  const list = (center.tour ?? []).map((key) => {
-    if (!sc[key]) throw new Error(`Texte manquant : home.tour.scenes.${key} (${ctx.lang})`);
-    const exam = center.exams.find((e) => e.id === key);
-    const actions = exam
-      ? [[ctx.url({ id: 'exam', exam }), sc[key].cta, {}]]
-      : key === 'building'
-        ? [[ctx.url({ id: 'contact' }), sc.building.cta, {}]]
-        : key === 'doctor'
-          ? [[ctx.url({ id: 'doctor' }), sc.doctor.cta, {}]]
-          : [];
-    return { key, actions, place: `tour.${key}` };
-  });
-  const total = pad(list.length);
-
-  return html`${list.map((s, i) => {
-    // Photo en basse définition et sans repère : présentée en arche sur un fond flou tiré d'elle-même,
-    // plutôt qu'étirée. Une photo HD qui la remplace repasse automatiquement en plein cadre.
-    const framed = !isFullBleed(ctx, s.place) && !photoData(ctx, s.place).hotspots.length;
-    return html`<article class="scene" id="scene-${s.key}" data-scene="${s.key}" data-name="${sc[s.key].name}" aria-labelledby="scene-${s.key}-title">
-      <figure class="scene__figure scene__figure--${s.key}${framed ? ' scene__figure--framed' : ''}" data-figure>
-        ${framed ? photo(ctx, s.place, { sizes: '30vw', cls: 'scene__backdrop', alt: '' }) : ''}
-        ${photo(ctx, s.place, { sizes: framed ? '(min-width: 960px) 30vw, 70vw' : '(min-width: 960px) 58vw, 100vw', cls: 'scene__img' })}
-        ${hotspots(ctx, s.place)}
-        ${illustrationBadge(ctx, s.place)}
-      </figure>
-      <div class="scene__text">
-        <p class="scene__index"><span>${pad(i + 1)}</span><span class="scene__total">/ ${total}</span><span class="scene__name">${sc[s.key].name}</span></p>
-        <h3 class="scene__title" id="scene-${s.key}-title">${sc[s.key].title}</h3>
-        <p class="scene__lead">${sc[s.key].text}</p>
-        <dl class="meta">${sc[s.key].meta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-        <div class="scene__actions">${s.actions.map(([link, label, opts]) => action(ctx, link, label, opts))}</div>
-      </div>
-    </article>`;
-  })}`;
-}
+/** « à la *pointe* de la technologie » → le mot entre astérisques en vert vif. */
+const accent = (s) => s.split('*').map((part, i) => (i % 2 ? html`<em>${part}</em>` : part));
 
 /**
- * Avis Google : contenu chargé par le navigateur (frontend/src/js/reviews.js) depuis /api/reviews, copie en base
- * des avis renvoyés par l'API Google Business Profile. Aucun avis n'est écrit dans la page : sans données
- * réelles, la section n'affiche que le lien vers la page Google officielle (ou disparaît).
+ * Hall de la maquette sur toute la largeur de l'accueil, sans l'interface d'origine (retirée de l'image).
+ * 2372 × 941 : 300 px de fond flou à gauche, la maquette (1672), 400 px à droite (écrans plus larges que 16:9).
+ * En arabe, l'image est retournée (le voile passe à droite), l'enseigne restant lisible.
  */
-function reviewsSection(ctx, eyebrowHtml) {
-  const { d, center } = ctx;
-  const r = d.home.reviews;
-  const link = center.googleReviewsUrl;
-  return html`<section class="section reviews" id="avis" aria-labelledby="reviews-title" data-reviews${link ? html` data-fallback="${link}"` : ''} hidden>
-    <div class="container">
-      <div class="reviews__head">
-        <div>
-          ${eyebrowHtml}
-          <h2 class="section-title" id="reviews-title">${r.title}</h2>
-          <p class="section-lead">${r.lead}</p>
-        </div>
-        <div class="reviews__score" data-reviews-score hidden>
-          <p class="reviews__avg"><span data-reviews-avg></span><small>${r.outOf}</small></p>
-          <span class="stars stars--lg" data-reviews-stars aria-hidden="true"><span class="stars__fill"></span></span>
-          <p class="reviews__count" data-reviews-count></p>
-        </div>
-      </div>
-      <div class="reviews__body" data-reviews-body aria-live="polite" aria-busy="true">
-        <div class="reviews__track reviews__track--skeleton" aria-hidden="true">${[1, 2, 3].map(() => html`<div class="review review--skeleton"><span></span><span></span><span></span><span></span></div>`)}</div>
-        <p class="sr-only">${r.loading}</p>
-      </div>
-      <div class="reviews__foot" data-reviews-foot hidden>
-        <div class="reviews__nav" data-reviews-nav hidden>
-          <button class="icon-btn" type="button" data-reviews-prev aria-label="${r.prev}">${icon('arrow', { size: 18, cls: 'icon--flip reviews__prev-icon' })}</button>
-          <button class="icon-btn" type="button" data-reviews-next aria-label="${r.next}">${icon('arrow', { size: 18, cls: 'icon--flip' })}</button>
-        </div>
-        <p class="reviews__source" data-reviews-source>${r.source}</p>
-        <div class="reviews__links">
-          <a class="btn btn--line btn--sm" href="${link ?? '#'}" target="_blank" rel="noopener" data-reviews-all${link ? '' : html` hidden`}><span>${r.all}</span>${icon('external', { size: 16 })}</a>
-          <a class="btn btn--ghost btn--sm" href="#" target="_blank" rel="noopener" data-reviews-write hidden><span>${r.write}</span>${icon('external', { size: 16 })}</a>
-        </div>
-      </div>
-    </div>
-  </section>`;
-}
+const hallImage = (ctx) => {
+  const f = ctx.d.dir === 'rtl' ? 'hall-full-rtl' : 'hall-full';
+  return html`<img class="hx__img" src="/images/maquette/${f}.webp" srcset="/images/maquette/${f}.webp 2372w, /images/maquette/${f}@1.5x.webp 3558w" sizes="(min-width: 1180px) 142vw, 250vw" width="2372" height="941" alt="" fetchpriority="high" decoding="async">`;
+};
 
+/** Vignettes d'imagerie de la maquette : [fichier, largeur, hauteur]. */
+const SCAN = { mri: [480, 288], ct: [480, 288], xray: [450, 288], mammo: [468, 288], us: [468, 288] };
+
+/**
+ * Accueil, d'après la maquette validée, en un écran : photo du hall, voile vert forêt au bord courbe vitré
+ * (titre, actions), hologramme, cinq examens en cartes vitrées ; dessous, sur fond crème, la carte
+ * rendez-vous, la présentation, les chiffres clés et l'IRM ; puis la bande vert forêt (engagements, réseaux).
+ * Ensuite : avis Google et bandeau vers la visite virtuelle.
+ */
 export default function home(ctx) {
   const { d, center } = ctx;
-  const h = d.home;
-
-  if (ctx.film) {
-    // Visite filmée : toute la page d'accueil est une seule expérience (voir pages/film.js), qui reprend le
-    // contenu des sections ci-dessous. Celles-ci restent la page d'accueil quand aucune vidéo n'est configurée.
-    return layout(ctx, {
-      bodyClass: 'page-home has-hero has-film',
-      meta: {
-        title: d.meta.home.title,
-        description: d.meta.home.description,
-        ogImage: 'home.hero',
-        jsonLd: [clinicLd(ctx), doctorLd(ctx), websiteLd(ctx)],
-      },
-      body: html`<main id="main">
-${film(ctx, {
-  reviews: reviewsSection(ctx, html`<p class="eyebrow eyebrow--light">${h.reviews.eyebrow}</p>`),
-  map: mapFrame(ctx, { cls: 'map--dark' }),
-})}
-</main>`,
-    });
-  }
-
-  const hero = {
-    media: html`<div class="hero__media">
-      ${photo(ctx, 'home.hero', { sizes: '100vw', cls: 'hero__img', eager: true, priority: true })}
-      <div class="hero__shade" aria-hidden="true"></div>
-      <div class="hero__scan" aria-hidden="true"></div>
-      <div class="hero__grid" aria-hidden="true"></div>
-    </div>`,
-    content: html`<div class="container hero__content">
-      <p class="eyebrow eyebrow--light hero__eyebrow">${h.hero.eyebrow}</p>
-      <h1 class="display hero__title" id="hero-title"><span class="hero__line">${h.hero.title1}</span> <em class="hero__line">${h.hero.title2}</em></h1>
-      <p class="hero__lead">${h.hero.lead}</p>
-      <div class="hero__actions">
-        <a class="btn btn--glass btn--lg" href="#visite"><span>${h.hero.tour}</span>${icon('arrowDown', { size: 18 })}</a>
-        <a class="btn btn--primary btn--lg" href="#contact">${icon('phone', { size: 18 })}<span>${h.hero.contact}</span></a>
-      </div>
-    </div>`,
-    foot: html`<div class="container hero__foot">
-      <dl class="hero__facts">${h.hero.facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-      <a class="hero__scroll" href="#centre"><span>${h.hero.scroll}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
-    </div>`,
-  };
-  const heroHtml = html`  <section class="hero" aria-labelledby="hero-title">
-    ${hero.media}
-    ${hero.content}
-    ${hero.foot}
-  </section>`;
-
-  const introHtml = html`  <section class="section intro" id="centre" aria-labelledby="intro-title">
-    <div class="container intro__grid">
-      <div class="intro__text">
-        ${eyebrow(1, h.intro.eyebrow)}
-        <h2 class="statement" id="intro-title" data-reveal>${h.intro.statement}</h2>
-        <p class="intro__body" data-reveal>${h.intro.text}</p>
-        <ol class="pillars">${h.intro.pillars.map(
-          ([k, v], i) => html`<li class="pillars__item" data-reveal><span class="pillars__n">${pad(i + 1)}</span><h3 class="pillars__title">${k}</h3><p>${v}</p></li>`,
-        )}</ol>
-      </div>
-      <figure class="intro__figure compo" data-reveal>
-        <div class="compo__stage">
-          <div class="frame frame--arch compo__main" data-parallax>${photo(ctx, 'home.intro', { sizes: '(min-width: 960px) 30vw, 72vw' })}${illustrationBadge(ctx, 'home.intro')}</div>
-          <div class="frame compo__detail">${photo(ctx, 'home.introDetail', { sizes: '(min-width: 960px) 16vw, 42vw' })}${illustrationBadge(ctx, 'home.introDetail')}</div>
-          <span class="compo__arc" aria-hidden="true"></span>
-        </div>
-        <figcaption class="caption compo__caption">${h.intro.caption}</figcaption>
-      </figure>
-    </div>
-  </section>`;
-
-  const tourHtml = html`  <section class="tour" id="visite" aria-labelledby="tour-title" data-tour>
-    <div class="container tour__head">
-      ${eyebrow(2, h.tour.eyebrow, 'eyebrow--light')}
-      <h2 class="section-title section-title--light" id="tour-title" data-reveal>${h.tour.title}</h2>
-      <p class="tour__lead" data-reveal>${h.tour.lead}</p>
-    </div>
-    <div class="container tour__body">
-      <div class="tour__stage" data-stage hidden>
-        <div class="stage__frame" data-stage-frame></div>
-        <div class="stage__scan" aria-hidden="true" data-stage-scan></div>
-        <div class="stage__hud">
-          <p class="stage__count" aria-hidden="true"><span data-stage-n>01</span><span class="stage__sep"></span><span data-stage-name></span></p>
-        </div>
-        <ol class="stage__rail" aria-label="${h.tour.progress}" data-rail></ol>
-      </div>
-      <div class="tour__scenes">${scenes(ctx)}</div>
-    </div>
-  </section>`;
-
+  const x = d.home.hx;
+  const exams = SHOWCASE.map((id) => center.exams.find((e) => e.id === id)).filter(Boolean);
+  const statIcons = ['diamond', 'users', 'shield'];
   const body = html`<main id="main">
-${heroHtml}
-${introHtml}
-${tourHtml}
+  <section class="hx" aria-labelledby="hero-title">
+    <div class="hx__bg" aria-hidden="true">${hallImage(ctx)}</div>
+    ${heroVeil()}
+    ${mock('plant', 460, 440, 'hx__plant')}
 
-  <section class="section exams" id="examens" aria-labelledby="exams-title">
-    <div class="container">
-      <div class="section-head">
-        ${eyebrow(3, h.exams.eyebrow)}
-        <h2 class="section-title" id="exams-title" data-reveal>${h.exams.title}</h2>
-        <p class="section-lead" data-reveal>${h.exams.lead}</p>
-      </div>
-      <ol class="equip-grid">${h.equipment.items.map((it) => {
-        const exam = center.exams.find((e) => e.id === it.id);
-        const href = exam ? ctx.url({ id: 'exam', exam }) : null;
-        const ph = center.photos[exam?.photo ?? it.id] ? (exam?.photo ?? it.id) : null;
-        const media = ph
-          ? photo(ctx, ph, { sizes: '(min-width: 960px) 18vw, 34vw', alt: '' })
-          : html`<span class="equip-card__glyph">${icon('scan', { size: 40 })}</span>`;
-        return html`<li class="equip-card" data-reveal>
-          ${href ? html`<a class="equip-card__media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>` : html`<div class="equip-card__media" aria-hidden="true">${media}</div>`}
-          <div class="equip-card__body">
-            <p class="equip-card__head">${it.name}</p>
-            <h3 class="equip-card__tagline">${href ? html`<a href="${href}">${it.tagline}</a>` : it.tagline}</h3>
-            <p class="equip-card__text">${it.text}</p>
-            <ul class="equip-card__points">${it.points.map((pt) => html`<li>${icon('check', { size: 16 })}<span>${pt}</span></li>`)}</ul>
-            ${href ? html`<a class="btn btn--line btn--sm equip-card__link" href="${href}"><span>${h.equipment.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>` : ''}
-          </div>
-        </li>`;
-      })}</ol>
-      <div class="exams__other" data-reveal>
-        <p>${h.exams.other}</p>
-        <a class="btn btn--line" href="#rendez-vous"><span>${h.exams.otherCta}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section commit" id="engagements" aria-labelledby="commit-title">
-    <div class="container">
-      <div class="section-head">
-        ${eyebrow(4, h.commitments.eyebrow)}
-        <h2 class="section-title" id="commit-title" data-reveal>${h.commitments.title}</h2>
-      </div>
-      <ol class="commit-list">${h.commitments.items.map(
-        ([k, v], i) => html`<li class="commit-list__item" data-reveal><span class="commit-list__n">${i + 1}</span><div><h3 class="commit-list__title">${k}</h3><p>${v}</p></div></li>`,
-      )}</ol>
-    </div>
-  </section>
-
-  ${reviewsSection(ctx, eyebrow(5, h.reviews.eyebrow))}
-
-  <section class="section how" id="rendez-vous" aria-labelledby="how-title">
-    <div class="container how__grid">
-      <div class="how__text">
-        ${eyebrow(6, h.how.eyebrow)}
-        <h2 class="section-title" id="how-title" data-reveal>${h.how.title}</h2>
-        <ol class="steps">${h.how.steps.map(
-          ([k, v], i) => html`<li class="steps__item" data-reveal><span class="steps__n">${i + 1}</span><div><h3 class="steps__title">${k}</h3><p>${v}</p></div></li>`,
-        )}</ol>
-        <div class="slots" data-reveal>
-          <p class="slots__title">${h.how.slots}</p>
-          <div class="slots__grid">${['morning', 'afternoon'].map(
-            (p) => html`<div class="slot">${icon(p === 'morning' ? 'sun' : 'sunset', { size: 22 })}<span class="slot__label">${d.periods[p].label}</span><span class="slot__hint">${d.periods[p].hint}</span></div>`,
-          )}</div>
-        </div>
-        <p class="notice" data-reveal>${icon('clock', { size: 18 })}<span>${h.how.notice}</span></p>
-        <button class="btn btn--primary btn--lg" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
-      </div>
-      <figure class="chat" aria-label="${h.how.preview}" data-reveal>
-        <div class="chat__phone">
-          <div class="chat__bar"><span class="chat__avatar" aria-hidden="true">CB</span><span class="chat__who">${d.meta.siteName}<small>WhatsApp</small></span></div>
-          <div class="chat__thread">
-            <p class="chat__bubble chat__bubble--out">${lines(h.how.previewBody)}</p>
-            <p class="chat__bubble chat__bubble--in">${h.how.previewReply}</p>
-          </div>
-        </div>
-        <figcaption class="caption">${h.how.preview}</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section doctor-teaser" aria-labelledby="doctor-title">
-    <div class="container doctor-teaser__grid">
-      <figure class="doctor-teaser__figure" data-reveal>
-        <div class="frame frame--portal">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 30vw, 70vw' })}</div>
-      </figure>
-      <div class="doctor-teaser__text">
-        ${eyebrow(7, h.doctor.eyebrow)}
-        <h2 class="display doctor-teaser__name" id="doctor-title" data-reveal>${center.doctor.name}</h2>
-        <p class="doctor-teaser__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
-        <p class="doctor-teaser__body" data-reveal>${h.doctor.text}</p>
-        <ul class="chips" data-reveal>${h.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
-        <div class="actions" data-reveal>
-          <a class="btn btn--line" href="${ctx.url({ id: 'doctor' })}"><span>${h.doctor.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+    <div class="container hx__grid">
+      <div class="hx__text">
+        <p class="hx__badge"><span class="hx__dot" aria-hidden="true"></span>${x.badge}</p>
+        <h1 class="hx__title" id="hero-title"><span class="hx__title-a">${x.title1}</span> <span class="hx__title-b">${accent(x.title2)}</span></h1>
+        <p class="hx__lead">${x.lead}</p>
+        <div class="hx__actions">
+          <button class="btn hx-btn hx-btn--solid" type="button" data-book><span>${x.book}</span><span class="btn__arrow btn__arrow--light">${icon('arrow', { size: 18, cls: 'icon--flip' })}</span></button>
+          <a class="btn hx-btn hx-btn--ghost" href="${ctx.film ? ctx.url({ id: 'visit' }) : ctx.url({ id: 'doctor' })}"><span>${x.discover}</span><span class="btn__arrow btn__arrow--light">${icon('play', { size: 14 })}</span></a>
         </div>
       </div>
+      <div class="hx__holo" aria-hidden="true">${mock('hologram', 732, 873)}<span class="hx__holo-scan"></span></div>
     </div>
-  </section>
 
-  <section class="section access" id="contact" aria-labelledby="access-title">
-    <div class="container access__grid">
-      <div class="access__text">
-        ${eyebrow(8, h.access.eyebrow, 'eyebrow--light')}
-        <h2 class="section-title section-title--light" id="access-title" data-reveal>${h.access.title}</h2>
-        <p class="access__lead" data-reveal>${h.access.text}</p>
-        <ul class="info-list info-list--light" data-reveal>
-          <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${[center.address.street, [center.address.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</span></div></li>
-          <li>${icon('clock')}<div><span class="info-list__k">${h.how.slots}</span><span class="info-list__v">${d.periods.morning.label} ${d.periods.morning.hint} · ${d.periods.afternoon.label} ${d.periods.afternoon.hint}</span></div></li>
-          ${center.phone ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${center.phone.replace(/\s+/g, '')}" dir="ltr">${center.phone}</a></div></li>` : ''}
-          ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
-        </ul>
-        ${mapFrame(ctx, { cls: 'map--mini map--dark' })}
-        <div class="actions" data-reveal>
-          <button class="btn btn--primary" type="button" data-book>${icon('whatsapp', { size: 18 })}<span>${d.common.bookCta}</span></button>
-          ${center.phone ? html`<a class="btn btn--glass" href="tel:${center.phone.replace(/\s+/g, '')}">${icon('phone', { size: 18 })}<span>${d.common.call}</span> <span dir="ltr">${center.phone}</span></a>` : ''}
-          ${center.instagram ? html`<a class="btn btn--glass" href="${center.instagram}" target="_blank" rel="noopener">${icon('instagram', { size: 18 })}<span>${d.common.instagram}</span></a>` : ''}
-          <a class="btn btn--glass" href="${ctx.url({ id: 'contact' })}"><span>${h.access.more}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
-          ${center.address.mapsUrl ? html`<a class="btn btn--glass" href="${center.address.mapsUrl}" target="_blank" rel="noopener"><span>${d.common.directions}</span>${icon('external', { size: 16 })}</a>` : ''}
+    <ul class="hx__cards" aria-label="${x.cardsLabel}">${exams.map(
+      (e) => html`<li><a class="hx-card" href="${ctx.url({ id: 'exam', exam: e })}">
+        <span class="hx-card__scan">${mock(`scan-${e.id}`, SCAN[e.id][0], SCAN[e.id][1])}</span>
+        <span class="hx-card__text"><strong>${d.exams[e.id].name}</strong><small>${x.cards[e.id]}</small></span>
+        <span class="hx-card__go">${icon('arrow', { size: 18, cls: 'icon--flip' })}</span>
+      </a></li>`,
+    )}</ul>
+
+    <p class="hx__scroll" aria-hidden="true"><span class="hx__mouse"></span><span>${x.scroll}</span></p>
+
+    <div class="hb">
+      <div class="hb__book">
+        <span class="hb__cal">${mock('calendar', 510, 435)}</span>
+        <div>
+          <h2 class="hb__title">${x.bookCard.title}</h2>
+          <p class="hb__text">${x.bookCard.text}</p>
+          <button class="btn hx-btn hx-btn--dark" type="button" data-book><span>${x.bookCard.cta}</span><span class="btn__arrow">${icon('arrow', { size: 16, cls: 'icon--flip' })}</span></button>
         </div>
       </div>
-      <figure class="access__figure" data-reveal>
-        <div class="frame frame--tall">${photo(ctx, 'home.access', { sizes: '(min-width: 960px) 36vw, 90vw' })}${illustrationBadge(ctx, 'home.access')}</div>
-      </figure>
+
+      <div class="hb__about">
+        <p class="hb__eyebrow">${icon('pin', { size: 13 })}<span>${x.about.eyebrow}</span></p>
+        <h2 class="hb__name">${x.about.title1} <em>${x.about.title2}</em></h2>
+        <p class="hb__text">${x.about.text}</p>
+        <a class="hb__more" href="${ctx.url({ id: 'doctor' })}">${x.about.more}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+      </div>
+
+      <ul class="hb__stats">${x.stats.map(
+        ([k, v], i) => html`<li class="hb__stat"><span class="hb__stat-icon">${icon(statIcons[i], { size: 24 })}</span><strong>${k}</strong><span>${v}</span></li>`,
+      )}</ul>
+
+      <figure class="hb__media" aria-hidden="true">${mock('mri-room', 764, 444)}</figure>
     </div>
+
+    ${valuesStrip(ctx)}
   </section>
+
+  ${reviewsSection(ctx)}
+  ${visitBand(ctx)}
 </main>`;
 
   return layout(ctx, {
-    bodyClass: 'page-home has-hero',
+    bodyClass: 'page-home',
     meta: {
       title: d.meta.home.title,
       description: d.meta.home.description,

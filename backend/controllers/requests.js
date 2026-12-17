@@ -66,7 +66,7 @@ export async function createRequest(req, res) {
       await AppointmentRequest.create({
         ref,
         exam: data.exam,
-        period: data.period,
+        date: data.date,
         lang: data.lang,
         nameEnc: encrypt(data.name),
         phoneEnc: encrypt(data.phone),

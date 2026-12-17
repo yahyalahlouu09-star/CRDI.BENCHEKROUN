@@ -12,13 +12,12 @@ export default {
   meta: {
     siteName: 'Centre Benchekroun',
     home: {
-      title: 'Centre Benchekroun — Centre de radiologie à Fès · IRM, mammographie',
-      description:
-        'Centre de radiologie diagnostique et interventionnelle à Fès, sous la responsabilité du Dr Zineb Benchekroun. IRM GE SIGNA Prime, mammographie. Demande de rendez-vous par WhatsApp.',
+      title: 'Centre Benchekroun — Radiologie à Fès · IRM, scanner, mammographie',
+      description: 'Centre de radiologie diagnostique et interventionnelle à Fès, dirigé par le Dr Zineb Benchekroun : IRM, scanner, radiographie, mammographie, échographie. Rendez-vous sur WhatsApp.',
     },
     doctor: {
-      title: 'Dr Zineb Benchekroun — Radiologue à Fès · Centre Benchekroun',
-      description: 'Le Dr Zineb Benchekroun, radiologue à Fès : radiologie diagnostique et interventionnelle, IRM et mammographie au Centre Benchekroun.',
+      title: 'Le centre et le Dr Zineb Benchekroun — Radiologie à Fès',
+      description: 'Découvrez le Centre Benchekroun à Fès et le Dr Zineb Benchekroun, radiologue : un plateau technique GE complet et une prise en charge attentive.',
     },
     contact: {
       title: 'Contact et accès — Centre Benchekroun, radiologie à Fès',
@@ -28,19 +27,35 @@ export default {
       title: 'Confidentialité — Centre Benchekroun',
       description: 'Comment le Centre Benchekroun traite et protège les informations transmises lors d’une demande de rendez-vous.',
     },
+    exams: {
+      title: 'Nos examens — IRM, scanner, radiographie, mammographie à Fès · Centre Benchekroun',
+      description: 'Tous les examens d’imagerie du Centre Benchekroun à Fès : IRM 1,5 T, scanner, radiographie, mammographie, échographie, panoramique dentaire, FibroScan et actes interventionnels.',
+    },
+    visit: {
+      title: 'Visite virtuelle — Centre Benchekroun, radiologie à Fès',
+      description: 'Visitez le Centre Benchekroun en vidéo : l’accueil, les salles d’examen et le bureau du médecin, comme si vous y étiez.',
+    },
+    booking: {
+      title: 'Prendre rendez-vous — Centre Benchekroun, radiologie à Fès',
+      description: 'Demandez votre rendez-vous d’imagerie en quelques secondes : le centre vous confirme l’heure exacte sur WhatsApp.',
+    },
     exam: { title: '{exam} à Fès — {long} · Centre Benchekroun' },
     notFound: { title: 'Page introuvable — Centre Benchekroun', description: 'Cette page n’existe pas ou a été déplacée.' },
   },
 
   nav: {
+    examsMenu: 'Nos examens',
+    reviews: 'Avis',
+    bookLong: 'Prendre rendez-vous',
     skip: 'Aller au contenu',
     home: 'Accueil — Centre Benchekroun',
     homeShort: 'Accueil',
-    visit: 'La visite',
+    visit: 'Visite virtuelle',
     exams: 'Examens',
-    doctor: 'Médecin',
+    doctor: 'Le centre',
     contact: 'Contact',
     book: 'Rendez-vous',
+    bookNow: 'Prendre RDV',
     menu: 'Menu',
     openMenu: 'Ouvrir le menu',
     close: 'Fermer',
@@ -48,11 +63,14 @@ export default {
     breadcrumb: 'Fil d’Ariane',
   },
 
-  brand: { tagline: 'Diagnostique et interventionnelle' },
+  brand: { tagline: 'Radiologie diagnostique et interventionnelle' },
 
   common: {
     instagram: 'Instagram',
     instagramHandle: '@crdibenchekroun',
+    dock: 'Nous contacter',
+    dockWa: 'Écrire sur WhatsApp',
+    dockIg: 'Suivre sur Instagram',
     illustration: 'Illustration',
     illustrationNote: 'Image retouchée par IA, présentée à titre d’illustration. Les photographies du bâtiment arrivent prochainement.',
     bookCta: 'Demander un rendez-vous',
@@ -74,6 +92,8 @@ export default {
   },
 
   photos: {
+    signLit: 'Enseigne lumineuse du Centre Benchekroun — Radiologie diagnostique et interventionnelle — sur le mur courbe de l’accueil',
+    welcome: 'Accueil du Centre Benchekroun : comptoir en bois sous une arche, devant l’enseigne verte du centre',
     tourOpening: 'Accueil du centre : comptoir en bois clair sous l’enseigne du Centre Benchekroun',
     reception: 'Accueil du Centre Benchekroun : comptoir en bois clair, logo vert du centre et salle d’attente',
     mri: 'Salle IRM du centre : appareil GE SIGNA Prime sous un plafond lumineux',
@@ -107,6 +127,42 @@ export default {
       short: 'Un examen des seins à faible dose, réalisé dans une salle dédiée.',
       bookCta: 'Demander une mammographie',
     },
+    ct: {
+      name: 'Scanner',
+      long: 'Tomodensitométrie (TDM)',
+      short: 'Des images en coupes du corps, réalisées en quelques secondes.',
+      bookCta: 'Demander un scanner',
+    },
+    xray: {
+      name: 'Radiographie',
+      long: 'Radiographie standard',
+      short: 'Un cliché rapide des os, des articulations ou du thorax.',
+      bookCta: 'Demander une radiographie',
+    },
+    us: {
+      name: 'Échographie',
+      long: 'Échographie générale et spécialisée',
+      short: 'Une image en direct, indolore et sans aucune irradiation.',
+      bookCta: 'Demander une échographie',
+    },
+    panoramic: {
+      name: 'Panoramique dentaire',
+      long: 'Panoramique et téléradiographie',
+      short: 'Toutes les dents et les mâchoires sur un seul cliché.',
+      bookCta: 'Demander un panoramique',
+    },
+    fibroscan: {
+      name: 'FibroScan',
+      long: 'Élastométrie du foie',
+      short: 'Une mesure rapide et indolore de la rigidité du foie.',
+      bookCta: 'Demander un FibroScan',
+    },
+    interv: {
+      name: 'Radiologie interventionnelle',
+      long: 'Actes guidés par l’imagerie',
+      short: 'Biopsies, opacifications et hystérosalpingographies.',
+      bookCta: 'Demander un avis',
+    },
     other: {
       name: 'Autre examen',
       long: 'Autre besoin d’imagerie',
@@ -116,12 +172,45 @@ export default {
   },
 
   home: {
-    hero: {
-      eyebrow: 'Radiologie diagnostique & interventionnelle — Fès',
+    hx: {
+      badge: 'Centre de radiologie à Fès',
       title1: 'Voir juste.',
-      title2: 'Soigner mieux.',
-      lead: 'Un centre d’imagerie médicale lumineux et apaisant, équipé en GE, où chaque examen est réalisé sous la responsabilité du Dr Zineb Benchekroun.',
-      tour: 'Commencer la visite',
+      title2: 'Soigner *mieux*.',
+      lead: 'Au Centre Benchekroun, nous mettons la technologie au service de votre santé, avec un accompagnement professionnel et humain.',
+      book: 'Prendre rendez-vous',
+      discover: 'Découvrir le centre',
+      scroll: 'Défiler',
+      cardsLabel: 'Nos principaux examens',
+      cards: {
+        mri: 'Imagerie par résonance magnétique',
+        ct: 'Tomodensitométrie',
+        xray: 'Imagerie classique',
+        mammo: 'Dépistage précoce, précision et santé mammaire',
+        us: 'Imagerie précise, rapide et sans irradiation',
+      },
+      bookCard: {
+        title: 'Prenez rendez-vous en quelques clics',
+        text: 'Rapide, simple et sécurisé.',
+        cta: 'Réserver maintenant',
+      },
+      about: {
+        eyebrow: 'À propos de notre centre',
+        title1: 'Centre',
+        title2: 'Benchekroun',
+        text: 'Un centre d’imagerie médicale moderne à Fès, équipé des dernières technologies pour un diagnostic fiable, rapide et précis.',
+        more: 'En savoir plus',
+      },
+      stats: [['IRM 1,5 Tesla', 'et scanner GE'], ['Une équipe', 'experte'], ['Un diagnostic', 'fiable']],
+      valuesLabel: 'Nos engagements',
+      values: ['Qualité & fiabilité', 'Résultats rapides', 'Votre santé, notre priorité'],
+      follow: 'Suivez-nous',
+    },
+    hero: {
+      eyebrow: 'Radiologie diagnostique & interventionnelle · Fès',
+      title1: 'Votre imagerie médicale,',
+      title2: 'en toute sérénité.',
+      lead: 'IRM, scanner, mammographie, échographie : un plateau technique GE complet, sous la responsabilité du Dr Zineb Benchekroun.',
+      tour: 'Visite virtuelle',
       contact: 'Contactez-nous',
       facts: [
         ['IRM', 'Boostée par l’IA'],
@@ -132,6 +221,13 @@ export default {
       scroll: 'Défiler',
     },
     intro: {
+      title: 'Un centre lumineux, pensé pour votre confort.',
+      points: [
+        'Des équipements GE de dernière génération, dont une IRM 1,5 Tesla',
+        'Des examens réalisés et interprétés par la radiologue',
+        'Un rendez-vous confirmé rapidement sur WhatsApp',
+      ],
+      more: 'Découvrir le centre',
       eyebrow: 'Le centre',
       statement: 'Un centre d’imagerie médicale à Fès, conçu autour d’une idée simple : un examen précis se fait dans le calme.',
       text: 'Bois clair, marbre et lumière naturelle : le centre a été pensé pour que l’attente comme l’examen se déroulent sereinement. Les équipements GE, dont une IRM SIGNA Prime, sont installés dans des salles dédiées.',
@@ -141,6 +237,23 @@ export default {
         ['Attention', 'Un accueil attentif, de la demande de rendez-vous jusqu’au compte rendu.'],
       ],
       caption: 'L’accueil et la salle d’attente du centre',
+    },
+    doors: {
+      exams: {
+        title: 'Nos examens',
+        text: 'IRM, scanner, radio, mammographie, échographie… chaque examen expliqué simplement.',
+        cta: 'Voir les examens',
+      },
+      centre: {
+        title: 'Le centre & le médecin',
+        text: 'Le lieu, l’équipe et le parcours du Dr Zineb Benchekroun.',
+        cta: 'Faire connaissance',
+      },
+      booking: {
+        title: 'Rendez-vous',
+        text: 'Votre demande en quelques secondes, confirmée sur WhatsApp.',
+        cta: 'Prendre rendez-vous',
+      },
     },
     tour: {
       eyebrow: 'La visite',
@@ -350,7 +463,7 @@ export default {
       slots: 'Plages de rendez-vous',
       notice: 'Une demande n’est pas un rendez-vous confirmé : seule la réponse du centre sur WhatsApp confirme l’heure de votre examen.',
       preview: 'Aperçu du message',
-      previewBody: 'Bonjour, je souhaite prendre rendez-vous au Centre Benchekroun.\nExamen : IRM\nPréférence : matin (à partir de 9h00)',
+      previewBody: 'Bonjour, je souhaite prendre rendez-vous au Centre Benchekroun.\nExamen : IRM\nDate souhaitée : jeudi 18 décembre 2026',
       previewReply: 'Bonjour, votre IRM est confirmée…',
     },
     doctor: {
@@ -367,6 +480,95 @@ export default {
       text: 'Pour toute demande, écrivez-nous sur WhatsApp : le secrétariat vous répond et vous oriente.',
       more: 'Contact et accès',
     },
+  },
+
+  visitBand: {
+    eyebrow: 'Visite virtuelle',
+    title: 'Découvrez le centre en vidéo.',
+    text: 'De l’accueil aux salles d’examen, visitez les lieux avant votre rendez-vous.',
+    cta: 'Lancer la visite virtuelle',
+  },
+
+  examsPage: {
+    eyebrow: 'Examens',
+    title: 'Nos examens d’imagerie.',
+    lead: 'Un plateau technique GE complet, sous un même toit. Choisissez un examen pour en savoir plus ou demander un rendez-vous.',
+    more: 'En savoir plus',
+    book: 'Demander un rendez-vous',
+    all: 'Tous nos examens',
+    ctaTitle: 'Vous ne trouvez pas votre examen ?',
+    ctaText: 'Précisez votre besoin dans votre demande : le centre vous répond sur WhatsApp.',
+    items: {
+      mri: {
+        name: 'IRM',
+        text: 'IRM 1,5 Tesla GE SIGNA Prime : des images très détaillées, sans rayons X, et un examen raccourci grâce à l’intelligence artificielle.',
+      },
+      ct: {
+        name: 'Scanner',
+        text: 'Scanner multibarrettes GE : des coupes précises du corps en quelques secondes, avec une dose de rayons maîtrisée.',
+      },
+      xray: {
+        name: 'Radiographie',
+        text: 'Radiographie standard des os et des poumons, debout ou allongé, réalisée en quelques minutes.',
+      },
+      mammo: {
+        name: 'Mammographie',
+        text: 'Radiographie des seins à faible dose, en salle dédiée : l’examen clé du dépistage du cancer du sein.',
+      },
+      us: {
+        name: 'Échographie',
+        text: 'Échographie générale et spécialisée : une image en direct, indolore et sans aucune irradiation.',
+      },
+      panoramic: {
+        name: 'Panoramique dentaire',
+        text: 'Radiographie panoramique des dents et téléradiographie de profil, pour votre dentiste ou votre orthodontiste.',
+      },
+      fibroscan: {
+        name: 'FibroScan',
+        text: 'Mesure de l’élasticité du foie, rapide et sans douleur, pour évaluer une fibrose ou une stéatose.',
+      },
+      interv: {
+        name: 'Radiologie interventionnelle',
+        text: 'Biopsies guidées par échographie ou scanner, opacifications et hystérosalpingographies.',
+      },
+    },
+  },
+
+  aboutPage: {
+    eyebrow: 'Le centre',
+    title: 'Un centre d’imagerie moderne, au cœur de Fès.',
+    lead: 'Le Centre de Radiologie Diagnostique et Interventionnelle Benchekroun (CRDIB) réunit un plateau technique GE complet dans un lieu calme et lumineux.',
+    pillars: [
+      [
+        'Technologie',
+        'IRM 1,5 T, scanner, mammographie, échographie : des équipements GE HealthCare de dernière génération.',
+      ],
+      [
+        'Expertise',
+        'Chaque examen est réalisé et interprété sous la responsabilité de la radiologue.',
+      ],
+      [
+        'Attention',
+        'Un accueil bienveillant, de la demande de rendez-vous jusqu’au compte rendu.',
+      ],
+    ],
+    doctorEyebrow: 'Votre médecin',
+    doctorText: 'Diplômée de la Faculté de Médecine de Fès, ancienne interne des urgences du CHU Hassan II et titulaire de plusieurs DIU avec l’Université Paris Cité, le Dr Benchekroun dirige le centre et établit chaque compte rendu.',
+    bioToggle: 'Lire son parcours complet',
+    galleryEyebrow: 'Le plateau technique',
+    galleryTitle: 'Des salles pensées pour chaque examen.',
+    ctaTitle: 'Prendre rendez-vous au centre',
+    ctaText: 'Choisissez votre examen et votre préférence : le centre vous confirme l’heure exacte sur WhatsApp.',
+  },
+
+  bookingPage: {
+    eyebrow: 'Rendez-vous',
+    title: 'Votre rendez-vous, en trois gestes.',
+    lead: 'Remplissez une courte demande : le site prépare votre message, vous l’envoyez sur WhatsApp et le centre vous confirme l’heure.',
+    pickTitle: 'Quel examen ?',
+    pickText: 'Touchez votre examen : la demande s’ouvre, déjà préremplie.',
+    goodTitle: 'Bon à savoir',
+    waDirect: 'Poser une question sur WhatsApp',
   },
 
   examPage: {
@@ -425,24 +627,143 @@ export default {
       ],
       equipment: 'Mammographe GE — salle dédiée.',
     },
-  },
-
-  doctorPage: {
-    eyebrow: 'Votre médecin',
-    lead: 'Radiologue au Centre Benchekroun, à Fès.',
-    roleTitle: 'Au centre',
-    roleText: [
-      'Le Dr Zineb Benchekroun est radiologue, en radiologie diagnostique et interventionnelle.',
-      'Chaque examen réalisé au centre l’est sous sa responsabilité ; elle en assure l’interprétation et établit le compte rendu.',
-    ],
-    areasTitle: 'Domaines',
-    bioTitle: 'Parcours',
-    bandCaption: 'L’accueil du Centre Benchekroun, à Fès',
-    ctaTitle: 'Prendre rendez-vous avec le centre',
-    ctaText: 'Choisissez votre examen et votre préférence : le centre vous confirme l’heure exacte sur WhatsApp.',
+    ct: {
+      lead: 'Le scanner utilise des rayons X et un ordinateur pour reconstituer l’intérieur du corps en fines coupes : os, poumons, abdomen, vaisseaux.',
+      about: [
+        'Il montre des détails invisibles sur une radiographie classique et répond à de nombreuses indications : traumatismes, douleurs abdominales, bilan pulmonaire, sinus, recherche de calculs…',
+        'Au Centre Benchekroun, l’examen est réalisé sur un scanner multibarrettes GE, avec une dose de rayons réglée au strict nécessaire.',
+      ],
+      steps: [
+        'Vous êtes allongé(e) sur une table qui avance doucement dans un large anneau ouvert : ce n’est pas un tunnel fermé.',
+        'L’acquisition ne dure que quelques secondes ; on peut vous demander de retenir brièvement votre respiration.',
+        'Selon l’indication, un produit de contraste iodé peut être injecté dans une veine du bras : une sensation de chaleur passagère est normale.',
+        'L’examen complet dure en général moins de 15 minutes.',
+      ],
+      prep: [
+        'Apportez votre ordonnance, vos examens antérieurs et, si une injection est prévue, un dosage récent de la créatinine lorsqu’il a été demandé.',
+        'Pour un scanner avec injection, venez à jeun depuis environ 3 heures, sauf consigne contraire du centre.',
+        'Retirez les objets métalliques de la zone examinée : bijoux, ceinture, barrettes.',
+      ],
+      good: [
+        'Signalez dès votre demande : grossesse possible, allergie connue (notamment à l’iode), insuffisance rénale, diabète traité par metformine.',
+        'Après une injection, buvez abondamment dans la journée pour éliminer le produit.',
+      ],
+      equipment: 'Scanner multibarrettes GE — salle sous un plafond lumineux.',
+    },
+    xray: {
+      lead: 'La radiographie standard utilise une faible dose de rayons X pour obtenir, en quelques secondes, une image des os, des articulations ou des poumons.',
+      about: [
+        'C’est souvent le premier examen demandé après une chute, en cas de douleur articulaire, pour un bilan pulmonaire ou pour surveiller une fracture.',
+        'Au Centre Benchekroun, les clichés sont réalisés en salle dédiée, sur une table d’examen et un statif mural GE.',
+      ],
+      steps: [
+        'Selon la région étudiée, vous êtes installé(e) debout contre le statif ou allongé(e) sur la table.',
+        'Le manipulateur vous positionne, puis vous demande de rester immobile — parfois de retenir votre respiration — pendant le cliché.',
+        'Plusieurs incidences peuvent être nécessaires ; l’examen ne dure que quelques minutes.',
+      ],
+      prep: [
+        'Aucune préparation particulière n’est nécessaire.',
+        'Apportez votre ordonnance et vos clichés antérieurs.',
+        'Portez une tenue facile à retirer : bijoux et objets métalliques de la zone examinée devront être enlevés.',
+      ],
+      good: [
+        'Signalez toute grossesse possible avant l’examen.',
+        'L’examen est indolore et la dose délivrée est très faible.',
+      ],
+      equipment: 'Table d’examen et statif mural GE — salle dédiée.',
+    },
+    us: {
+      lead: 'L’échographie utilise des ultrasons, des sons que l’oreille n’entend pas, pour observer en direct les organes et les tissus — sans aucun rayon X.',
+      about: [
+        'Elle explore de nombreuses régions : abdomen, pelvis, thyroïde, seins, muscles et tendons, vaisseaux (Doppler)…',
+        'Indolore et sans irradiation, elle convient à tous, y compris aux enfants et aux femmes enceintes.',
+      ],
+      steps: [
+        'Vous êtes allongé(e) confortablement ; un gel est appliqué sur la peau de la zone à examiner.',
+        'Le médecin fait glisser une petite sonde sur la peau et analyse les images en direct à l’écran.',
+        'L’examen dure en général de 15 à 30 minutes.',
+      ],
+      prep: [
+        'Échographie abdominale : venez à jeun depuis au moins 6 heures (ni repas, ni boisson sucrée, ni tabac).',
+        'Échographie pelvienne : venez vessie pleine, après avoir bu environ un litre d’eau dans l’heure qui précède.',
+        'Les autres échographies ne demandent en général aucune préparation : le centre vous le précise lors de la confirmation.',
+      ],
+      good: [
+        'Apportez vos examens antérieurs, pour comparaison.',
+        'Le gel s’essuie facilement et ne tache pas.',
+      ],
+      equipment: 'Salle d’échographie dédiée — échographie générale, spécialisée et Doppler.',
+    },
+    panoramic: {
+      lead: 'Le panoramique dentaire montre en une seule image l’ensemble des dents, des mâchoires et des articulations temporo-mandibulaires.',
+      about: [
+        'Il est demandé par le dentiste ou l’orthodontiste : bilan avant des soins ou des implants, dents de sagesse, suivi orthodontique.',
+        'Le centre réalise aussi la téléradiographie de profil du crâne, utile aux traitements d’orthodontie.',
+      ],
+      steps: [
+        'Vous êtes debout, le menton posé sur un appui, et vous mordez doucement une petite cale.',
+        'L’appareil tourne lentement autour de votre tête pendant une quinzaine de secondes : il suffit de rester immobile.',
+        'L’examen complet ne dure que quelques minutes.',
+      ],
+      prep: [
+        'Aucune préparation n’est nécessaire.',
+        'Retirez boucles d’oreilles, piercings, lunettes, appareil dentaire amovible et barrettes avant l’examen.',
+      ],
+      good: [
+        'Signalez toute grossesse possible.',
+        'La dose de rayons délivrée est très faible.',
+      ],
+      equipment: 'Salle dédiée au panoramique dentaire et à la téléradiographie.',
+    },
+    fibroscan: {
+      lead: 'Le FibroScan mesure l’élasticité du foie à l’aide d’une sonde à ultrasons, sans piqûre ni prise de sang.',
+      about: [
+        'Il permet d’évaluer une fibrose du foie (hépatites, maladies chroniques du foie) ou une surcharge en graisse (stéatose), puis d’en suivre l’évolution.',
+        'Il évite souvent d’avoir recours à une biopsie du foie.',
+      ],
+      steps: [
+        'Vous êtes allongé(e) sur le dos, le bras droit relevé derrière la tête.',
+        'Une sonde est posée sur la peau entre les côtes, à droite ; vous ressentez de petites vibrations, sans douleur.',
+        'Une dizaine de mesures sont réalisées ; l’examen dure environ 10 minutes et le résultat est immédiat.',
+      ],
+      prep: [
+        'Venez à jeun depuis au moins 3 heures (ni repas, ni boisson, ni tabac).',
+        'Portez une tenue qui permet de dégager facilement le côté droit du ventre.',
+      ],
+      good: [
+        'Apportez vos derniers bilans sanguins et comptes rendus concernant le foie.',
+        'Signalez un stimulateur cardiaque ou une grossesse : l’examen peut alors ne pas être indiqué.',
+      ],
+      equipment: 'FibroScan — élastométrie impulsionnelle du foie.',
+    },
+    interv: {
+      lead: 'La radiologie interventionnelle regroupe des actes réalisés sous le contrôle de l’imagerie : précis, et le moins invasifs possible.',
+      about: [
+        'Le centre réalise des biopsies guidées par échographie ou par scanner, des opacifications urinaires et digestives, ainsi que des hystérosalpingographies.',
+        'Chaque acte est préparé avec vous : indication, déroulement, précautions et consentement.',
+      ],
+      steps: [
+        'Un échange préalable avec le centre permet de vérifier l’indication et vos traitements en cours.',
+        'L’acte est réalisé dans des conditions d’asepsie stricte, le plus souvent sous anesthésie locale.',
+        'L’imagerie guide le geste en temps réel, pour plus de précision et de sécurité.',
+        'Une courte surveillance est prévue avant votre retour à domicile.',
+      ],
+      prep: [
+        'Apportez votre ordonnance, vos examens d’imagerie et vos bilans biologiques récents, dont le bilan de coagulation s’il a été demandé.',
+        'Signalez tout traitement anticoagulant ou antiagrégant : il devra peut-être être adapté avec votre médecin.',
+        'Les consignes de jeûne et d’accompagnement vous sont précisées par le centre.',
+      ],
+      good: [
+        'Signalez une grossesse possible, une allergie connue ou une insuffisance rénale.',
+        'Après certains actes, prévoyez une personne pour vous raccompagner.',
+      ],
+      equipment: 'Guidage par échographie et scanner GE — salle de soins équipée.',
+    },
   },
 
   contactPage: {
+    landmarkTitle: 'Repère',
+    landmark: 'Rond-point Bouremana, en face du terminus du bus, quartier Atlas',
     eyebrow: 'Contact',
     title: 'Contact et accès.',
     lead: 'Le plus simple : écrivez-nous sur WhatsApp. Le secrétariat vous répond et confirme votre rendez-vous.',
@@ -477,9 +798,10 @@ export default {
 
   booking: {
     title: 'Demande de rendez-vous',
-    intro: 'Choisissez votre examen et votre préférence. Le centre vous confirmera l’heure exacte sur WhatsApp.',
+    intro: 'Choisissez votre examen et la date qui vous convient. Le centre vous confirmera l’heure exacte sur WhatsApp.',
     exam: 'Examen',
-    period: 'Préférence',
+    date: 'Date souhaitée',
+    dateHint: 'Le centre vous confirmera l’heure exacte sur WhatsApp.',
     name: 'Nom et prénom',
     phone: 'Téléphone',
     phoneHint: 'Le numéro sur lequel le centre peut vous répondre.',
@@ -537,6 +859,7 @@ export default {
       phone: 'Numéro invalide. Exemple : 06 12 34 56 78 ou +212 6 12 34 56 78.',
       consent: 'Votre accord est nécessaire pour envoyer la demande.',
       too_long: 'Texte trop long.',
+      date: 'Choisissez une date à partir d’aujourd’hui, dans les trois prochains mois.',
       rate: 'Trop de demandes envoyées depuis cet appareil. Vous pouvez écrire directement au centre sur WhatsApp.',
       server: 'La demande n’a pas pu être enregistrée. Vous pouvez tout de même l’envoyer sur WhatsApp.',
       sendAnyway: 'Envoyer quand même sur WhatsApp',
@@ -549,7 +872,7 @@ export default {
     exam: 'Examen',
     name: 'Nom',
     phone: 'Téléphone',
-    period: 'Préférence',
+    date: 'Date souhaitée',
     note: 'Remarque',
     prescription: 'Ordonnance',
     prescriptionYes: 'déposée de façon sécurisée sur le site',

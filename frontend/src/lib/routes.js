@@ -1,15 +1,15 @@
 /**
  * URLs du site, par langue. Toutes se terminent par « / » (une URL canonique par page).
- *   /fr/  /fr/examens/irm/  /fr/medecin/  /fr/contact/  /fr/confidentialite/
- *   /en/  /en/exams/mri/    /en/doctor/   /en/contact/  /en/privacy/
- *   /ar/  /ar/exams/mri/    /ar/doctor/   /ar/contact/  /ar/privacy/
+ *   /fr/  /fr/examens/  /fr/examens/irm/  /fr/le-centre/  /fr/visite/  /fr/rendez-vous/  /fr/contact/  /fr/confidentialite/
+ *   /en/  /en/exams/    /en/exams/mri/    /en/about/      /en/tour/    /en/appointment/   /en/contact/  /en/privacy/
+ *   /ar/  /ar/exams/    /ar/exams/mri/    /ar/about/      /ar/tour/    /ar/appointment/   /ar/contact/  /ar/privacy/
  */
 export const LANGS = ['fr', 'ar', 'en'];
 
 const SEG = {
-  fr: { exams: 'examens', doctor: 'medecin', contact: 'contact', privacy: 'confidentialite' },
-  en: { exams: 'exams', doctor: 'doctor', contact: 'contact', privacy: 'privacy' },
-  ar: { exams: 'exams', doctor: 'doctor', contact: 'contact', privacy: 'privacy' },
+  fr: { exams: 'examens', doctor: 'le-centre', visit: 'visite', booking: 'rendez-vous', contact: 'contact', privacy: 'confidentialite' },
+  en: { exams: 'exams', doctor: 'about', visit: 'tour', booking: 'appointment', contact: 'contact', privacy: 'privacy' },
+  ar: { exams: 'exams', doctor: 'about', visit: 'tour', booking: 'appointment', contact: 'contact', privacy: 'privacy' },
 };
 
 /** @param {{id: string, exam?: object}} page */
@@ -20,7 +20,10 @@ export function pagePath(lang, page) {
       return `/${lang}/`;
     case 'exam':
       return `/${lang}/${s.exams}/${page.exam.slug[lang]}/`;
+    case 'exams':
     case 'doctor':
+    case 'visit':
+    case 'booking':
     case 'contact':
     case 'privacy':
       return `/${lang}/${s[page.id]}/`;
@@ -35,8 +38,11 @@ export function pagePath(lang, page) {
 export function allPages(center) {
   return [
     { id: 'home' },
+    { id: 'exams' },
     ...center.exams.map((exam) => ({ id: 'exam', exam })),
     { id: 'doctor' },
+    ...(center.film?.src ? [{ id: 'visit' }] : []),
+    { id: 'booking' },
     { id: 'contact' },
     { id: 'privacy' },
     { id: '404' },

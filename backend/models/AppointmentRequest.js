@@ -5,14 +5,17 @@ export const PERIODS = ['morning', 'afternoon'];
 export const LANGS = ['fr', 'ar', 'en'];
 
 /**
- * Demande de rendez-vous. Ce n'est PAS un rendez-vous : l'heure est fixée et confirmée
+ * Demande de rendez-vous. Ce n'est PAS un rendez-vous : le patient choisit une date, l'heure est fixée et confirmée
  * par le centre sur WhatsApp. Données minimales ; nom, téléphone et textes libres chiffrés (AES-256-GCM).
  */
 const requestSchema = new mongoose.Schema(
   {
     ref: { type: String, required: true, unique: true, match: /^BK-[2-9A-HJ-NP-Z]{6}$/ },
     exam: { type: String, required: true, maxlength: 32 },
-    period: { type: String, enum: PERIODS, required: true },
+    /** Date souhaitée (AAAA-MM-JJ), sans heure : le centre fixe l'heure sur WhatsApp. */
+    date: { type: String, match: /^\d{4}-\d{2}-\d{2}$/, default: null },
+    /** Ancienne préférence matin / après-midi (demandes reçues avant le choix de la date). */
+    period: { type: String, enum: PERIODS, default: null },
     lang: { type: String, enum: LANGS, default: 'fr' },
     nameEnc: { type: String, required: true },
     phoneEnc: { type: String, required: true },

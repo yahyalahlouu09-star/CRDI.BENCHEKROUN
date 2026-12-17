@@ -76,7 +76,7 @@ export function examLd(ctx, exam) {
     description: d.examPage[exam.id].lead,
     imagingTechnique: exam.technique,
     url: `${siteUrl}${ctx.url({ id: 'exam', exam })}`,
-    image: `${siteUrl}${photoData(ctx, exam.photo).og}`,
+    image: `${siteUrl}${photoData(ctx, exam.photo || 'about.hero').og}`,
     provider: { '@id': `${siteUrl}/#clinic` },
   };
 }

@@ -1,0 +1,146 @@
+/* Polices auto-hébergées (aucune requête vers un service tiers). */
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/instrument-serif-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(/fonts/instrument-serif-latin-400-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(/fonts/instrument-serif-latin-ext-400-italic.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(/fonts/geist-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(/fonts/geist-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(/fonts/geist-mono-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Noto Naskh Arabic'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/fonts/noto-naskh-arabic-arabic-400-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Noto Naskh Arabic'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(/fonts/noto-naskh-arabic-arabic-500-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DESIGN « MENTHE & VERRE » — Centre Benchekroun
+   Les verts du logo (forêt → vif → menthe) sur un fond menthe très pâle,
+   des panneaux translucides (verre dépoli) et des formes arrondies.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Verts : forêt profond (fonds, boutons) → vert vif du logo (accent) → sauge ── */
+  --g-950: #12241a;
+  --g-900: #1b3527;   /* vert forêt : en-tête, bandeaux sombres, titres forts */
+  --g-800: #234430;
+  --g-700: #2c5639;   /* vert principal : boutons, liens */
+  --g-600: #3a6b47;
+  --g-500: #4f8757;
+  --g-400: #8fc15a;   /* accent vif du logo (« pointe ») */
+  --g-300: #b8d59c;
+  --g-200: #d9e4cc;
+  --g-100: #e9ece0;
+  --g-50: #f6f3ec;
+
+  /* ── Texte et surfaces : crème chaud, verre laiteux ── */
+  --text: #1d2a22;
+  --text-2: #4f5b53;     /* AA sur crème et sur blanc */
+  --text-3: #6d766f;
+  --bg: #f2ede5;
+  --cream: #f8f4ee;
+  --sand: #e8dfd2;
+  --white: #ffffff;
+  --glass: rgb(255 252 247 / 0.6);
+  --glass-strong: rgb(255 252 247 / 0.86);
+  --glass-line: rgb(255 255 255 / 0.7);
+  --glass-dark: rgb(22 42 31 / 0.55);
+  --line: rgb(27 53 39 / 0.1);
+  --line-strong: rgb(27 53 39 / 0.2);
+  --danger: #b4372f;
+  --wa: #1f8f55;
+
+  /* ── Typographie : sans-serif géométrique, comme l'enseigne ── */
+  --f-text: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-head: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  --fs-xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --fs-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+  --fs-hero: clamp(2.5rem, 1.6rem + 4.4vw, 5rem);
+  --lh-tight: 1.08;
+  --lh-snug: 1.25;
+  --lh-text: 1.65;
+  --tracking-head: -0.025em;
+
+  /* ── Espacements ── */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem;
+  --section: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --container: 76rem;
+  --header-h: 4.75rem;
+
+  /* ── Formes et profondeur ── */
+  --r-xs: 6px; --r-sm: 12px; --r-md: 18px; --r-lg: 28px; --r-xl: 40px; --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(60 45 25 / 0.05), 0 6px 18px rgb(60 45 25 / 0.07);
+  --shadow-2: 0 22px 44px -20px rgb(50 38 22 / 0.32), 0 2px 8px rgb(50 38 22 / 0.06);
+  --shadow-3: 0 40px 90px -40px rgb(30 25 15 / 0.5);
+  --blur: blur(18px) saturate(160%);
+
+  /* ── Mouvement ── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-med: 380ms;
+
+  /* Variables reprises par la fenêtre de rendez-vous (anciens noms) */
+  --brand: var(--g-700);
+  --brand-2: var(--g-600);
+  --lumen: var(--g-300);
+  --lumen-soft: var(--g-100);
+  --ink: var(--g-950);
+  --paper: var(--white);
+  --ivory: var(--bg);
+  --stone: var(--g-50);
+  --sand: var(--g-200);
+  --on-ink: #eef6f1;
+  --on-ink-2: #b5cbbf;
+  --line-ink: rgb(238 246 241 / 0.16);
+  --warn-bg: #f7efdb;
+  --f-display: var(--f-head);
+  --f-mono: var(--f-text);
+  --tracking-mono: 0.06em;
+  --t-slow: 900ms;
+  --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* ── Arabe : police adaptée, pas d'espacement négatif, interligne plus généreux ── */
+:root[lang='ar'] {
+  --f-text: 'IBM Plex Sans Arabic', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-head: 'IBM Plex Sans Arabic', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --tracking-head: 0;
+  --tracking-mono: 0;
+  --lh-tight: 1.35;
+  --lh-snug: 1.5;
+  --lh-text: 1.9;
+  --fs-hero: clamp(2.2rem, 1.4rem + 3.8vw, 4.2rem);
+}

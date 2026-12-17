@@ -12,10 +12,18 @@ export function validateNewRequest(body) {
 
   // Pot de miel : champ invisible pour les humains, rempli par les robots.
   if (v.body.website !== undefined && v.body.website !== '') throw new HttpError(400, 'rejected');
-  v.only(['exam', 'period', 'name', 'phone', 'note', 'lang', 'consent', 'prescription', 'website', 'submissionId', 'captchaToken']);
+  v.only(['exam', 'date', 'name', 'phone', 'note', 'lang', 'consent', 'prescription', 'website', 'submissionId', 'captchaToken']);
 
   v.oneOf('exam', EXAM_IDS, { required: true });
-  v.oneOf('period', PERIODS, { required: true });
+  const date = v.text('date', { required: true, max: 10 });
+  if (date !== undefined) {
+    if (!isRealDate(date)) v.fail('date', 'invalid');
+    else {
+      // Fuseau du centre ; un jour de marge pour les visiteurs dans un autre fuseau horaire.
+      const today = todayIn(CENTER_TZ);
+      if (date < shiftDate(today, -1) || date > shiftDate(today, MAX_DAYS_AHEAD + 1)) v.fail('date', 'out_of_range');
+    }
+  }
   v.text('name', { required: true, min: 2, max: 80 });
   const phone = v.text('phone', { required: true, max: 24 });
   if (phone !== undefined) {
@@ -49,6 +57,24 @@ export function validateNewRequest(body) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Une demande peut viser une date jusqu'à 90 jours à l'avance (même règle que le formulaire). */
+export const MAX_DAYS_AHEAD = 90;
+const CENTER_TZ = 'Africa/Casablanca';
+
+function isRealDate(s) {
+  if (!DATE_RE.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+/** Date du jour (AAAA-MM-JJ) dans un fuseau donné. */
+export function todayIn(timeZone, now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+export function shiftDate(s, days) {
+  const d = new Date(`${s}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 /** Filtres de la liste d'administration (query string). */
 export function validateListQuery(query) {

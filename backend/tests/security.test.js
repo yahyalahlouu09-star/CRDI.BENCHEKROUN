@@ -113,7 +113,8 @@ test('RBAC : un administrateur ne gère jamais un compte de même niveau ou sup�
 });
 
 /* ── Validation stricte ── */
-const valid = { exam: 'mri', period: 'morning', name: 'Salma El Idrissi', phone: '0661234567', consent: true, lang: 'fr' };
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const valid = { exam: 'mri', date: inDays(3), name: 'Salma El Idrissi', phone: '0661234567', consent: true, lang: 'fr' };
 
 test('propriétés non autorisées rejetées (mass assignment)', () => {
   assert.throws(() => validateNewRequest({ ...valid, status: 'confirmed' }), (e) => e.details?.status === 'unexpected');

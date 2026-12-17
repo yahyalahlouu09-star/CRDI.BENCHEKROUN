@@ -66,7 +66,8 @@ async function step(name, fn) {
   }
 }
 
-const valid = { exam: 'mri', period: 'morning', name: `Patient E2E ${tag}`, phone: '06 61 23 45 67', note: 'Test automatique', consent: true, lang: 'fr' };
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const valid = { exam: 'mri', date: inDays(3), name: `Patient E2E ${tag}`, phone: '06 61 23 45 67', note: 'Test automatique', consent: true, lang: 'fr' };
 let adminCookie;
 let staffCookie;
 let requestId;
@@ -106,9 +107,9 @@ try {
     requestId = doc._id.toString();
   });
   await step('validation : champs invalides → 400 détaillé', async () => {
-    const r = await call('POST', '/requests', { body: { ...valid, phone: '123', period: 'soir', consent: false } });
+    const r = await call('POST', '/requests', { body: { ...valid, phone: '123', date: 'demain', consent: false } });
     assert.equal(r.status, 400);
-    assert.deepEqual(Object.keys(r.json.details).sort(), ['consent', 'period', 'phone']);
+    assert.deepEqual(Object.keys(r.json.details).sort(), ['consent', 'date', 'phone']);
   });
   await step('injection NoSQL ({ "$gt": "" }) refusée', async () => {
     const r = await call('POST', '/requests', { body: { ...valid, name: { $gt: '' }, exam: { $ne: null } } });
@@ -376,7 +377,7 @@ try {
     assert.equal(await Prescription.countDocuments({ request: doc._id }), 0);
   });
   await step('suppression d’une demande (admin)', async () => {
-    const extra = await call('POST', '/requests', { body: { ...valid, exam: 'other', period: 'afternoon' } });
+    const extra = await call('POST', '/requests', { body: { ...valid, exam: 'other', date: inDays(10) } });
     created.refs.push(extra.json.ref);
     const doc = await AppointmentRequest.findOne({ ref: extra.json.ref });
     assert.equal((await call('DELETE', `/admin/requests/${doc._id}`, { cookie: adminCookie })).status, 204);

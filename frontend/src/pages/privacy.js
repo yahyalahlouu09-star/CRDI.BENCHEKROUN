@@ -1,6 +1,6 @@
 import { html, fmt } from '../lib/html.js';
 import { layout } from '../partials/layout.js';
-import { breadcrumb } from './shared.js';
+import { pageHero } from './shared.js';
 
 const UPDATED = '2026-11-12';
 
@@ -12,23 +12,14 @@ export default function privacyPage(ctx) {
   );
 
   const body = html`<main id="main">
-  <section class="page-hero page-hero--plain" aria-labelledby="page-title">
-    <div class="container">
-      ${breadcrumb(ctx, [[d.nav.homeShort, ctx.url({ id: 'home' })], [p.eyebrow, null]])}
-      <p class="eyebrow">${p.eyebrow}</p>
-      <h1 class="display page-hero__title" id="page-title">${p.title}</h1>
-      <p class="page-hero__lead">${fmt(p.updated, { date })}</p>
-    </div>
-  </section>
-  <section class="section section--tight article">
-    <div class="container article__grid article__grid--single">
-      <div class="article__body">${p.sections.map(
-        ([title, text], i) => html`<section class="article__section">
-          <h2 class="article__title"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${title}</h2>
-          <p>${fmt(text, { days: center.retentionDays, rx: center.prescriptionUpload ? p.rxServer : p.rxWhatsApp })}</p>
-        </section>`,
-      )}</div>
-    </div>
+  ${pageHero(ctx, { crumbs: [[p.eyebrow, null]], eyebrow: p.eyebrow, title: p.title, lead: fmt(p.updated, { date }) })}
+  <section class="section--tight">
+    <div class="container prose-grid">${p.sections.map(
+      ([title, text]) => html`<article class="card">
+        <h2 class="card__title">${title}</h2>
+        <p class="card__text">${fmt(text, { days: center.retentionDays, rx: center.prescriptionUpload ? p.rxServer : p.rxWhatsApp })}</p>
+      </article>`,
+    )}</div>
   </section>
 </main>`;
 

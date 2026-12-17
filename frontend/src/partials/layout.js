@@ -2,6 +2,7 @@ import { photoData } from '../lib/photo.js';
 import { html, raw } from '../lib/html.js';
 import { icon, logoMark } from '../lib/icons.js';
 import { LANGS, pagePath } from '../lib/routes.js';
+import { valuesStrip, waDirectUrl } from '../pages/shared.js';
 
 const LANG_LABEL = { fr: 'FR', ar: 'ع', en: 'EN' };
 
@@ -14,7 +15,6 @@ function appData(ctx) {
     prescriptionUpload: Boolean(center.prescriptionUpload),
     privacyUrl: ctx.url({ id: 'privacy' }),
     exams: Object.fromEntries([...center.exams.map((e) => e.id), 'other'].map((id) => [id, d.exams[id].name])),
-    periods: Object.fromEntries(Object.entries(d.periods).map(([k, v]) => [k, `${v.label} (${v.hint})`])),
     booking: d.booking,
     wa: d.wa,
     tour: { goTo: d.home.tour.goTo },
@@ -25,7 +25,7 @@ function appData(ctx) {
   return raw(`<script type="application/json" id="app-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
 }
 
-function head(ctx, { title, description, ogImage, jsonLd = [], noindex = false }) {
+function head(ctx, { title, description, ogImage, jsonLd = [], noindex = false }, theme) {
   const { d, siteUrl, page } = ctx;
   const canonical = `${siteUrl}${ctx.url(page)}`;
   const image = ogImage ? `${siteUrl}${photoData(ctx, ogImage).og}` : null;
@@ -43,7 +43,7 @@ ${
         html`<link rel="alternate" hreflang="x-default" href="${siteUrl}${ctx.urlFor('fr', page)}">`,
       ]
 }
-<meta name="theme-color" content="#0d1412">
+<meta name="theme-color" content="${theme === 'visit' ? '#0d1412' : '#1b3527'}">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${d.meta.siteName}">
@@ -54,7 +54,7 @@ ${
 ${image ? html`<meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${ctx.fonts.map((f) => html`<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`)}
-<link rel="stylesheet" href="${ctx.assets.css}">
+<link rel="stylesheet" href="${theme === 'visit' ? ctx.assets.visitCss : ctx.assets.css}">
 <script src="${ctx.assets.boot}"></script>
 <script type="module" src="${ctx.assets.js}"></script>
 ${jsonLd.map((obj) => raw(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`))}
@@ -69,17 +69,130 @@ function langSwitch(ctx, cls = '') {
   )}</div>`;
 }
 
+/** Pages du pied de page et du menu mobile : [url, libellé, page courante ?, identifiant]. */
+function navLinks(ctx) {
+  const { d } = ctx;
+  const id = ctx.page.id;
+  return [
+    [ctx.url({ id: 'exams' }), d.nav.exams, id === 'exams' || id === 'exam', 'exams'],
+    [ctx.url({ id: 'doctor' }), d.nav.doctor, id === 'doctor', 'doctor'],
+    ...(ctx.film ? [[ctx.url({ id: 'visit' }), d.nav.visit, id === 'visit', 'visit']] : []),
+    [ctx.url({ id: 'booking' }), d.nav.book, id === 'booking', 'booking'],
+    [ctx.url({ id: 'contact' }), d.nav.contact, id === 'contact', 'contact'],
+  ];
+}
+
+/** Nom du centre sur deux lignes (« Centre » / « Benchekroun »), comme sur l'enseigne. */
+function brandName(name) {
+  const i = name.indexOf(' ');
+  return i < 0 ? html`<span>${name}</span>` : html`<span>${name.slice(0, i)}</span><span>${name.slice(i + 1)}</span>`;
+}
+
+/* ───────────── Design « crème et forêt » (toutes les pages sauf la visite) ─────────────
+   En-tête : logo à gauche, menu vitré centré (Accueil en pastille, Examens en menu déroulant),
+   bouton « Prendre rendez-vous » à droite. Sur l'accueil, il est transparent au-dessus de la photo. */
+function siteHeader(ctx) {
+  const { d, center } = ctx;
+  const id = ctx.page.id;
+  const current = (c) => (c ? raw(' aria-current="page"') : '');
+  const home = ctx.url({ id: 'home' });
+  const links = navLinks(ctx);
+  const item = (href, label, c, extra = '') => html`<li><a class="nav__link" href="${href}"${current(c)}>${extra}<span>${label}</span></a></li>`;
+  // Toutes les pages commencent par un en-tête sombre (photo + voile vert) : la barre est transparente au-dessus.
+  return html`<header class="site-header site-header--over" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="${home}" aria-label="${d.nav.home}">
+      ${logoMark({ size: 62 })}
+      <span class="brand__text"><span class="brand__name">${brandName(d.meta.siteName)}</span><span class="brand__tag">${d.brand.tagline}</span></span>
+    </a>
+    <nav class="nav" aria-label="${d.nav.menu}">
+      <ul class="nav__list">
+        ${item(home, d.nav.homeShort, id === 'home', icon('home', { size: 17 }))}
+        ${item(ctx.url({ id: 'doctor' }), d.nav.doctor, id === 'doctor')}
+        <li class="nav__drop-wrap">
+          <a class="nav__link" href="${ctx.url({ id: 'exams' })}"${current(id === 'exams' || id === 'exam')} aria-haspopup="true"><span>${d.nav.examsMenu}</span>${icon('chevron', { size: 15, cls: 'nav__chevron' })}</a>
+          <div class="nav__drop">
+            <ul>${center.exams.map(
+              (e) => html`<li><a href="${ctx.url({ id: 'exam', exam: e })}"${current(ctx.page.exam === e)}><span>${d.exams[e.id].name}</span><small>${d.exams[e.id].long}</small></a></li>`,
+            )}</ul>
+            <a class="nav__drop-all" href="${ctx.url({ id: 'exams' })}">${d.examsPage.all}${icon('arrow', { size: 15, cls: 'icon--flip' })}</a>
+          </div>
+        </li>
+        ${ctx.film ? item(ctx.url({ id: 'visit' }), d.nav.visit, id === 'visit') : ''}
+        ${item(`${home}#avis`, d.nav.reviews, false)}
+        ${item(ctx.url({ id: 'contact' }), d.nav.contact, id === 'contact')}
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      ${langSwitch(ctx, 'lang-switch--header')}
+      <button class="btn btn--cta site-header__book" type="button" data-book>${icon('calendar', { size: 18 })}<span>${d.nav.bookLong}</span><span class="btn__arrow">${icon('arrow', { size: 15, cls: 'icon--flip' })}</span></button>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
+        <span class="sr-only">${d.nav.openMenu}</span><span class="burger__lines" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+    <nav class="container mobile-menu__inner" aria-label="${d.nav.menu}">
+      <ul class="mobile-menu__list">
+        <li><a class="mobile-menu__link" href="${home}"${current(id === 'home')}>${d.nav.homeShort}${icon('arrow', { size: 18, cls: 'icon--flip' })}</a></li>
+        ${links.map(([href, label, c]) => html`<li><a class="mobile-menu__link" href="${href}"${current(c)}>${label}${icon('arrow', { size: 18, cls: 'icon--flip' })}</a></li>`)}
+      </ul>
+      <div class="mobile-menu__foot">
+        <button class="btn btn--primary btn--lg btn--block" type="button" data-book>${icon('whatsapp')}<span>${d.common.bookCta}</span></button>
+        ${langSwitch(ctx, 'lang-switch--menu')}
+      </div>
+    </nav>
+  </div>
+</header>`;
+}
+
+function siteFooter(ctx) {
+  const { d, center } = ctx;
+  const tel = center.phone ? center.phone.replace(/\s+/g, '') : null;
+  const links = navLinks(ctx);
+  return html`<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div>
+      <a class="brand" href="${ctx.url({ id: 'home' })}" aria-label="${d.nav.home}">
+        ${logoMark({ size: 46 })}
+        <span class="brand__text"><span class="brand__name">${brandName(d.meta.siteName)}</span><span class="brand__tag">${d.brand.tagline}</span></span>
+      </a>
+      <p class="site-footer__tagline">${d.footer.tagline}</p>
+      ${langSwitch(ctx, 'lang-switch--footer')}
+    </div>
+    <nav class="site-footer__col" aria-label="${d.footer.explore}">
+      <p class="site-footer__title">${d.footer.explore}</p>
+      <ul>${links.map(([href, label]) => html`<li><a href="${href}">${label}</a></li>`)}</ul>
+    </nav>
+    <div class="site-footer__col">
+      <p class="site-footer__title">${d.nav.contact}</p>
+      <ul>
+        <li>${icon('pin', { size: 16 })}<span>${center.address.street}, ${d.common.fez}</span></li>
+        ${tel ? html`<li>${icon('phone', { size: 16 })}<a href="tel:${tel}" dir="ltr">${center.phone}</a></li>` : ''}
+        <li>${icon('clock', { size: 16 })}<span>${d.periods.morning.hint} · ${d.periods.afternoon.hint}</span></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <p class="site-footer__title">${d.footer.info}</p>
+      <ul>
+        <li><a href="${ctx.url({ id: 'privacy' })}">${d.footer.privacy}</a></li>
+        ${center.instagram ? html`<li>${icon('instagram', { size: 16 })}<a href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></li>` : ''}
+        <li>${icon('lock', { size: 16 })}<span>${d.footer.secure}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container site-footer__base">
+    <p>© ${new Date().getFullYear()} ${d.meta.siteName}. ${d.footer.rights}</p>
+    <p>${d.footer.emergency}</p>
+  </div>
+</footer>`;
+}
+
+/* ───────────── Page Visite virtuelle : en-tête transparent posé sur la vidéo ───────────── */
 function header(ctx) {
   const { d } = ctx;
   const home = ctx.url({ id: 'home' });
-  const onHome = ctx.page.id === 'home';
-  const links = [
-    [onHome ? '#visite' : `${home}#visite`, d.nav.visit, false],
-    [onHome ? '#examens' : `${home}#examens`, d.nav.exams, ctx.page.id === 'exam'],
-    // Accueil en visite filmée : le médecin et le contact sont des scènes de la visite.
-    [onHome && ctx.film ? '#medecin' : ctx.url({ id: 'doctor' }), d.nav.doctor, ctx.page.id === 'doctor'],
-    [onHome && ctx.film ? '#contact' : ctx.url({ id: 'contact' }), d.nav.contact, ctx.page.id === 'contact'],
-  ];
+  const links = navLinks(ctx).map(([href, label, current]) => [href, label, current]);
   return html`<header class="site-header" data-header>
   <div class="container site-header__inner">
     <a class="brand" href="${home}" aria-label="${d.nav.home}">
@@ -130,7 +243,7 @@ function footer(ctx) {
     <nav class="site-footer__col" aria-label="${d.footer.explore}">
       <p class="site-footer__title">${d.footer.explore}</p>
       <ul>
-        <li><a href="${home}#visite">${d.nav.visit}</a></li>
+        <li><a href="${ctx.url({ id: 'visit' })}">${d.nav.visit}</a></li>
         <li><a href="${ctx.url({ id: 'doctor' })}">${d.nav.doctor}</a></li>
         <li><a href="${ctx.url({ id: 'contact' })}">${d.nav.contact}</a></li>
       </ul>
@@ -178,16 +291,12 @@ function bookingDialog(ctx) {
           )}</div>
           <p class="field__error" id="err-exam" hidden></p>
         </fieldset>
-        <fieldset class="field" data-field="period">
-          <legend class="field__label">${b.period}</legend>
-          <div class="choices choices--period">${['morning', 'afternoon'].map(
-            (p) => html`<label class="choice"><input type="radio" name="period" value="${p}" required aria-describedby="err-period"><span class="choice__box">${icon(
-              p === 'morning' ? 'sun' : 'sunset',
-              { size: 22, cls: 'choice__icon' },
-            )}<span class="choice__title">${d.periods[p].label}</span><span class="choice__hint">${d.periods[p].hint}</span></span></label>`,
-          )}</div>
-          <p class="field__error" id="err-period" hidden></p>
-        </fieldset>
+        <div class="field" data-field="date">
+          <label class="field__label" for="bk-date">${b.date}</label>
+          <input class="input input--date" id="bk-date" name="date" type="date" required aria-describedby="hint-date err-date">
+          <p class="field__hint" id="hint-date">${b.dateHint}</p>
+          <p class="field__error" id="err-date" hidden></p>
+        </div>
         <div class="field" data-field="name">
           <label class="field__label" for="bk-name">${b.name}</label>
           <input class="input" id="bk-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-name">
@@ -264,16 +373,29 @@ function bookingDialog(ctx) {
 }
 
 /** Document complet. `bodyClass` permet un en-tête transparent sur les pages à visuel plein écran. */
-export function layout(ctx, { meta, body, bodyClass = '' }) {
+/** Boutons flottants WhatsApp et Instagram : discrets, toujours à portée de main, libellé au survol. */
+function contactDock(ctx) {
+  const { d, center } = ctx;
+  const wa = waDirectUrl(ctx);
+  if (!wa && !center.instagram) return '';
+  return html`<aside class="dock" aria-label="${d.common.dock}">
+  ${wa ? html`<a class="dock__btn dock__btn--wa" href="${wa}" target="_blank" rel="noopener" aria-label="${d.common.dockWa}">${icon('whatsapp', { size: 24 })}<span class="dock__label" aria-hidden="true">${d.common.dockWa}</span></a>` : ''}
+  ${center.instagram ? html`<a class="dock__btn dock__btn--ig" href="${center.instagram}" target="_blank" rel="noopener" aria-label="${d.common.dockIg}">${icon('instagram', { size: 22 })}<span class="dock__label" aria-hidden="true">${d.common.instagramHandle}</span></a>` : ''}
+</aside>`;
+}
+
+export function layout(ctx, { meta, body, bodyClass = '', theme = 'site' }) {
   const { d } = ctx;
+  const visit = theme === 'visit';
   return `<!doctype html>
 <html lang="${ctx.lang}" dir="${d.dir}">
-${head(ctx, meta)}
+${head(ctx, meta, theme)}
 <body class="${bodyClass}">
 <a class="skip-link" href="#main">${d.nav.skip}</a>
-${header(ctx)}
+${visit ? header(ctx) : siteHeader(ctx)}
 ${body}
-${footer(ctx)}
+${visit ? footer(ctx) : `${ctx.page.id === 'home' ? '' : valuesStrip(ctx)}${siteFooter(ctx)}`}
+${visit ? '' : contactDock(ctx)}
 ${bookingDialog(ctx)}
 ${appData(ctx)}
 </body>

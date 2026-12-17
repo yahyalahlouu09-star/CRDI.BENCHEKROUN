@@ -1,20 +1,18 @@
 import { html } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
 import { layout } from '../partials/layout.js';
+import { pageHero } from './shared.js';
 
 export default function notFound(ctx) {
   const { d } = ctx;
   const body = html`<main id="main">
-  <section class="page-hero page-hero--plain page-hero--center" aria-labelledby="page-title">
-    <div class="container">
-      <p class="eyebrow">${d.notFound.eyebrow}</p>
-      <h1 class="display page-hero__title" id="page-title">${d.notFound.title}</h1>
-      <p class="page-hero__lead">${d.notFound.text}</p>
-      <div class="actions">
-        <a class="btn btn--primary btn--lg" href="${ctx.url({ id: 'home' })}"><span>${d.notFound.back}</span>${icon('arrow', { size: 18, cls: 'icon--flip' })}</a>
-      </div>
-    </div>
-  </section>
+  ${pageHero(ctx, {
+    crumbs: [[d.notFound.eyebrow, null]],
+    eyebrow: d.notFound.eyebrow,
+    title: d.notFound.title,
+    lead: d.notFound.text,
+    extra: html`<div class="hx__actions"><a class="btn hx-btn hx-btn--solid" href="${ctx.url({ id: 'home' })}"><span>${d.notFound.back}</span><span class="btn__arrow btn__arrow--light">${icon('arrow', { size: 18, cls: 'icon--flip' })}</span></a></div>`,
+  })}
 </main>`;
   return layout(ctx, {
     bodyClass: 'page-404',

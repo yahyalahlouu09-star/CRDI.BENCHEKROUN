@@ -8,13 +8,12 @@ export default {
   meta: {
     siteName: 'Centre Benchekroun',
     home: {
-      title: 'Centre Benchekroun — Radiology center in Fez, Morocco · MRI, mammography',
-      description:
-        'Diagnostic and interventional radiology center in Fez, under the responsibility of Dr Zineb Benchekroun. GE SIGNA Prime MRI, mammography. Appointment requests via WhatsApp.',
+      title: 'Centre Benchekroun — Radiology in Fez · MRI, CT, mammography',
+      description: 'Diagnostic and interventional radiology centre in Fez, led by Dr Zineb Benchekroun: MRI, CT, X-ray, mammography and ultrasound. Book your appointment on WhatsApp.',
     },
     doctor: {
-      title: 'Dr Zineb Benchekroun — Radiologist in Fez · Centre Benchekroun',
-      description: 'Dr Zineb Benchekroun, radiologist in Fez: diagnostic and interventional radiology, MRI and mammography at Centre Benchekroun.',
+      title: 'About the centre and Dr Zineb Benchekroun — Radiology in Fez',
+      description: 'Get to know Centre Benchekroun in Fez and its radiologist, Dr Zineb Benchekroun: a complete GE imaging suite and attentive, personal care.',
     },
     contact: {
       title: 'Contact & directions — Centre Benchekroun, radiology in Fez',
@@ -24,19 +23,35 @@ export default {
       title: 'Privacy — Centre Benchekroun',
       description: 'How Centre Benchekroun handles and protects the information you share when requesting an appointment.',
     },
+    exams: {
+      title: 'Our exams — MRI, CT, X-ray and mammography in Fez · Centre Benchekroun',
+      description: 'Every imaging exam at Centre Benchekroun in Fez: 1.5T MRI, CT, X-ray, mammography, ultrasound, dental panoramic, FibroScan and interventional procedures.',
+    },
+    visit: {
+      title: 'Virtual tour — Centre Benchekroun, radiology in Fez',
+      description: 'Tour Centre Benchekroun on video: the reception, the exam rooms and the doctor’s office, as if you were there.',
+    },
+    booking: {
+      title: 'Book an appointment — Centre Benchekroun, radiology in Fez',
+      description: 'Request your imaging appointment in seconds; the centre confirms the exact time on WhatsApp.',
+    },
     exam: { title: '{exam} in Fez — {long} · Centre Benchekroun' },
     notFound: { title: 'Page not found — Centre Benchekroun', description: 'This page does not exist or has moved.' },
   },
 
   nav: {
+    examsMenu: 'Our exams',
+    reviews: 'Reviews',
+    bookLong: 'Book an appointment',
     skip: 'Skip to content',
     home: 'Home — Centre Benchekroun',
     homeShort: 'Home',
-    visit: 'The tour',
+    visit: 'Virtual tour',
     exams: 'Exams',
-    doctor: 'Doctor',
+    doctor: 'About',
     contact: 'Contact',
     book: 'Appointment',
+    bookNow: 'Book now',
     menu: 'Menu',
     openMenu: 'Open menu',
     close: 'Close',
@@ -44,11 +59,14 @@ export default {
     breadcrumb: 'Breadcrumb',
   },
 
-  brand: { tagline: 'Diagnostic & interventional' },
+  brand: { tagline: 'Diagnostic & Interventional Radiology' },
 
   common: {
     instagram: 'Instagram',
     instagramHandle: '@crdibenchekroun',
+    dock: 'Contact us',
+    dockWa: 'Message us on WhatsApp',
+    dockIg: 'Follow us on Instagram',
     illustration: 'Illustration',
     illustrationNote: 'AI-retouched image, shown for illustration only. Photographs of the building are coming soon.',
     bookCta: 'Request an appointment',
@@ -70,6 +88,8 @@ export default {
   },
 
   photos: {
+    signLit: 'Illuminated sign of Centre Benchekroun — Diagnostic and Interventional Radiology — on the curved reception wall',
+    welcome: 'Reception at Centre Benchekroun: a wooden desk beneath an arch, in front of the centre’s green sign',
     tourOpening: 'The center’s reception: light-wood desk beneath the Centre Benchekroun sign',
     reception: 'Centre Benchekroun reception: light-wood desk, the center’s green logo and waiting area',
     mri: 'The center’s MRI suite: GE SIGNA Prime scanner beneath a backlit ceiling',
@@ -103,6 +123,42 @@ export default {
       short: 'A low-dose breast examination in a dedicated room.',
       bookCta: 'Request a mammogram',
     },
+    ct: {
+      name: 'CT scan',
+      long: 'Computed tomography',
+      short: 'Cross-sectional images of the body, taken in seconds.',
+      bookCta: 'Request a CT scan',
+    },
+    xray: {
+      name: 'X-ray',
+      long: 'Standard radiography',
+      short: 'A quick image of the bones, joints or chest.',
+      bookCta: 'Request an X-ray',
+    },
+    us: {
+      name: 'Ultrasound',
+      long: 'General and specialised ultrasound',
+      short: 'Dynamic imaging, painless and radiation-free.',
+      bookCta: 'Request an ultrasound',
+    },
+    panoramic: {
+      name: 'Dental panoramic',
+      long: 'Panoramic and cephalometric X-ray',
+      short: 'All your teeth and jaws in a single image.',
+      bookCta: 'Request a panoramic X-ray',
+    },
+    fibroscan: {
+      name: 'FibroScan',
+      long: 'Liver elastography',
+      short: 'A quick, painless measurement of liver stiffness.',
+      bookCta: 'Request a FibroScan',
+    },
+    interv: {
+      name: 'Interventional radiology',
+      long: 'Image-guided procedures',
+      short: 'Biopsies, contrast studies and hysterosalpingography.',
+      bookCta: 'Ask for advice',
+    },
     other: {
       name: 'Other exam',
       long: 'Other imaging need',
@@ -112,12 +168,45 @@ export default {
   },
 
   home: {
-    hero: {
-      eyebrow: 'Diagnostic & interventional radiology — Fez',
+    hx: {
+      badge: 'Radiology centre in Fez',
       title1: 'See clearly.',
-      title2: 'Care better.',
-      lead: 'A bright, calming medical imaging center equipped by GE, where every exam is performed under the responsibility of Dr Zineb Benchekroun.',
-      tour: 'Start the tour',
+      title2: 'Care *better*.',
+      lead: 'At Centre Benchekroun, we put technology to work for your health, with professional and caring support at every step.',
+      book: 'Book an appointment',
+      discover: 'Discover the centre',
+      scroll: 'Scroll',
+      cardsLabel: 'Our main exams',
+      cards: {
+        mri: 'Magnetic resonance imaging',
+        ct: 'Computed tomography',
+        xray: 'Conventional imaging',
+        mammo: 'Early screening, precision and breast health',
+        us: 'Precise, fast imaging with no radiation',
+      },
+      bookCard: {
+        title: 'Book in just a few clicks',
+        text: 'Fast, simple and secure.',
+        cta: 'Book now',
+      },
+      about: {
+        eyebrow: 'About our centre',
+        title1: 'Centre',
+        title2: 'Benchekroun',
+        text: 'A modern medical imaging centre in Fez, equipped with the latest technology for a reliable, fast and precise diagnosis.',
+        more: 'Learn more',
+      },
+      stats: [['1.5 Tesla MRI', 'and GE CT scanner'], ['An expert', 'team'], ['A reliable', 'diagnosis']],
+      valuesLabel: 'Our commitments',
+      values: ['Quality & reliability', 'Fast results', 'Your health comes first'],
+      follow: 'Follow us',
+    },
+    hero: {
+      eyebrow: 'Diagnostic & interventional radiology · Fez',
+      title1: 'Medical imaging,',
+      title2: 'with complete peace of mind.',
+      lead: 'MRI, CT, mammography and ultrasound: a complete GE imaging suite, under the care of Dr Zineb Benchekroun.',
+      tour: 'Virtual tour',
       contact: 'Contact us',
       facts: [
         ['MRI', 'Powered by AI'],
@@ -128,6 +217,13 @@ export default {
       scroll: 'Scroll',
     },
     intro: {
+      title: 'A bright centre, designed around your comfort.',
+      points: [
+        'Latest-generation GE equipment, including a 1.5 Tesla MRI',
+        'Every exam performed and reported by the radiologist',
+        'Appointments confirmed quickly on WhatsApp',
+      ],
+      more: 'About the centre',
       eyebrow: 'The center',
       statement: 'A medical imaging center in Fez, built around a simple idea: a precise exam happens in a calm setting.',
       text: 'Light wood, marble and natural light: the center was designed so that both waiting and the exam itself feel serene. GE equipment, including a SIGNA Prime MRI, is installed in dedicated rooms.',
@@ -137,6 +233,23 @@ export default {
         ['Attention', 'A caring welcome, from your appointment request to the final report.'],
       ],
       caption: 'The center’s reception and waiting area',
+    },
+    doors: {
+      exams: {
+        title: 'Our exams',
+        text: 'MRI, CT, X-ray, mammography, ultrasound… each exam explained in plain words.',
+        cta: 'See all exams',
+      },
+      centre: {
+        title: 'The centre & the doctor',
+        text: 'The place, the team and Dr Zineb Benchekroun’s background.',
+        cta: 'Meet us',
+      },
+      booking: {
+        title: 'Appointments',
+        text: 'Send your request in seconds and get it confirmed on WhatsApp.',
+        cta: 'Book an appointment',
+      },
     },
     tour: {
       eyebrow: 'The tour',
@@ -346,7 +459,7 @@ export default {
       slots: 'Appointment times',
       notice: 'A request is not a confirmed appointment: only the center’s reply on WhatsApp confirms the time of your exam.',
       preview: 'Message preview',
-      previewBody: 'Hello, I would like to book an appointment at Centre Benchekroun.\nExam: MRI\nPreference: morning (from 9:00 am)',
+      previewBody: 'Hello, I would like to book an appointment at Centre Benchekroun.\nExam: MRI\nPreferred date: Thursday 18 December 2026',
       previewReply: 'Hello, your MRI is confirmed…',
     },
     doctor: {
@@ -363,6 +476,92 @@ export default {
       text: 'For any request, message us on WhatsApp: the front desk will reply and guide you.',
       more: 'Contact & directions',
     },
+  },
+
+  visitBand: {
+    eyebrow: 'Virtual tour',
+    title: 'See the centre on video.',
+    text: 'From the reception to the exam rooms, take a look around before your appointment.',
+    cta: 'Start the virtual tour',
+  },
+
+  examsPage: {
+    eyebrow: 'Exams',
+    title: 'Our imaging exams.',
+    lead: 'A complete GE imaging suite under one roof. Choose an exam to learn more or request an appointment.',
+    more: 'Learn more',
+    book: 'Request an appointment',
+    all: 'All our exams',
+    ctaTitle: 'Can’t find your exam?',
+    ctaText: 'Tell us what you need in your request — the centre will reply on WhatsApp.',
+    items: {
+      mri: {
+        name: 'MRI',
+        text: '1.5 Tesla GE SIGNA Prime MRI: highly detailed images with no X-rays, and shorter scans thanks to AI.',
+      },
+      ct: {
+        name: 'CT scan',
+        text: 'Multi-slice GE CT scanner: precise cross-sectional images in seconds, with a carefully controlled dose.',
+      },
+      xray: {
+        name: 'X-ray',
+        text: 'Standard X-rays of the bones and chest, standing or lying down, done in a few minutes.',
+      },
+      mammo: {
+        name: 'Mammography',
+        text: 'Low-dose breast X-ray in a dedicated room — the key exam for breast cancer screening.',
+      },
+      us: {
+        name: 'Ultrasound',
+        text: 'General and specialised ultrasound: real-time, painless imaging with no radiation at all.',
+      },
+      panoramic: {
+        name: 'Dental panoramic',
+        text: 'Panoramic dental X-ray and lateral cephalometric X-ray, for your dentist or orthodontist.',
+      },
+      fibroscan: {
+        name: 'FibroScan',
+        text: 'A quick, painless measurement of liver stiffness to assess fibrosis or fatty liver.',
+      },
+      interv: {
+        name: 'Interventional radiology',
+        text: 'Ultrasound- or CT-guided biopsies, contrast studies and hysterosalpingography.',
+      },
+    },
+  },
+
+  aboutPage: {
+    eyebrow: 'About',
+    title: 'A modern imaging centre in the heart of Fez.',
+    lead: 'The Benchekroun Centre for Diagnostic and Interventional Radiology (CRDIB) brings a complete GE imaging suite together in a calm, light-filled setting.',
+    pillars: [
+      [
+        'Technology',
+        '1.5T MRI, CT, mammography and ultrasound: latest-generation equipment from GE HealthCare.',
+      ],
+      [
+        'Expertise',
+        'Every exam is performed and reported under the radiologist’s supervision.',
+      ],
+      ['Care', 'A warm welcome, from your appointment request to your report.'],
+    ],
+    doctorEyebrow: 'Your doctor',
+    doctorText: 'A graduate of the Faculty of Medicine of Fez, former emergency intern at Hassan II University Hospital and holder of several inter-university diplomas with Université Paris Cité, Dr Benchekroun heads the centre and writes every report.',
+    bioToggle: 'Read her full background',
+    galleryEyebrow: 'Our facilities',
+    galleryTitle: 'A dedicated room for every exam.',
+    ctaTitle: 'Book an appointment at the centre',
+    ctaText: 'Choose your exam and preferred time of day; the centre confirms the exact time on WhatsApp.',
+  },
+
+  bookingPage: {
+    eyebrow: 'Appointments',
+    title: 'Your appointment in three simple steps.',
+    lead: 'Fill in a short request: the site prepares your message, you send it on WhatsApp, and the centre confirms the time.',
+    pickTitle: 'Which exam?',
+    pickText: 'Tap your exam to open a request that’s already filled in.',
+    goodTitle: 'Good to know',
+    waDirect: 'Ask a question on WhatsApp',
   },
 
   examPage: {
@@ -421,24 +620,140 @@ export default {
       ],
       equipment: 'GE mammography unit — dedicated room.',
     },
-  },
-
-  doctorPage: {
-    eyebrow: 'Your doctor',
-    lead: 'Radiologist at Centre Benchekroun, in Fez.',
-    roleTitle: 'At the center',
-    roleText: [
-      'Dr Zineb Benchekroun is a radiologist practicing diagnostic and interventional radiology.',
-      'Every exam at the center is performed under her responsibility; she interprets the images and writes the report.',
-    ],
-    areasTitle: 'Areas',
-    bioTitle: 'Background',
-    bandCaption: 'Reception at Centre Benchekroun, Fez',
-    ctaTitle: 'Book with the center',
-    ctaText: 'Choose your exam and your preference: the center confirms the exact time on WhatsApp.',
+    ct: {
+      lead: 'A CT scanner uses X-rays and a computer to rebuild the inside of the body in thin slices: bones, lungs, abdomen and blood vessels.',
+      about: [
+        'It shows details that a standard X-ray cannot and is used for many reasons: injuries, abdominal pain, chest assessment, sinuses, kidney stones and more.',
+        'At Centre Benchekroun, scans are performed on a multi-slice GE CT scanner, with the radiation dose kept to the strict minimum.',
+      ],
+      steps: [
+        'You lie on a table that moves slowly through a wide, open ring — it is not a closed tunnel.',
+        'Each acquisition takes only a few seconds; you may be asked to hold your breath briefly.',
+        'Depending on the indication, an iodine-based contrast agent may be injected into a vein in your arm; a brief feeling of warmth is normal.',
+        'The whole exam usually takes less than 15 minutes.',
+      ],
+      prep: [
+        'Bring your referral, any previous scans and, if an injection is planned, a recent creatinine test when one has been requested.',
+        'For a contrast-enhanced scan, do not eat for about 3 hours beforehand, unless the centre tells you otherwise.',
+        'Remove any metal objects from the area being examined: jewellery, belts, hair clips.',
+      ],
+      good: [
+        'Let us know when you request your appointment if you might be pregnant, have a known allergy (especially to iodine), kidney problems, or take metformin for diabetes.',
+        'After an injection, drink plenty of water during the day to help flush out the contrast agent.',
+      ],
+      equipment: 'Multi-slice GE CT scanner — room with an illuminated ceiling.',
+    },
+    xray: {
+      lead: 'A standard X-ray uses a low dose of radiation to capture, in seconds, an image of the bones, joints or lungs.',
+      about: [
+        'It is often the first exam requested after a fall, for joint pain, to check the chest or to follow up on a fracture.',
+        'At Centre Benchekroun, X-rays are taken in a dedicated room equipped with a GE examination table and wall stand.',
+      ],
+      steps: [
+        'Depending on the area, you stand against the wall stand or lie on the table.',
+        'The radiographer positions you and asks you to keep still — sometimes to hold your breath — while the image is taken.',
+        'Several views may be needed; the exam only takes a few minutes.',
+      ],
+      prep: [
+        'No special preparation is needed.',
+        'Bring your referral and any previous X-rays.',
+        'Wear clothes that are easy to remove; jewellery and metal objects in the area will need to come off.',
+      ],
+      good: [
+        'Tell us before the exam if you might be pregnant.',
+        'The exam is painless and the radiation dose is very low.',
+      ],
+      equipment: 'GE examination table and wall stand — dedicated room.',
+    },
+    us: {
+      lead: 'Ultrasound uses sound waves too high for the human ear to show organs and tissues in real time — with no X-rays at all.',
+      about: [
+        'It can examine many areas: abdomen, pelvis, thyroid, breasts, muscles and tendons, and blood vessels (Doppler).',
+        'Painless and radiation-free, it is suitable for everyone, including children and pregnant women.',
+      ],
+      steps: [
+        'You lie comfortably while a gel is applied to the skin over the area to be examined.',
+        'The doctor glides a small probe over your skin and reviews the images live on screen.',
+        'The exam usually takes 15 to 30 minutes.',
+      ],
+      prep: [
+        'Abdominal ultrasound: do not eat, drink sugary drinks or smoke for at least 6 hours beforehand.',
+        'Pelvic ultrasound: come with a full bladder, having drunk about a litre of water in the hour before.',
+        'Other ultrasound exams usually need no preparation; the centre will let you know when confirming.',
+      ],
+      good: [
+        'Bring any previous scans for comparison.',
+        'The gel wipes off easily and does not stain.',
+      ],
+      equipment: 'Dedicated ultrasound room — general, specialised and Doppler ultrasound.',
+    },
+    panoramic: {
+      lead: 'A dental panoramic X-ray shows all the teeth, both jaws and the jaw joints in a single image.',
+      about: [
+        'It is requested by dentists and orthodontists: assessment before treatment or implants, wisdom teeth, orthodontic follow-up.',
+        'The centre also performs lateral cephalometric X-rays, used in orthodontic treatment.',
+      ],
+      steps: [
+        'You stand with your chin on a rest and gently bite on a small guide.',
+        'The machine rotates slowly around your head for about fifteen seconds — just keep still.',
+        'The whole exam takes only a few minutes.',
+      ],
+      prep: [
+        'No preparation is needed.',
+        'Remove earrings, piercings, glasses, removable dental appliances and hair clips before the exam.',
+      ],
+      good: ['Tell us if you might be pregnant.', 'The radiation dose is very low.'],
+      equipment: 'Dedicated room for dental panoramic and cephalometric X-rays.',
+    },
+    fibroscan: {
+      lead: 'FibroScan measures the stiffness of the liver with an ultrasound probe — no needles and no blood test.',
+      about: [
+        'It assesses liver fibrosis (hepatitis, chronic liver disease) or fat build-up (fatty liver), and tracks how it changes over time.',
+        'It often avoids the need for a liver biopsy.',
+      ],
+      steps: [
+        'You lie on your back with your right arm raised behind your head.',
+        'A probe is placed on the skin between the ribs on your right side; you will feel small, painless taps.',
+        'About ten measurements are taken; the exam lasts around 10 minutes and the result is immediate.',
+      ],
+      prep: [
+        'Do not eat, drink or smoke for at least 3 hours beforehand.',
+        'Wear clothing that lets you easily uncover the right side of your abdomen.',
+      ],
+      good: [
+        'Bring your latest blood tests and any liver reports.',
+        'Tell us if you have a pacemaker or are pregnant: the exam may not be suitable.',
+      ],
+      equipment: 'FibroScan — transient liver elastography.',
+    },
+    interv: {
+      lead: 'Interventional radiology covers procedures performed under imaging guidance: precise, and as minimally invasive as possible.',
+      about: [
+        'The centre performs ultrasound- and CT-guided biopsies, urinary and digestive contrast studies, and hysterosalpingography.',
+        'Every procedure is planned with you: why it is needed, how it works, precautions and consent.',
+      ],
+      steps: [
+        'A conversation with the centre beforehand confirms the indication and your current medication.',
+        'The procedure is carried out under strict sterile conditions, usually with local anaesthesia.',
+        'Imaging guides each step in real time, for greater precision and safety.',
+        'You are monitored for a short while before going home.',
+      ],
+      prep: [
+        'Bring your referral, your imaging and recent blood tests, including clotting tests if requested.',
+        'Tell us about any blood-thinning or antiplatelet medication: it may need adjusting with your doctor.',
+        'The centre will tell you about fasting and whether someone should accompany you.',
+      ],
+      good: [
+        'Tell us if you might be pregnant, have a known allergy or kidney problems.',
+        'After some procedures, arrange for someone to take you home.',
+      ],
+      equipment: 'Ultrasound and GE CT guidance — fully equipped treatment room.',
+    },
   },
 
   contactPage: {
+    landmarkTitle: 'Landmark',
+    landmark: 'Bouremana roundabout, opposite the bus terminus, Atlas district',
     eyebrow: 'Contact',
     title: 'Contact & directions.',
     lead: 'The simplest way: message us on WhatsApp. The front desk replies and confirms your appointment.',
@@ -473,9 +788,10 @@ export default {
 
   booking: {
     title: 'Appointment request',
-    intro: 'Choose your exam and your preference. The center will confirm the exact time on WhatsApp.',
+    intro: 'Choose your exam and the date that suits you. The center will confirm the exact time on WhatsApp.',
     exam: 'Exam',
-    period: 'Preference',
+    date: 'Preferred date',
+    dateHint: 'The center will confirm the exact time on WhatsApp.',
     name: 'Full name',
     phone: 'Phone',
     phoneHint: 'The number on which the center can reply to you.',
@@ -533,6 +849,7 @@ export default {
       phone: 'Invalid number. Example: +212 6 12 34 56 78.',
       consent: 'Your consent is required to send the request.',
       too_long: 'Text is too long.',
+      date: 'Please choose a date from today onwards, within the next three months.',
       rate: 'Too many requests from this device. You can message the center directly on WhatsApp.',
       server: 'The request could not be saved. You can still send it on WhatsApp.',
       sendAnyway: 'Send on WhatsApp anyway',
@@ -545,7 +862,7 @@ export default {
     exam: 'Exam',
     name: 'Name',
     phone: 'Phone',
-    period: 'Preference',
+    date: 'Preferred date',
     note: 'Note',
     prescription: 'Prescription',
     prescriptionYes: 'securely uploaded on the website',

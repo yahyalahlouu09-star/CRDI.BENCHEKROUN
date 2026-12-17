@@ -5,7 +5,8 @@ import { validateNewRequest, validateListQuery, validateRequestUpdate } from '..
 import { checkPasswordPolicy, validateLogin, validateCreateUser } from '../validators/user.js';
 import { normalizePhone as clientNormalizePhone } from '../../frontend/src/js/phone.js';
 
-const valid = { exam: 'mri', period: 'morning', name: 'Salma El Idrissi', phone: '06 61 23 45 67', consent: true, lang: 'fr' };
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const valid = { exam: 'mri', date: inDays(3), name: 'Salma El Idrissi', phone: '06 61 23 45 67', consent: true, lang: 'fr' };
 
 const expectValidation = (fn, field) => {
   assert.throws(fn, (err) => {
@@ -51,7 +52,12 @@ test('demande valide : nettoyée et normalisée', () => {
 
 test('demande : champs obligatoires et valeurs hors liste', () => {
   expectValidation(() => validateNewRequest({ ...valid, exam: 'scanner-inexistant' }), 'exam');
-  expectValidation(() => validateNewRequest({ ...valid, period: 'night' }), 'period');
+  expectValidation(() => validateNewRequest({ ...valid, date: undefined }), 'date');
+  expectValidation(() => validateNewRequest({ ...valid, date: '2026-02-30' }), 'date');
+  expectValidation(() => validateNewRequest({ ...valid, date: '18/12/2026' }), 'date');
+  expectValidation(() => validateNewRequest({ ...valid, date: inDays(-5) }), 'date');
+  expectValidation(() => validateNewRequest({ ...valid, date: inDays(200) }), 'date');
+  expectValidation(() => validateNewRequest({ ...valid, period: 'morning' }), 'period');
   expectValidation(() => validateNewRequest({ ...valid, name: 'A' }), 'name');
   expectValidation(() => validateNewRequest({ ...valid, phone: '123' }), 'phone');
   expectValidation(() => validateNewRequest({ ...valid, consent: 'true' }), 'consent');

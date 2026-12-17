@@ -1,4 +1,4 @@
-import { buildWhatsAppMessage, data, normalizePhone, whatsappUrl } from './util.js';
+import { buildWhatsAppMessage, data, dateRange, formatDate, normalizePhone, whatsappUrl } from './util.js';
 
 /**
  * Demande de rendez-vous :
@@ -108,9 +108,13 @@ export function initBooking() {
       const radio = [...form.elements.exam].find((r) => r.value === exam);
       if (radio) radio.checked = true;
     }
+    // Date souhaitée : à partir d'aujourd'hui, dans les 3 prochains mois (le centre confirme l'heure sur WhatsApp).
+    const { min, max } = dateRange();
+    form.elements.date.min = min;
+    form.elements.date.max = max;
     dialog.showModal();
     document.documentElement.classList.add('dialog-open');
-    const first = form.querySelector('input[name="exam"]:checked') ? form.querySelector('input[name="period"]') : form.querySelector('input[name="exam"]');
+    const first = form.querySelector('input[name="exam"]:checked') ? form.elements.date : form.querySelector('input[name="exam"]');
     first?.focus({ preventScroll: true });
     // Filet de sécurité (navigateurs sans « overflow: clip ») : la fenêtre ne doit jamais rester défilée.
     const unscroll = () => { dialog.scrollTop = 0; dialog.scrollLeft = 0; };
@@ -138,7 +142,10 @@ export function initBooking() {
     const f = form.elements;
     const errors = {};
     if (!form.querySelector('input[name="exam"]:checked')) errors.exam = b.errors.required;
-    if (!form.querySelector('input[name="period"]:checked')) errors.period = b.errors.required;
+    const date = f.date.value;
+    const { min, max } = dateRange();
+    if (!date) errors.date = b.errors.required;
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < min || date > max) errors.date = b.errors.date;
     const name = f.name.value.trim();
     if (!name) errors.name = b.errors.required;
     else if (name.length < 2) errors.name = b.errors.name;
@@ -180,7 +187,7 @@ export function initBooking() {
   note.addEventListener('input', () => (counter.textContent = `${note.value.length} / 500`));
 
   /* ── Envoi ── */
-  const SERVER_FIELD_MSG = { name: b.errors.name, phone: b.errors.phone, consent: b.errors.consent, note: b.errors.too_long };
+  const SERVER_FIELD_MSG = { name: b.errors.name, phone: b.errors.phone, consent: b.errors.consent, note: b.errors.too_long, date: b.errors.date };
   const UPLOAD_ERRORS = { file_type: b.file.errors.type, file_too_large: b.file.errors.size, file_empty: b.file.errors.empty, file_unsafe: b.file.errors.unsafe, upload_expired: b.file.errors.expired };
 
   /** Envoi du fichier brut avec progression (XMLHttpRequest : seule API qui la mesure à l'envoi). */
@@ -329,7 +336,7 @@ export function initBooking() {
     const f = form.elements;
     const payload = {
       exam: form.querySelector('input[name="exam"]:checked').value,
-      period: form.querySelector('input[name="period"]:checked').value,
+      date: f.date.value,
       name: f.name.value.trim(),
       phone: normalizePhone(f.phone.value),
       note: note.value.trim(),
@@ -386,7 +393,7 @@ export function initBooking() {
     summary.replaceChildren();
     const rows = [
       [b.exam, data.exams[payload.exam]],
-      [b.period, data.periods[payload.period]],
+      [b.date, formatDate(payload.date)],
       [b.name, payload.name],
       [b.phone, payload.phone],
     ];

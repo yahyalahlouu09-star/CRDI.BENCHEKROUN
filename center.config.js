@@ -37,6 +37,9 @@ export default {
 
   /** Page Instagram du centre (null = masquée). */
   instagram: 'https://www.instagram.com/crdibenchekroun/',
+  /** Pages Facebook et YouTube du centre (icônes de la bande « Suivez-nous » de l'accueil). `null` = non affichées. */
+  facebook: null,
+  youtube: null,
 
   address: {
     street: 'Health Plaza, RDC — Rue Al Hoceima, rond-point Bouremana, Atlas',
@@ -132,9 +135,17 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
    * Pour ajouter un examen : ajouter une entrée ici + ses textes dans frontend/src/i18n/*.js
    * (clés `exams.<id>` et `examPage.<id>`). `technique` : MRI, CT, XRay, Ultrasound… (référencement Schema.org).
    */
+  // `photo` : facultatif. Sans photo, la fiche affiche une illustration verte de l'examen (frontend/src/lib/illustrations.js).
+  // `equipment` : facultatif (appareil affiché sous le titre de la fiche).
   exams: [
     { id: 'mri', slug: { fr: 'irm', ar: 'mri', en: 'mri' }, photo: 'mri', equipment: 'GE SIGNA Prime', technique: 'MRI' },
+    { id: 'ct', slug: { fr: 'scanner', ar: 'ct-scan', en: 'ct-scan' }, photo: 'ct', equipment: 'GE', technique: 'CT' },
+    { id: 'xray', slug: { fr: 'radiographie', ar: 'x-ray', en: 'x-ray' }, photo: 'xray', equipment: 'GE', technique: 'XRay' },
     { id: 'mammo', slug: { fr: 'mammographie', ar: 'mammography', en: 'mammography' }, photo: 'mammo', equipment: 'GE', technique: 'XRay' },
+    { id: 'us', slug: { fr: 'echographie', ar: 'ultrasound', en: 'ultrasound' }, photo: null, equipment: null, technique: 'Ultrasound' },
+    { id: 'panoramic', slug: { fr: 'panoramique-dentaire', ar: 'dental-panoramic', en: 'dental-panoramic' }, photo: 'panoramic:machine', equipment: null, technique: 'XRay' },
+    { id: 'fibroscan', slug: { fr: 'fibroscan', ar: 'fibroscan', en: 'fibroscan' }, photo: null, equipment: 'FibroScan', technique: 'Ultrasound' },
+    { id: 'interv', slug: { fr: 'radiologie-interventionnelle', ar: 'interventional-radiology', en: 'interventional-radiology' }, photo: 'care', equipment: null, technique: 'CT' },
   ],
 
   /**
@@ -162,6 +173,20 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
    * Une photo haute définition qui la remplace passe automatiquement en plein cadre.
    */
   photos: {
+    // Accueil (photo verticale) : comptoir en bois sous l'arche et l'enseigne du centre. Image principale de la page d'accueil.
+    welcome: {
+      file: 'accueil.webp',
+      enhance: true,
+      focus: { x: 55, y: 38 },
+    },
+    // Enseigne éclairée sur le mur courbe de l'accueil (photo verticale). Recadrage : retire le petit logo
+    // incrusté en haut de l'image d'origine et les fauteuils du premier plan.
+    signLit: {
+      file: 'enseigne.webp',
+      enhance: true,
+      crop: { x: 0, y: 9, w: 100, h: 69 },
+      focus: { x: 45, y: 50 },
+    },
     reception: {
       file: 'reception.webp',
       // Recadrage : retire le patient visible en bas à gauche de la photo d'origine.
@@ -173,6 +198,8 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
         lounge: { crop: { x: 52, y: 8, w: 48, h: 85 }, focus: { x: 50, y: 60 } },
         // Comptoir d'accueil et enseigne complète.
         desk: { crop: { x: 6, y: 14, w: 42, h: 62 }, focus: { x: 50, y: 45 } },
+        // Hall sans l'enseigne (bois, horloge, plante, salon) : fond de l'accueil, à droite du titre.
+        hall: { crop: { x: 34, y: 0, w: 66, h: 100 }, focus: { x: 30, y: 45 } },
         // Panorama : enseigne, comptoir et salon d'attente sur une seule bande (format 2:1).
         panorama: { crop: { x: 10, y: 15, w: 90, h: 60 }, focus: { x: 45, y: 50 } },
       },
@@ -260,7 +287,7 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
    */
   placements: {
     // Accueil
-    'home.hero': 'reception', //          plein écran, sous le titre (paysage, très grand)
+    'home.hero': 'reception:hall', //     accueil : photo du hall à droite du titre (sans l'enseigne)
     'home.intro': 'reception:lounge', //  « Le centre » : grande arche (portrait)
     'home.introDetail': 'sign', //        « Le centre » : vignette posée sur l'arche (carré)
     'home.doctor': 'doctor', //           encart médecin (portrait en arche)
@@ -293,8 +320,9 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     'visit.access': 'building', //        « Nous rendre visite » : la façade
     'visit.entry': 'reception', //       arrivée (style « photo ») : la photo de l'accueil dans le cadre en verre
     'visit.arrival': 'reception:panorama', // arrivée (style « panel ») : photo de l'accueil dans le panneau vitré
-    // Page médecin
-    'doctor.portrait': 'doctor', //       portrait en arche, en tête de page
+    // Page « Le centre »
+    'about.hero': 'signLit', //           en tête de page (portrait) : l'enseigne éclairée
+    'doctor.portrait': 'doctor', //       portrait du médecin
     'doctor.band': 'reception:panorama', // bandeau panoramique sous le parcours (format 2:1)
     // Page contact
     'contact.hero': 'reception:desk', //  en tête de page (portrait en arche)

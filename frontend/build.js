@@ -24,7 +24,10 @@ const PUB = path.join(FE, 'public');
 const DIST = path.join(FE, 'dist');
 const CACHE = path.join(ROOT, '.cache', 'images');
 const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
-const CSS_FILES = ['tokens', 'base', 'layout', 'components', 'home', 'film', 'pages', 'booking'];
+/** Feuilles du site (design « menthe et verre », dossier src/css/site). */
+const CSS_FILES = ['tokens', 'base', 'components', 'layout', 'pages', 'booking'];
+/** Feuilles de la page Visite virtuelle (expérience vidéo plein écran, dossier src/css). */
+const VISIT_CSS_FILES = ['tokens', 'base', 'layout', 'components', 'home', 'film', 'pages', 'booking'];
 const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
 const sha = (data, n = 10) => createHash('sha256').update(data).digest('hex').slice(0, n);
@@ -76,6 +79,9 @@ async function build() {
   dicts.fr = frenchTypography(dicts.fr);
   const renderers = {
     home: (await import('./src/pages/home.js')).default,
+    exams: (await import('./src/pages/exams.js')).default,
+    visit: (await import('./src/pages/visit.js')).default,
+    booking: (await import('./src/pages/booking.js')).default,
     exam: (await import('./src/pages/exam.js')).default,
     doctor: (await import('./src/pages/doctor.js')).default,
     contact: (await import('./src/pages/contact.js')).default,
@@ -95,9 +101,11 @@ async function build() {
   const photoCss = Object.entries(photos)
     .map(([, p]) => `.ph--${p.id}{object-position:${p.focus.x}% ${p.focus.y}%;background-image:url("${p.lqip}")}`)
     .join('\n');
-  const cssSrc = await Promise.all(CSS_FILES.map((f) => fs.readFile(path.join(SRC, 'css', `${f}.css`), 'utf8')));
+  const cssSrc = await Promise.all(CSS_FILES.map((f) => fs.readFile(path.join(SRC, 'css', 'site', `${f}.css`), 'utf8')));
+  const visitSrc = await Promise.all(VISIT_CSS_FILES.map((f) => fs.readFile(path.join(SRC, 'css', `${f}.css`), 'utf8')));
   const siteCss = minifyCss([...cssSrc, photoCss].join('\n'));
-  const adminCss = minifyCss([cssSrc[0], await fs.readFile(path.join(SRC, 'admin', 'admin.css'), 'utf8')].join('\n'));
+  const visitCss = minifyCss([...visitSrc, photoCss].join('\n'));
+  const adminCss = minifyCss([visitSrc[0], await fs.readFile(path.join(SRC, 'admin', 'admin.css'), 'utf8')].join('\n'));
   const jsFiles = (await fs.readdir(path.join(SRC, 'js'))).filter((f) => f.endsWith('.js'));
   const jsSrc = Object.fromEntries(await Promise.all(jsFiles.map(async (f) => [f, await fs.readFile(path.join(SRC, 'js', f), 'utf8')])));
   const adminJs = await fs.readFile(path.join(SRC, 'admin', 'admin.js'), 'utf8');
@@ -108,20 +116,23 @@ async function build() {
     if (!existsSync(file)) throw new Error('Le module « gsap » est requis pour la visite filmée : lancez `npm install`.');
     vendor[f] = await fs.readFile(file, 'utf8');
   }
-  const version = sha([siteCss, adminCss, adminJs, ...Object.values(jsSrc), ...Object.values(vendor)].join('\n'));
+  const version = sha([siteCss, visitCss, adminCss, adminJs, ...Object.values(jsSrc), ...Object.values(vendor)].join('\n'));
   const assetDir = path.join(OUT, 'assets', version);
   await fs.mkdir(path.join(assetDir, 'js'), { recursive: true });
   await fs.writeFile(path.join(assetDir, 'site.css'), siteCss);
+  await fs.writeFile(path.join(assetDir, 'visit.css'), visitCss);
   await fs.writeFile(path.join(assetDir, 'admin.css'), adminCss);
   await fs.writeFile(path.join(assetDir, 'admin.js'), adminJs);
   for (const [f, s] of Object.entries(jsSrc)) await fs.writeFile(path.join(assetDir, 'js', f), s);
   await fs.mkdir(path.join(assetDir, 'vendor'), { recursive: true });
   for (const [f, s] of Object.entries(vendor)) await fs.writeFile(path.join(assetDir, 'vendor', f), s);
-  const assets = { css: `/assets/${version}/site.css`, js: `/assets/${version}/js/main.js`, boot: `/assets/${version}/js/boot.js` };
+  const assets = { css: `/assets/${version}/site.css`, visitCss: `/assets/${version}/visit.css`, js: `/assets/${version}/js/main.js`, boot: `/assets/${version}/js/boot.js` };
 
   // 3. Fichiers publics (polices, favicon)
   await fs.cp(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
   await fs.copyFile(path.join(PUB, 'favicon.svg'), path.join(OUT, 'favicon.svg'));
+  // Visuels de l'accueil tirés de la maquette (vignettes d'imagerie, hologramme, calendrier) : copiés tels quels.
+  await fs.cp(path.join(PUB, 'images', 'maquette'), path.join(OUT, 'images', 'maquette'), { recursive: true });
   for (const f of ['logo-mark.svg', 'logo-mark-light.svg']) await fs.copyFile(path.join(PUB, f), path.join(OUT, f));
 
   // 4. Pages
@@ -211,7 +222,7 @@ function validateConfig(center) {
   if (!center.whatsapp) (isProd ? problems : warn).push('Numéro WhatsApp non configuré (center.config.js → whatsapp) : la réservation ne peut pas aboutir.');
   if (isProd && !/^https:\/\//.test(center.siteUrl)) problems.push('center.siteUrl doit être en https:// en production.');
   for (const exam of center.exams) {
-    if (!center.photos[exam.photo]) problems.push(`Examen ${exam.id} : photo « ${exam.photo} » absente de center.photos.`);
+    if (exam.photo && !center.photos[exam.photo.split(':')[0]]) problems.push(`Examen ${exam.id} : photo « ${exam.photo} » absente de center.photos.`);
   }
   const badCrop = (c) => c && !(c.w > 0 && c.h > 0 && c.x >= 0 && c.y >= 0 && c.x + c.w <= 100 && c.y + c.h <= 100);
   for (const [slot, p] of Object.entries(center.photos)) {
