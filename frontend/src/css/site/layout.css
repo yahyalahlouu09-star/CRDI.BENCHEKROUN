@@ -108,6 +108,34 @@
   .site-header__actions { margin-inline-start: 0; }
 }
 
+/* Grand écran : en-tête à l'échelle de la maquette, sur toutes les pages (visite virtuelle comprise) */
+@media (min-width: 1180px) and (min-height: 560px) {
+  body { --stage: max(60rem, min(100vw, 100svh * 1.7768)); }
+  /* En-tête de toutes les pages, à l'échelle de la maquette (logo 60, menu centré 510–1155, langues, bouton 1395–1615) */
+  body .site-header { font-size: calc(var(--stage) / 104.5); --sw: 104.5em; padding-block: 0.95em 0; }
+  body .site-header.is-scrolled { padding-block: 0.5em; }
+  body .site-header .container.site-header__inner { width: auto; max-width: none; margin: 0; min-height: 5em; gap: 1em; padding-block: 0; padding-inline: calc(max(0px, (100vw - 104.5em) / 2) + 1.5em) calc(max(0px, (100vw - 104.5em) / 2) + 3.55em); }
+  body .site-header.is-scrolled .site-header__inner { padding-block: 0.3em; }
+  body .site-header .logo-mark { width: 4.7em; height: 4.7em; }
+  body .site-header .brand { gap: 0.4em; }
+  body .site-header .brand__name { font-size: 1.36em; }
+  body .site-header .brand__tag { margin-top: 0.35em; font-size: 0.64em; }
+  body .site-header .nav__list { gap: 0.14em; padding: 0.3em; }
+  body .site-header .nav__link { gap: 0.45em; padding: 0.68em 1.45em; font-size: 1.02em; }
+  body .site-header .nav__link .icon { width: 1.1em; height: 1.1em; }
+  body .site-header .site-header__actions { gap: 0.9em; }
+  body .site-header .lang-switch--header { gap: 0.14em; padding: 0.3em; }
+  body .site-header .lang-switch--header .lang-switch__item { min-width: 3em; padding: 0.62em 0.8em; font-size: 0.88em; }
+  /* Menu, langues et bouton : une seule hauteur (4 em), mêmes marges internes */
+  body .site-header .nav__list { box-sizing: border-box; height: 4em; align-items: stretch; }
+  body .site-header .nav__list > li { display: flex; }
+  body .site-header .nav__link { display: inline-flex; align-items: center; height: 100%; box-sizing: border-box; padding-block: 0; }
+  body .site-header .lang-switch--header { box-sizing: border-box; height: 4em; align-items: stretch; }
+  body .site-header .lang-switch--header .lang-switch__item { display: inline-grid; place-items: center; padding-block: 0; }
+  body .site-header .btn--cta { --h: calc(4em / 0.96); --i: 0.46em; --pad: 1.45em; gap: 0.85em; font-size: 0.96em; }
+  body .site-header .btn--cta .icon { width: 1.2em; height: 1.2em; }
+}
+
 /* Bouton « Prendre rendez-vous » : pastille vert forêt, flèche dans un cercle */
 /*
  * Géométrie commune des boutons à flèche : hauteur --h, marge --i autour du cercle (identique en haut,
@@ -291,7 +319,7 @@ main + .strip { margin-top: var(--section); }
 .tabbar { display: none; }
 @media (max-width: 899px) {
   .tabbar {
-    position: fixed; z-index: 28; inset-inline: 0.75rem; bottom: max(0.75rem, env(safe-area-inset-bottom));
+    position: fixed; z-index: 28; inset-inline: 0.75rem; bottom: max(0.6rem, env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem;
     padding: 0.4rem;
     border-radius: 1.6rem;
@@ -300,18 +328,27 @@ main + .strip { margin-top: var(--section); }
     box-shadow: 0 18px 40px -16px rgb(20 30 22 / 0.5), inset 0 1px 0 #fff;
   }
   .tabbar__item {
-    display: grid; justify-items: center; gap: 0.2rem;
-    padding: 0.5rem 0.2rem 0.45rem;
+    display: grid; justify-items: center; gap: 0.15rem;
+    padding: 0.4rem 0.2rem 0.35rem;
     border: 0; border-radius: 1.2rem; background: none;
     color: #56625a; font: inherit; font-size: 0.72rem; font-weight: 500; line-height: 1.1; text-align: center; text-decoration: none;
     cursor: pointer;
   }
   .tabbar__item .icon { color: #3d5a45; }
-  .tabbar__item[aria-current='page'] { color: #1b3527; font-weight: 600; background: rgb(27 53 39 / 0.08); }
+  .tabbar__item[aria-current='page'] { color: #1b3527; font-weight: 700; }
+  .tabbar__item[aria-current='page'] .icon { fill: rgb(27 53 39 / 0.85); }
   .tabbar__item[aria-current='page'] .icon { color: #1b3527; }
   .menu-open .tabbar, .dialog-open .tabbar { opacity: 0; visibility: hidden; }
   /* Place pour la barre : boutons flottants au-dessus, pied de page dégagé */
-  .dock { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5.2rem); }
+  /* La barre d'onglets remplace les bulles flottantes (rendez-vous WhatsApp dans l'onglet ; Instagram dans le pied de page) */
+  .dock { display: none; }
+  .site-header .logo-mark { height: 50px; }
+  .site-header .brand__name { font-size: 1.05rem; }
+  .site-header .brand__tag { display: block; max-width: 12rem; margin-top: 0.2rem; font-size: 0.58rem; line-height: 1.3; }
+  .burger { width: 2.75rem; height: 2.75rem; }
+  /* Accueil : logo foncé sur le plafond clair de la photo, bouton menu en verre clair */
+  .page-home .site-header--over:not(.is-scrolled):not(.is-open) .brand { color: #1b3527; --logo-dark: #1b3527; }
+  .page-home .site-header--over:not(.is-scrolled) .burger { background: rgb(255 255 255 / 0.38); box-shadow: 0 8px 18px -10px rgb(40 30 20 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.7); }
   .site-footer { padding-bottom: calc(var(--s-5) + 5.5rem); }
   .burger { border-radius: 1.1rem; }
 }

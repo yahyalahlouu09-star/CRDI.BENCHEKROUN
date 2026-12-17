@@ -18,7 +18,9 @@ const accent = (s) => s.split('*').map((part, i) => (i % 2 ? html`<em>${part}</e
  */
 const hallImage = (ctx) => {
   const f = ctx.d.dir === 'rtl' ? 'accueil-hero-rtl' : 'accueil-hero';
-  return html`<img class="hx__img" src="/images/maquette/${f}.webp" srcset="/images/maquette/${f}.webp 2372w, /images/maquette/${f}@1.5x.webp 3558w, /images/maquette/${f}@2x.webp 4744w" sizes="(min-width: 1180px) 142vw, 250vw" width="2372" height="941" alt="" fetchpriority="high" decoding="async">`;
+  // Mobile : photo du hall recadrée en portrait (900 × 1300), enseigne à côté du titre (à gauche en arabe)
+  const m = ctx.d.dir === 'rtl' ? 'hall-mobile-rtl' : 'hall-mobile';
+  return html`<picture><source media="(max-width: 899px)" srcset="/images/maquette/${m}.webp 450w, /images/maquette/${m}@2x.webp 900w" sizes="100vw"><img class="hx__img" src="/images/maquette/${f}.webp" srcset="/images/maquette/${f}.webp 2372w, /images/maquette/${f}@1.5x.webp 3558w, /images/maquette/${f}@2x.webp 4744w" sizes="(min-width: 1180px) 142vw, 250vw" width="2372" height="941" alt="" fetchpriority="high" decoding="async"></picture>`;
 };
 
 /** Vignettes d'imagerie de la maquette : [fichier, largeur, hauteur]. */
@@ -83,7 +85,8 @@ export default function home(ctx) {
         <p class="hb__eyebrow">${icon('pin', { size: 13 })}<span>${x.about.eyebrow}</span></p>
         <h2 class="hb__name">${x.about.title1} <em>${x.about.title2}</em></h2>
         <p class="hb__text">${x.about.text}</p>
-        <a class="hb__more" href="${ctx.url({ id: 'doctor' })}">${x.about.more}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+        <a class="hb__more" href="${ctx.url({ id: 'doctor' })}"><span class="hb__more-pc">${x.about.more}</span><span class="hb__more-m">${x.discover}</span>${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+        <span class="hb__fes" aria-hidden="true">${mock('fes-skyline', 632, 175)}</span>
       </div>
 
       <ul class="hb__stats">${x.stats.map(
