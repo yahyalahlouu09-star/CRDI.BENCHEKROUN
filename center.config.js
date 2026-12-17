@@ -180,9 +180,11 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     // L'enseigne du centre au-dessus du comptoir, vue de face : bande paysage rognée dans « accueil.webp »,
     // agrandie ×4 par IA (Real-ESRGAN) pour rester nette dans le grand cadre vitré de l'arrivée de la visite.
-    welcomeWide: {
-      file: 'accueil-large.webp',
-      focus: { x: 55, y: 45 },
+    // Hall d'accueil retouché (même visuel que l'accueil du site), agrandi ×4 par IA : présenté comme illustration.
+    hallReal: {
+      file: 'hall-reel.webp',
+      illustration: true,
+      focus: { x: 35, y: 45 },
     },
     // Enseigne éclairée sur le mur courbe de l'accueil (photo verticale). Recadrage : retire le petit logo
     // incrusté en haut de l'image d'origine et les fauteuils du premier plan.
@@ -328,7 +330,7 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     'visit.centre': 'care', //            « Le centre » : l'espace de soins…
     'visit.centre.detail': 'reception:desk', //  …et le comptoir d'accueil
     'visit.access': 'building', //        « Nous rendre visite » : la façade
-    'visit.entry': 'welcomeWide', //     arrivée (style « photo ») : l'enseigne du centre, de face, dans le cadre en verre
+    'visit.entry': 'hallReal', //        arrivée (style « photo ») : le hall d'accueil (même photo que l'accueil), dans le cadre en verre
     'visit.arrival': 'reception:panorama', // arrivée (style « panel ») : photo de l'accueil dans le panneau vitré
     // Page « Le centre »
     'about.hero': 'signLit', //           en tête de page (portrait) : l'enseigne éclairée
