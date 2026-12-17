@@ -117,13 +117,13 @@
   inset-inline-end: clamp(1rem, 3vw, 3.1rem);
   top: clamp(6.2rem, 4rem + 3vw, 7.5rem);
   width: clamp(11rem, 14.6vw, 15.3rem);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 0 46px rgb(150 205 255 / 0.35), 0 30px 60px -30px rgb(30 40 60 / 0.5);
+  /* panneau de verre détouré (image transparente) : lueur et ombre suivent sa forme */
+  filter: drop-shadow(0 0 22px rgb(150 205 255 / 0.45)) drop-shadow(0 26px 30px rgb(30 40 60 / 0.35));
   animation: holo-in 1.2s 200ms var(--ease-out) both;
 }
 .hx__holo img { width: 100%; height: auto; }
 .hx__holo-scan { position: absolute; inset-inline: 8%; top: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgb(215 240 255 / 0.95), transparent); box-shadow: 0 0 14px rgb(150 210 255 / 0.9); animation: holo-scan 5s ease-in-out infinite; }
+:root[dir='rtl'] .hx__holo img { scale: -1 1; } /* panneau tourné vers le texte, de l'autre côté */
 @keyframes holo-scan { 0%, 100% { top: 10%; opacity: 0.15; } 50% { top: 88%; opacity: 0.9; } }
 @keyframes holo-in { from { opacity: 0; translate: 0 1.5rem; } }
 @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
@@ -319,7 +319,7 @@
   .hx-btn .icon { width: 1.1em; height: 1.1em; }
 
   /* Hologramme (1378–1622, 120–412) */
-  .hx__holo { top: 7.5em; inset-inline-end: calc(var(--x0) + 3.1em); width: 15.25em; border-radius: 1.4em; }
+  .hx__holo { top: 7.5em; inset-inline-end: calc(var(--x0) + 3.1em); width: 15.25em; }
 
   /* Cinq cartes (x 302, y 485, 196 × 160, écart 27) */
   .hx__cards { top: 30.3em; inset-inline-start: calc(var(--x0) + 18.9em); width: auto; margin: 0; grid-template-columns: repeat(5, 12em); gap: 1.65em; }

@@ -233,13 +233,13 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
       crop: { x: 0, y: 4, w: 100, h: 88 },
       focus: { x: 50, y: 36 },
     },
-    // Devanture du centre au rez-de-chaussée du Health Plaza (rognée dans la photo de la façade, puis agrandie
-    // ×4 par IA — Real-ESRGAN — pour la netteté ; le petit texte du panneau du logo, illisible à la source, est adouci).
+    // Devanture du centre au rez-de-chaussée du Health Plaza (visuel retouché fourni par le centre, agrandi ×4 par
+    // IA — Real-ESRGAN — pour la netteté).
     storefront: {
       file: 'devanture.webp',
-      // La photo d'origine porte la mention « Contenu généré par l'IA » : présentée comme illustration.
+      // Visuel retouché par IA : présenté comme illustration.
       illustration: true,
-      focus: { x: 42, y: 45 },
+      focus: { x: 45, y: 55 },
       alt: {
         fr: 'Devanture du Centre Benchekroun au rez-de-chaussée du Health Plaza, sous l’enseigne « Radiologie diagnostique interventionnelle »',
         ar: 'واجهة مركز بنشقرون في الطابق الأرضي لمبنى هيلث بلازا، تحت لافتة « الأشعة التشخيصية والتداخلية »',

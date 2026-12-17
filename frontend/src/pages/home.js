@@ -52,7 +52,7 @@ export default function home(ctx) {
           <a class="btn hx-btn hx-btn--ghost" href="${ctx.film ? ctx.url({ id: 'visit' }) : ctx.url({ id: 'doctor' })}"><span>${x.discover}</span><span class="btn__arrow btn__arrow--light">${icon('play', { size: 14 })}</span></a>
         </div>
       </div>
-      <div class="hx__holo" aria-hidden="true">${mock('hologram', 732, 873)}<span class="hx__holo-scan"></span></div>
+      <div class="hx__holo" aria-hidden="true">${mock('hologram-3d', 308, 370)}<span class="hx__holo-scan"></span></div>
     </div>
 
     <ul class="hx__cards" aria-label="${x.cardsLabel}">${exams.map(
