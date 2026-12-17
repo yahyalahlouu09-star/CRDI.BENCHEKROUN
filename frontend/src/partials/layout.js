@@ -126,6 +126,7 @@ function siteHeader(ctx) {
     <div class="site-header__actions">
       ${langSwitch(ctx, 'lang-switch--header')}
       <button class="btn btn--cta site-header__book" type="button" data-book>${icon('calendar', { size: 18 })}<span>${d.nav.bookLong}</span><span class="btn__arrow">${icon('arrow', { size: 15, cls: 'icon--flip' })}</span></button>
+      ${headerSocial(ctx)}
       <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
         <span class="sr-only">${d.nav.openMenu}</span><span class="burger__lines" aria-hidden="true"></span>
       </button>
@@ -316,6 +317,17 @@ function tabBar(ctx) {
   <button class="tabbar__item" type="button" data-book>${icon('calendar', { size: 22 })}<span>${d.nav.book}</span></button>
   ${tab(ctx.url({ id: 'contact' }), 'phone', d.nav.contact, id === 'contact')}
 </nav>`;
+}
+
+/** Mobile et tablette : WhatsApp et Instagram en deux petites pastilles dans l'en-tête, à côté du menu. */
+function headerSocial(ctx) {
+  const { d, center } = ctx;
+  const wa = waDirectUrl(ctx);
+  if (!wa && !center.instagram) return '';
+  return html`<span class="hsocial">
+        ${wa ? html`<a class="hsocial__btn hsocial__btn--wa" href="${wa}" target="_blank" rel="noopener" aria-label="${d.common.dockWa}">${icon('whatsapp', { size: 18 })}</a>` : ''}
+        ${center.instagram ? html`<a class="hsocial__btn hsocial__btn--ig" href="${center.instagram}" target="_blank" rel="noopener" aria-label="${d.common.dockIg}">${icon('instagram', { size: 17 })}</a>` : ''}
+      </span>`;
 }
 
 function contactDock(ctx) {

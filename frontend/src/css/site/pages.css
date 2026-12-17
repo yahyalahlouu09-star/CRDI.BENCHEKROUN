@@ -483,7 +483,6 @@
 
   /* Bande vert forêt (y 870 → 941), contenu aux coordonnées de la maquette */
   /* Accueil plein écran : les boutons flottants se posent au-dessus de la bande verte */
-  .page-home .dock { bottom: calc(var(--stage) / 104.5 * 3.5 + 0.9rem); }
   .hx .strip { inset-inline: 0; bottom: 0; height: 3.5em; display: flex; align-items: center; font-size: 1em; }
   .hx .strip__wave { width: calc(var(--x0) + 36em); height: 2.6em; }
   .hx .strip__inner { position: absolute; inset: 0 auto 0 var(--x0); width: var(--sw); min-height: 0; padding: 0; gap: 0; }
