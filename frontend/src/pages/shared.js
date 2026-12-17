@@ -42,7 +42,7 @@ export function ctaBand(ctx, { title, text, exam, label }) {
   return html`<section class="section--tight" aria-labelledby="cta-title">
     <div class="container">
       <div class="cta-card" data-reveal>
-        <span class="cta-card__cal">${mock('calendar', 510, 435)}</span>
+        <span class="cta-card__cal">${mock('calendar', 410, 400)}</span>
         <div class="cta-card__text">
           <h2 class="cta-card__title" id="cta-title">${title}</h2>
           <p class="cta-card__lead">${text}</p>

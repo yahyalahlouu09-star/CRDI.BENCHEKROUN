@@ -238,7 +238,7 @@
 .strip__wave { position: absolute; inset-inline-start: 0; bottom: 100%; width: min(34rem, 40vw); height: 2.4rem; background: #12261b; border-start-end-radius: 100% 100%; pointer-events: none; }
 :root[dir='rtl'] .strip__wave { border-start-end-radius: 100% 100%; }
 .strip__inner { position: relative; display: flex; align-items: center; gap: var(--s-5); min-height: 3.6rem; padding-block: 0.6rem; }
-.art-skyline { position: absolute; inset-inline-start: clamp(1rem, 1.4vw, 1.5rem); bottom: 0.4rem; width: clamp(9rem, 15vw, 15rem); stroke: rgb(190 215 160 / 0.55); stroke-width: 1.1; }
+.art-skyline { position: absolute; inset-inline-start: clamp(1rem, 1.4vw, 1.5rem); bottom: 0.2rem; width: clamp(10rem, 17vw, 17rem); height: auto; opacity: 0.85; pointer-events: none; }
 .strip__values { display: flex; align-items: center; margin-inline: auto; padding-inline-start: clamp(8rem, 15vw, 16rem); }
 .strip__values li { display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; white-space: nowrap; }
 .strip__values li + li::before { content: ''; width: clamp(1.2rem, 2.4vw, 2.6rem); height: 1px; margin-inline: clamp(0.9rem, 1.8vw, 2rem); background: rgb(255 255 255 / 0.25); }
@@ -340,7 +340,7 @@
   :root[dir='rtl'] .hb__book { padding: 0 3.2em 0 2.2em; }
   .hb__book > div { min-width: 0; }
   .hb__cal { width: 9.6em; }
-  .hb__cal img { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+  .hb__cal img { -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%); mask-image: radial-gradient(closest-side, #000 86%, transparent 100%); }
   .hb__title { font-size: 1.48em; line-height: 1.16; }
   .hb__text { margin-top: 0.45em; font-size: 0.92em; line-height: 1.45; }
   .hb__book .hx-btn { --h: 2.6em; --i: 0.27em; --pad: 1.3em; margin-top: 0.95em; gap: 1.2em; font-size: 0.88em; }
@@ -400,7 +400,7 @@
   .hx .strip__wave { width: calc(var(--x0) + 31em); height: 1.4em; }
   .hx .strip__inner { position: absolute; inset: 0 auto 0 var(--x0); width: var(--sw); min-height: 0; padding: 0; gap: 0; }
   :root[dir='rtl'] .hx .strip__inner { inset: 0 var(--x0) 0 auto; }
-  .hx .art-skyline { inset-inline-start: 1em; bottom: 0.4em; width: 14.4em; }
+  .hx .art-skyline { inset-inline-start: 1em; bottom: 0.2em; width: 17em; }
   .hx .strip__values { position: absolute; inset-inline-start: 38em; margin: 0; padding: 0; }
   .hx .strip__values li { gap: 0.75em; font-size: 0.8em; }
   .hx .strip__values li + li::before { width: 2.6em; margin-inline: 2em; }

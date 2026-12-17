@@ -65,7 +65,7 @@ export default function home(ctx) {
 
     <div class="hb">
       <div class="hb__book">
-        <span class="hb__cal">${mock('calendar', 510, 435)}</span>
+        <span class="hb__cal">${mock('calendar', 410, 400)}</span>
         <div>
           <h2 class="hb__title">${x.bookCard.title}</h2>
           <p class="hb__text">${x.bookCard.text}</p>
