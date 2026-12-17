@@ -24,9 +24,9 @@
 }
 /* Photo du hall à droite, tons chauds, fondue dans le voile vert */
 .hx__bg { position: absolute; inset: 0; z-index: -4; }
-/* Hall de la maquette (sans son interface) : couvre l'accueil, enseigne au centre-droit. */
-.hx__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 63% 0; }
-:root[dir='rtl'] .hx__img { object-position: 37% 0; }
+/* Vraie photo du hall (retouchée) : couvre l'accueil, enseigne au centre-droit. */
+.hx__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 51% 0; } /* enseigne au centre sur mobile */
+:root[dir='rtl'] .hx__img { object-position: 40% 0; }
 /* Lumière chaude et fond crème en bas (sous la carte rendez-vous et les chiffres) */
 .hx::after {
   content: ''; position: absolute; inset: 0; z-index: -3; pointer-events: none;
@@ -953,7 +953,7 @@
 
 /* 03 — Le médecin : bandeau vert forêt aux bords courbes, portrait en arche qui déborde. */
 .ed--doctor { margin-inline: clamp(0rem, -1rem + 2vw, 1.5rem); border-radius: clamp(2rem, 1rem + 4vw, 5rem); color: var(--on-ink); background: radial-gradient(120% 90% at 85% 10%, #2f5a3e 0, transparent 60%), linear-gradient(160deg, var(--g-900), var(--g-950)); overflow: clip; }
-.ed--doctor::before { content: ''; position: absolute; inset: 0; background: url('/images/maquette/hall-full.webp') center / cover; opacity: 0.06; mix-blend-mode: screen; pointer-events: none; }
+.ed--doctor::before { content: ''; position: absolute; inset: 0; background: url('/images/maquette/accueil-hero.webp') center / cover; opacity: 0.06; mix-blend-mode: screen; pointer-events: none; }
 .ed--doctor .ed__index { color: #a9d67e; }
 .ed--doctor .ed__index span { color: var(--g-950); background: linear-gradient(150deg, #e4f3d6, #a9d67e); box-shadow: none; }
 .ed--doctor .ed__title { color: #fff; max-width: 14ch; }

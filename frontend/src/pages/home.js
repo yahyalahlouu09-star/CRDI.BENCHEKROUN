@@ -13,12 +13,12 @@ const SHOWCASE = ['mri', 'ct', 'xray', 'mammo', 'us'];
 const accent = (s) => s.split('*').map((part, i) => (i % 2 ? html`<em>${part}</em>` : part));
 
 /**
- * Hall de la maquette sur toute la largeur de l'accueil, sans l'interface d'origine (retirée de l'image).
- * 2372 × 941 : 300 px de fond flou à gauche, la maquette (1672), 400 px à droite (écrans plus larges que 16:9).
- * En arabe, l'image est retournée (le voile passe à droite), l'enseigne restant lisible.
+ * Vraie photo du hall (retouchée) sur toute la largeur de l'accueil : 2372 × 941, scène de 1672 px à partir de
+ * x 300 (x 400 en arabe). La photo est placée à droite du voile vert (à gauche en arabe, sans être retournée :
+ * l'enseigne reste lisible), prolongée en miroir flouté sur les côtés et fondue dans le crème en bas.
  */
 const hallImage = (ctx) => {
-  const f = ctx.d.dir === 'rtl' ? 'hall-full-rtl' : 'hall-full';
+  const f = ctx.d.dir === 'rtl' ? 'accueil-hero-rtl' : 'accueil-hero';
   return html`<img class="hx__img" src="/images/maquette/${f}.webp" srcset="/images/maquette/${f}.webp 2372w, /images/maquette/${f}@1.5x.webp 3558w, /images/maquette/${f}@2x.webp 4744w" sizes="(min-width: 1180px) 142vw, 250vw" width="2372" height="941" alt="" fetchpriority="high" decoding="async">`;
 };
 
