@@ -54,6 +54,18 @@ export function ctaBand(ctx, { title, text, exam, label }) {
 }
 
 /** Bande vert forêt de la maquette : silhouette de Fès, engagements, réseaux sociaux. */
+/**
+ * Note moyenne Google (étoiles + note + nombre d'avis), lien vers la page « Avis ».
+ * Masquée tant que Google n'a pas répondu ; remplie par js/reviews.js (initRating) avec les chiffres de Google.
+ */
+export function ratingBadge(ctx, cls = '') {
+  const r = ctx.d.home.reviews;
+  return html`<a class="rating ${cls}" href="${ctx.url({ id: 'reviews' })}" data-rating hidden aria-label="${r.badgeLink}">
+    <span class="rating__avg" data-rating-avg></span>
+    <span class="rating__side"><span class="stars" data-rating-stars aria-hidden="true"><span class="stars__fill"></span></span><small data-rating-count>${r.badge}</small></span>
+  </a>`;
+}
+
 export function valuesStrip(ctx) {
   const { center } = ctx;
   const x = ctx.d.home.hx;
@@ -104,18 +116,19 @@ export function visitBand(ctx) {
  * des avis renvoyés par Google. Aucun avis n'est écrit dans la page : sans données réelles, la section n'affiche
  * que le lien vers la page Google officielle (ou disparaît).
  */
-export function reviewsSection(ctx) {
+export function reviewsSection(ctx, { standalone = false } = {}) {
   const { d, center } = ctx;
   const r = d.home.reviews;
   const link = center.googleReviewsUrl;
-  return html`<section class="section reviews" id="avis" aria-labelledby="reviews-title" data-reviews${link ? html` data-fallback="${link}"` : ''} hidden>
+  // Page « Avis » : le titre est déjà dans l'en-tête de la page ; ici, la note seule au-dessus des avis.
+  return html`<section class="section reviews${standalone ? ' reviews--page' : ''}" id="avis"${standalone ? html` aria-label="${r.title}"` : html` aria-labelledby="reviews-title"`} data-reviews${link ? html` data-fallback="${link}"` : ''} hidden>
     <div class="container">
       <div class="reviews__head">
-        <div class="section-head">
+        ${standalone ? '' : html`<div class="section-head">
           <p class="eyebrow">${r.eyebrow}</p>
           <h2 class="section-title" id="reviews-title">${r.title}</h2>
           <p class="section-lead">${r.lead}</p>
-        </div>
+        </div>`}
         <div class="reviews__score glass" data-reviews-score hidden>
           <p class="reviews__avg"><span data-reviews-avg></span><small>${r.outOf}</small></p>
           <span class="stars stars--lg" data-reviews-stars aria-hidden="true"><span class="stars__fill"></span></span>

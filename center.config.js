@@ -33,7 +33,7 @@ export default {
    * (« Voir tous les avis sur Google »), et utilisé seul si les avis ne peuvent pas être chargés.
    * Les avis eux-mêmes viennent de l'API Google Business Profile : voir README → « Avis Google ».
    */
-  googleReviewsUrl: null,
+  googleReviewsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Centre Benchekroun Radiologie Fès')}`,
 
   /** Page Instagram du centre (null = masquée). */
   instagram: 'https://www.instagram.com/crdibenchekroun/',

@@ -211,7 +211,7 @@
   box-shadow: 0 14px 26px -20px rgb(60 45 25 / 0.55), inset 0 1px 0 #fff;
   text-align: center; line-height: 1.2;
 }
-.hb__stat:last-child { grid-column: 1 / -1; justify-self: center; width: 7.3rem; }
+.hb__stat:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: 7.3rem; }
 .hb__stat-icon { margin-bottom: 0.35rem; color: #2c5639; }
 .hb__stat strong { font-size: 0.86rem; font-weight: 600; color: #1d2a22; }
 .hb__stat > span:last-child { font-size: 0.74rem; color: #4f5b53; }
@@ -228,7 +228,7 @@
 .hb__media img { display: block; width: 100%; height: auto; }
 @media (max-width: 1179px) {
   .hb__stats { grid-template-columns: repeat(3, minmax(0, 7.3rem)); }
-  .hb__stat:last-child { grid-column: auto; width: auto; }
+  .hb__stat:nth-child(3) { grid-column: auto; width: auto; }
   .hb__media { margin: 0 0 1rem; border-radius: 28px; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
 }
 
@@ -363,7 +363,7 @@
 
   /* Points forts : bandeau vert foncé, trois colonnes séparées d'un filet */
   .hb__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0.6rem 0.25rem; border-radius: 1.15rem; background: linear-gradient(180deg, #24432f, #16301f); border: 0; box-shadow: 0 18px 30px -18px rgb(10 25 17 / 0.8); }
-  .hb__stat, .hb__stat:last-child { width: auto; grid-column: auto; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 0.45rem; padding: 0.1rem 0.45rem; text-align: start; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .hb__stat, .hb__stat:nth-child(3) { width: auto; grid-column: auto; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 0.45rem; padding: 0.1rem 0.45rem; text-align: start; background: none; border: 0; border-radius: 0; box-shadow: none; }
   .hb__stat + .hb__stat { border-inline-start: 1px solid rgb(255 255 255 / 0.16); }
   .hb__stat-icon { grid-row: span 2; margin: 0; color: #b8d59c; }
   .hb__stat-icon .icon { width: 1.15rem; height: 1.15rem; }
@@ -463,7 +463,7 @@
 
   .hb__stats { top: 0.5em; inset-inline-start: 64.3em; grid-template-columns: repeat(2, 7.3em); gap: 0.55em; padding: 0.5em; border-radius: 1.8em; }
   .hb__stat { gap: 0.05em; padding: 0.55em 0.4em 0.6em; border-radius: 1.2em; }
-  .hb__stat:last-child { width: 7.3em; }
+  .hb__stat:nth-child(3) { width: 7.3em; }
   .hb__stat-icon { margin-bottom: 0.2em; }
   .hb__stat-icon .icon { width: 1.4em; height: 1.4em; }
   .hb__stat strong { font-size: 0.84em; }
@@ -1095,3 +1095,34 @@
 @keyframes ed-drift { from { translate: 0 -5%; } to { translate: 0 5%; } }
 @keyframes ed-rise { from { translate: 0 4rem; } to { translate: 0 0; } }
 @keyframes ed-open { from { clip-path: inset(6% 4% 0 4% round 5rem); } to { clip-path: inset(0 0 0 0 round clamp(2rem, 1rem + 4vw, 5rem)); } }
+
+/* ── Note moyenne Google : 4e case à côté des points forts de l'accueil (masquée sans réponse de Google) ── */
+.rating { display: inline-flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; white-space: nowrap; }
+.rating[hidden] { display: none; }
+.rating__avg { font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: #2c5639; }
+.rating__side { display: grid; justify-items: start; gap: 0.25rem; }
+.rating .stars { --size: 0.72rem; }
+.rating small { font-size: 0.7rem; color: #4f5b53; }
+.rating:hover small, .rating:focus-visible small { color: #1d2a22; text-decoration: underline; text-underline-offset: 2px; }
+.hb__stat--rating { display: none; }
+.hb__stats.has-rating .hb__stat:nth-child(3) { grid-column: auto; justify-self: stretch; width: auto; }
+.hb__stats.has-rating .hb__stat--rating { display: grid; place-items: center; }
+.hb__stat--rating .rating { flex-direction: column; gap: 0.3rem; }
+.hb__stat--rating .rating__side { justify-items: center; }
+@media (max-width: 899px) {
+  .hb__stats.has-rating { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hb__stats.has-rating .hb__stat-icon { display: none; }
+  .hb__stats.has-rating .hb__stat { grid-template-columns: minmax(0, 1fr); padding-inline: 0.4rem; }
+  .hb__stat--rating .rating { gap: 0.15rem; }
+  .hb__stat--rating .rating__avg { font-size: 1.05rem; color: #fff; }
+  .hb__stat--rating .stars { --size: 0.55rem; }
+  .hb__stat--rating small { font-size: 0.56rem; color: rgb(255 255 255 / 0.7); }
+}
+@media (min-width: 1180px) and (min-height: 560px) {
+  .hb__stat--rating .rating__avg { font-size: 1.55em; }
+  .hb__stat--rating .stars { --size: 0.78em; }
+  .hb__stat--rating small { font-size: 0.72em; }
+}
+/* Page « Avis » : la note seule en tête, au-dessus des avis */
+.reviews--page { padding-top: var(--s-6); }
+.reviews--page .reviews__head { justify-items: start; }

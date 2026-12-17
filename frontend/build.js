@@ -85,6 +85,7 @@ async function build() {
     booking: (await import('./src/pages/booking.js')).default,
     exam: (await import('./src/pages/exam.js')).default,
     doctor: (await import('./src/pages/doctor.js')).default,
+    reviews: (await import('./src/pages/reviews.js')).default,
     contact: (await import('./src/pages/contact.js')).default,
     privacy: (await import('./src/pages/privacy.js')).default,
     404: (await import('./src/pages/notFound.js')).default,

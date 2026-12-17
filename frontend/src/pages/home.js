@@ -3,7 +3,7 @@ import { heroVeil, mock } from '../lib/homeArt.js';
 import { icon } from '../lib/icons.js';
 import { clinicLd, doctorLd, websiteLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
-import { valuesStrip } from './shared.js';
+import { ratingBadge, valuesStrip } from './shared.js';
 
 /** Examens mis en avant sur la photo d'accueil (vignettes « imagerie »), dans l'ordre. */
 const SHOWCASE = ['mri', 'ct', 'xray', 'mammo', 'us'];
@@ -91,7 +91,7 @@ export default function home(ctx) {
 
       <ul class="hb__stats">${x.stats.map(
         ([k, v], i) => html`<li class="hb__stat"><span class="hb__stat-icon">${icon(statIcons[i], { size: 24 })}</span><strong>${k}</strong><span>${v}</span></li>`,
-      )}</ul>
+      )}<li class="hb__stat hb__stat--rating">${ratingBadge(ctx, 'rating--band')}</li></ul>
 
       <figure class="hb__media" aria-hidden="true">${mock('scanner-room', 764, 444)}</figure>
     </div>

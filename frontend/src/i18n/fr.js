@@ -19,6 +19,10 @@ export default {
       title: 'Le centre et le Dr Zineb Benchekroun — Radiologie à Fès',
       description: 'Découvrez le Centre Benchekroun à Fès et le Dr Zineb Benchekroun, radiologue : un plateau technique GE complet et une prise en charge attentive.',
     },
+    reviews: {
+      title: 'Avis des patients — Centre Benchekroun, radiologie à Fès',
+      description: 'Les avis Google des patients du Centre Benchekroun à Fès : note moyenne, témoignages et lien pour partager votre expérience.',
+    },
     contact: {
       title: 'Contact et accès — Centre Benchekroun, radiologie à Fès',
       description: 'Contacter le Centre Benchekroun à Fès : demande de rendez-vous par WhatsApp, plages horaires, accès au centre.',
@@ -435,6 +439,10 @@ export default {
       title: 'Ils nous font confiance',
       lead: 'Découvrez les expériences de nos patients et leurs témoignages.',
       outOf: 'sur 5',
+      badge: 'Note Google',
+      badgeLink: 'Voir les avis des patients',
+      pageEyebrow: 'Avis des patients',
+      pageLead: 'La note et les avis publiés sur Google par nos patients, affichés tels quels.',
       count: '{n} avis Google',
       countOne: '1 avis Google',
       ratingLabel: 'Note Google : {r} sur 5',

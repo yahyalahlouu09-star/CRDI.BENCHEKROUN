@@ -76,6 +76,7 @@ function navLinks(ctx) {
   return [
     [ctx.url({ id: 'exams' }), d.nav.exams, id === 'exams' || id === 'exam', 'exams'],
     [ctx.url({ id: 'doctor' }), d.nav.doctor, id === 'doctor', 'doctor'],
+    [ctx.url({ id: 'reviews' }), d.nav.reviews, id === 'reviews', 'reviews'],
     ...(ctx.film ? [[ctx.url({ id: 'visit' }), d.nav.visit, id === 'visit', 'visit']] : []),
     [ctx.url({ id: 'booking' }), d.nav.book, id === 'booking', 'booking'],
     [ctx.url({ id: 'contact' }), d.nav.contact, id === 'contact', 'contact'],
@@ -119,7 +120,7 @@ function siteHeader(ctx) {
           </div>
         </li>
         ${ctx.film ? item(ctx.url({ id: 'visit' }), d.nav.visit, id === 'visit') : ''}
-        ${item(`${ctx.url({ id: 'doctor' })}#avis`, d.nav.reviews, false)}
+        ${item(ctx.url({ id: 'reviews' }), d.nav.reviews, id === 'reviews')}
         ${item(ctx.url({ id: 'contact' }), d.nav.contact, id === 'contact')}
       </ul>
     </nav>

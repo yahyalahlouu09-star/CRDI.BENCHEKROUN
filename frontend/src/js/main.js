@@ -2,7 +2,7 @@ import { reducedMotion } from './util.js';
 import { initTour } from './tour.js';
 import { initBooking } from './booking.js';
 import { initFilm } from './film.js';
-import { initReviews } from './reviews.js';
+import { initRating, initReviews } from './reviews.js';
 
 document.documentElement.classList.add('js');
 
@@ -162,4 +162,5 @@ initToc();
 initTour();
 initFilm().catch(() => {});
 initReviews();
+initRating();
 initBooking();

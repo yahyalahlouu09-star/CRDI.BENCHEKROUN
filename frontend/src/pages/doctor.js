@@ -3,7 +3,7 @@ import { icon } from '../lib/icons.js';
 import { photo, illustrationBadge } from '../lib/photo.js';
 import { breadcrumbLd, clinicLd, doctorLd } from '../lib/seo.js';
 import { layout } from '../partials/layout.js';
-import { ctaBand, pageHero, reviewsSection } from './shared.js';
+import { ctaBand, pageHero } from './shared.js';
 
 /** Salles montrées dans la galerie (photos de center.config.js ; noms : textes `home.tour.scenes`). */
 const GALLERY = ['ct', 'mri', 'mammo', 'care'];
@@ -82,7 +82,6 @@ export default function aboutPage(ctx) {
     </div>
   </section>
 
-  ${reviewsSection(ctx)}
   ${ctaBand(ctx, { title: p.ctaTitle, text: p.ctaText })}
 </main>`;
 

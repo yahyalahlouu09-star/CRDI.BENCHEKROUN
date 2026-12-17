@@ -15,6 +15,10 @@ export default {
       title: 'About the centre and Dr Zineb Benchekroun — Radiology in Fez',
       description: 'Get to know Centre Benchekroun in Fez and its radiologist, Dr Zineb Benchekroun: a complete GE imaging suite and attentive, personal care.',
     },
+    reviews: {
+      title: 'Patient reviews — Centre Benchekroun, radiology in Fez',
+      description: 'Google reviews from patients of Centre Benchekroun in Fez: average rating, testimonials and a link to share your own experience.',
+    },
     contact: {
       title: 'Contact & directions — Centre Benchekroun, radiology in Fez',
       description: 'Contact Centre Benchekroun in Fez: appointment requests via WhatsApp, appointment times, directions.',
@@ -431,6 +435,10 @@ export default {
       title: 'They trust us',
       lead: 'Discover our patients’ experiences and testimonials.',
       outOf: 'out of 5',
+      badge: 'Google rating',
+      badgeLink: 'See patient reviews',
+      pageEyebrow: 'Patient reviews',
+      pageLead: 'The rating and reviews our patients have published on Google, shown exactly as written.',
       count: '{n} Google reviews',
       countOne: '1 Google review',
       ratingLabel: 'Google rating: {r} out of 5',

@@ -233,3 +233,31 @@ export function initReviews() {
     update();
   }
 }
+
+/**
+ * Note moyenne Google affichée hors de la page « Avis » (bande verte, bandeau de l'accueil mobile).
+ * Un seul appel à /api/reviews/summary ; sans réponse de Google, les badges restent masqués.
+ */
+export async function initRating() {
+  const badges = [...document.querySelectorAll('[data-rating]')];
+  if (!badges.length) return;
+  let p = null;
+  try {
+    const res = await fetch('/api/reviews/summary', { headers: { Accept: 'application/json' } });
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) p = await res.json();
+  } catch {}
+  if (!p?.available || !p.averageRating) return;
+  const t = data.reviews ?? {};
+  const lang = data.lang === 'ar' ? 'ar-MA' : data.lang === 'en' ? 'en-GB' : 'fr-FR';
+  const avg = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(p.averageRating);
+  const count = p.totalReviewCount === 1 ? t.countOne : fmt(t.count, { n: p.totalReviewCount });
+  for (const b of badges) {
+    b.querySelector('[data-rating-avg]').textContent = avg;
+    b.querySelector('[data-rating-stars]').style.setProperty('--rating', String(p.averageRating));
+    if (p.totalReviewCount) b.querySelector('[data-rating-count]').textContent = count;
+    b.setAttribute('aria-label', `${fmt(t.ratingLabel, { r: avg })} — ${count}. ${t.badgeLink}`);
+    b.hidden = false;
+    b.closest('.hb__stats')?.classList.add('has-rating');
+  }
+}
+
