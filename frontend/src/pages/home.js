@@ -63,8 +63,6 @@ export default function home(ctx) {
       </a></li>`,
     )}</ul>
 
-    <p class="hx__scroll" aria-hidden="true"><span class="hx__mouse"></span><span>${x.scroll}</span></p>
-
     <div class="hb">
       <div class="hb__book">
         <span class="hb__cal">${mock('calendar', 510, 435)}</span>
@@ -86,7 +84,7 @@ export default function home(ctx) {
         ([k, v], i) => html`<li class="hb__stat"><span class="hb__stat-icon">${icon(statIcons[i], { size: 24 })}</span><strong>${k}</strong><span>${v}</span></li>`,
       )}</ul>
 
-      <figure class="hb__media" aria-hidden="true">${mock('mri-room', 764, 444)}</figure>
+      <figure class="hb__media" aria-hidden="true">${mock('scanner-room', 764, 444)}</figure>
     </div>
 
     ${valuesStrip(ctx)}

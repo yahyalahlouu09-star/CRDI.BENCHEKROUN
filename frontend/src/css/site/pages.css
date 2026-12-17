@@ -156,13 +156,6 @@
 .hx-card:hover .hx-card__go { background: #fff; color: #1b3527; }
 
 /* Indicateur de défilement */
-.hx__scroll { position: absolute; inset-inline-start: clamp(1rem, 4.4vw, 4.6rem); top: 55%; display: none; justify-items: center; gap: 0.6rem; font-size: 0.72rem; color: rgb(60 50 40 / 0.7); }
-.hx__scroll::before { content: ''; width: 1px; height: 2.6rem; background: linear-gradient(transparent, rgb(60 50 40 / 0.45)); }
-.hx__scroll > span:last-child { writing-mode: vertical-rl; rotate: 180deg; }
-.hx__mouse { position: relative; width: 1.2rem; height: 1.95rem; border: 1.5px solid rgb(60 50 40 / 0.6); border-radius: 1rem; }
-.hx__mouse::after { content: ''; position: absolute; left: 50%; top: 0.35rem; width: 3px; height: 0.4rem; margin-left: -1.5px; border-radius: 2px; background: rgb(60 50 40 / 0.7); animation: mouse 1.8s ease-in-out infinite; }
-@keyframes mouse { 0% { opacity: 0; translate: 0 -2px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 0 8px; } }
-@media (min-width: 1280px) { .hx__scroll { display: grid; } }
 
 /* ── Sous les cartes : rendez-vous, présentation, chiffres, IRM ── */
 .hb {
@@ -273,7 +266,7 @@
   .strip__values li + li::before { display: none; }
   .strip__values { gap: 0.75rem 1.5rem; justify-content: center; }
 }
-@media (prefers-reduced-motion: reduce) { .hx__text, .hx__holo { animation: none; } .hx__holo-scan, .hx__mouse::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hx__text, .hx__holo { animation: none; } .hx__holo-scan { animation: none; } }
 
 /* ═════════════ ACCUEIL SUR GRAND ÉCRAN : UNE SEULE « SCÈNE » AUX PROPORTIONS DE LA MAQUETTE ═════════════
    La scène fait 1672 × 941 unités, ramenées à la taille de l'écran (--sw = largeur de la scène, jamais plus
@@ -339,10 +332,6 @@
   .hx-card__go .icon { width: 1.05em; height: 1.05em; }
 
   /* Défilement (70, 575) */
-  .hx__scroll { display: grid; top: 34.4em; inset-inline-start: calc(var(--x0) + 4.4em); gap: 0.5em; font-size: 1em; }
-  .hx__scroll > span:last-child { font-size: 0.72em; }
-  .hx__scroll::before { height: 1.8em; }
-  .hx__mouse { width: 1.65em; height: 2.65em; }
 
   /* Bas de la scène, sur fond crème (y 685 → 870) */
   .hb { top: auto; bottom: 3.5em; inset-inline-start: var(--x0); width: var(--sw); height: 12.5em; margin: 0; padding: 0; display: block; }
@@ -370,8 +359,8 @@
   .hb__stat strong { font-size: 0.84em; }
   .hb__stat > span:last-child { font-size: 0.72em; }
 
-  /* IRM : jamais au-dessus des cartes d'examens ; son bord haut se fond dans le décor (plus d'arête droite) */
-  .hb__media { top: -1.6em; inset-inline-end: 0; width: 23.9em; z-index: 0;
+  /* Salle du scanner : jamais au-dessus des cartes d'examens ; son bord haut se fond dans le décor (plus d'arête droite) */
+  .hb__media { top: -1.6em; inset-inline-end: 0; width: 25.5em; z-index: 0;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%), linear-gradient(180deg, transparent 0%, #000 22%);
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(90deg, transparent 0%, #000 14%), linear-gradient(180deg, transparent 0%, #000 22%);
