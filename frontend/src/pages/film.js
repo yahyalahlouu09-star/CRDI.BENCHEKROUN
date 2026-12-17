@@ -160,6 +160,7 @@ export function film(ctx, parts) {
       <ol>${acts.map(([href, label]) => html`<li><a href="${href}" data-film-act><span>${label}</span></a></li>`)}</ol>
     </nav>
     <div class="world__progress" aria-hidden="true"><span data-film-fill></span></div>
+    <button class="world__auto" type="button" data-film-auto hidden>${icon('pause', { size: 16, cls: 'world__auto-pause' })}${icon('play', { size: 16, cls: 'world__auto-play' })}<span data-film-auto-text>${t.play}</span></button>
     <p class="world__status" data-film-status role="status" aria-live="polite"><span class="world__spinner" aria-hidden="true"></span><span data-film-status-text></span></p>
   </div>
 
@@ -187,10 +188,10 @@ export function film(ctx, parts) {
           </div>
           ${placed('visit.entry') ? html`<div class="arrival__entry" aria-hidden="true">
             <figure class="arrival__frame" data-arrival-frame><div class="arrival__frame-in">${photo(ctx, 'visit.entry', { sizes: '(max-aspect-ratio: 4/5) 92vw, 70vw', eager: f.hero === 'photo', priority: f.hero === 'photo', alt: '' })}</div></figure>
-            <p class="intro__hint arrival__entry-hint"><span class="intro__hint-line"></span>${t.scrollHint}</p>
+            <p class="intro__hint arrival__entry-hint"><span class="intro__hint-line"></span><span data-film-hint>${t.scrollHint}</span></p>
           </div>` : ''}
           <a class="arrival__enter" href="#lieu-${steps[0].id}" aria-hidden="true" tabindex="-1"><span class="arrival__ring"></span><span class="arrival__enter-text">${t.scrollHint}</span>${icon('arrowDown', { size: 20 })}</a>
-          <p class="intro__hint arrival__hint" aria-hidden="true"><span class="intro__hint-line"></span>${t.scrollHint}</p>
+          <p class="intro__hint arrival__hint" aria-hidden="true"><span class="intro__hint-line"></span><span data-film-hint>${t.scrollHint}</span></p>
         </div>
       </div>
     </section>

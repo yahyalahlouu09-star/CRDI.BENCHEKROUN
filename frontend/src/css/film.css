@@ -150,6 +150,49 @@
 }
 :root[dir='rtl'] .world__status { translate: 50% 0; }
 .world.is-loading .world__status { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* Visite automatique : bouton pause / reprise, en bas au centre. */
+html.film-auto { scroll-behavior: auto; }
+.world__auto {
+  position: absolute;
+  bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.15rem 0.35rem 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--r-pill);
+  font: 500 var(--fs-sm) / 1 var(--f-sans);
+  white-space: nowrap;
+  color: #fff;
+  background: rgb(13 20 18 / 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 250ms, border-color 250ms, opacity 400ms;
+}
+:root[dir='rtl'] .world__auto { translate: 50% 0; padding: 0.35rem 0.4rem 0.35rem 1.15rem; }
+.world__auto[hidden] { display: none; }
+.world__auto:hover { background: rgb(13 20 18 / 0.72); border-color: rgb(143 227 178 / 0.55); }
+.world__auto:focus-visible { outline: 2px solid var(--lumen); outline-offset: 3px; }
+.world__auto .icon {
+  box-sizing: content-box;
+  flex: none;
+  padding: 0.5rem;
+  border-radius: 50%;
+  color: #0d1412;
+  background: linear-gradient(160deg, #b9f2cf, var(--lumen));
+  box-shadow: 0 0 14px rgb(143 227 178 / 0.55);
+}
+.world__auto .world__auto-pause, .world__auto.is-playing .world__auto-play { display: none; }
+.world__auto.is-playing .world__auto-pause { display: block; }
+/* Pendant la lecture, le bouton se fait discret ; il revient au survol ou au focus. */
+.world.is-auto .world__auto:not(:hover, :focus-visible) { opacity: 0.55; }
+
 .world__spinner { width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); border-top-color: var(--lumen); animation: spin 900ms linear infinite; }
 
 /* ── Le contenu ── */

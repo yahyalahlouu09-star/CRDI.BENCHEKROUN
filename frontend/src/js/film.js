@@ -46,6 +46,7 @@ export async function initFilm() {
   const portrait = window.matchMedia('(max-aspect-ratio: 4/5)'); // écran tenu debout : vidéo verticale (film.css)
   const rtl = document.documentElement.dir === 'rtl';
   let still = reducedMotion() || Boolean(navigator.connection?.saveData);
+  let driving = false; // visite automatique : la vidéo joue normalement et la page la suit (pas de recherche image par image)
 
   root.style.setProperty('--pace', root.dataset.pace || '10');
   for (const el of root.querySelectorAll('[data-len]')) el.style.setProperty('--len', el.dataset.len);
@@ -181,7 +182,7 @@ export async function initFilm() {
   const seekSamples = [];
   // Une nouvelle position n'est envoyée que si la recherche précédente est terminée.
   function seek() {
-    if (failed || video.seeking || video.readyState < 1) return;
+    if (failed || driving || video.seeking || video.readyState < 1) return;
     const target = Math.min(shown.time, Math.max((duration || video.duration || 0) - 0.05, 0));
     if (Math.abs(video.currentTime - target) < 1 / 45) return;
     seekStart = !still && isBuffered(target) ? performance.now() : 0; // on ne mesure que le décodage, pas le réseau
@@ -286,6 +287,7 @@ export async function initFilm() {
     composePlaces(y + window.innerHeight, window.innerHeight);
     refreshReading();
     fill.style.transform = `scaleX(${Math.min(Math.max((y - top) / height, 0), 1).toFixed(4)})`;
+    if (driving) return;
     if (!still) return chase(time);
     // Images fixes : une image par passage (son milieu), changée au passage suivant.
     if (seg !== stillSeg) {
@@ -293,6 +295,136 @@ export async function initFilm() {
       shown.time = (seg.from + seg.to) / 2;
       seek();
     }
+  }
+
+  /* ── Visite automatique : elle se déroule seule, sans défilement ──
+   * Dans les lieux, la vidéo joue normalement (un peu ralentie pour laisser lire) et la page suit l'image : textes
+   * et photos de chaque lieu arrivent au bon moment. Dans les passages de lecture (médecin, centre, avis, accès),
+   * la vidéo s'arrête et la page avance doucement, au rythme de lecture. Elle démarre seule quelques secondes après
+   * l'arrivée ; un geste du visiteur (molette, glissé, clavier, clic sur un lien) la met en pause, le bouton la
+   * reprend. Pas de lecture automatique si le visiteur a demandé moins d'animations ou l'économie de données. */
+  function setupAuto() {
+    const btn = $('[data-film-auto]');
+    const label = $('[data-film-auto-text]');
+    if (!btn || still) return;
+    const PLACE_RATE = 0.85; //    vitesse de la vidéo dans les lieux
+    const ARRIVAL_S = 3.2; //      durée de l'entrée (l'arrivée s'efface)
+    const READ_S_PER_SCREEN = 7; // passages de lecture : secondes par hauteur d'écran
+    let on = false;
+    let ended = false;
+    let raf = 0;
+    let last = 0;
+    let pos = window.scrollY;
+    let from = 0; // instant de la vidéo au début du lieu en cours
+    const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+    const go = (y) => {
+      pos = Math.min(Math.max(y, 0), maxScroll());
+      window.scrollTo({ top: Math.round(pos), behavior: 'instant' });
+    };
+    const refAt = (time) => {
+      for (const s of segs) {
+        if (s.bottom - s.top < 1) continue;
+        if (time < s.to) return s.top + ((s.bottom - s.top) * Math.max(time - s.from, 0)) / (s.to - s.from || 1);
+      }
+      return segs[segs.length - 1].bottom;
+    };
+    const setLabel = () => {
+      const text = on ? t.pause : ended ? t.replay : window.scrollY > 4 ? t.resume : t.play;
+      label.textContent = text ?? '';
+      btn.classList.toggle('is-playing', on);
+    };
+    function drive(seg) {
+      driving = true;
+      if (gsap) gsap.killTweensOf(shown);
+      const { time } = locate(window.scrollY + window.innerHeight);
+      from = time;
+      if (Math.abs(video.currentTime - time) > 0.2) video.currentTime = time;
+      video.playbackRate = PLACE_RATE;
+      video.play().catch(() => stop());
+      setActive(seg);
+    }
+    function park() {
+      if (!driving) return;
+      driving = false;
+      video.pause();
+      shown.time = video.currentTime;
+    }
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((now - (last || now)) / 1000, 0.1);
+      last = now;
+      const vh = window.innerHeight;
+      const ref = window.scrollY + vh;
+      const { seg } = locate(ref);
+      if (window.scrollY >= maxScroll() - 1 && (!driving || video.ended)) return finish();
+      if (seg === segs[0] || seg.read) {
+        // Arrivée et passages de lecture : la page avance, la vidéo suit (ou reste posée).
+        park();
+        const span = seg.bottom - seg.top;
+        const speed = seg === segs[0] ? span / ARRIVAL_S : vh / READ_S_PER_SCREEN;
+        go(Math.max(pos, window.scrollY) + speed * dt);
+        return;
+      }
+      // Lieux : la vidéo joue, la page suit l'image.
+      if (!driving) drive(seg);
+      if (video.ended) return finish();
+      // Le navigateur a perdu la position (reprise du chargement depuis le début) : on y retourne.
+      if (!video.seeking && video.readyState >= 1 && video.currentTime < from - 0.5) video.currentTime = from;
+      // La page n'avance qu'avec l'image (pendant un chargement, elle attend) et ne recule jamais.
+      const time = video.seeking || video.readyState < 2 ? from : Math.max(video.currentTime, from);
+      go(Math.max(refAt(time) - vh, pos));
+    }
+    function start() {
+      if (on || failed) return;
+      if (ended) {
+        ended = false;
+        go(0);
+      }
+      on = true;
+      startBuffering();
+      pos = window.scrollY;
+      last = 0;
+      root.classList.add('is-auto');
+      document.documentElement.classList.add('film-auto'); // pas de défilement « doux » pendant la visite automatique
+      raf = requestAnimationFrame(frame);
+      setLabel();
+    }
+    function stop() {
+      if (!on) return;
+      on = false;
+      cancelAnimationFrame(raf);
+      park();
+      root.classList.remove('is-auto');
+      document.documentElement.classList.remove('film-auto');
+      update();
+      setLabel();
+    }
+    function finish() {
+      stop();
+      ended = true;
+      setLabel();
+    }
+    btn.hidden = false;
+    btn.addEventListener('click', () => (on ? stop() : start()));
+    // Le visiteur reprend la main : la visite se met en pause.
+    const userScroll = () => on && stop();
+    window.addEventListener('wheel', userScroll, { passive: true });
+    window.addEventListener('touchmove', userScroll, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && !btn.contains(e.target)) userScroll();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (on && !btn.contains(e.target) && e.target.closest?.('a, button, summary, input, select, textarea')) stop();
+    });
+    document.addEventListener('visibilitychange', () => document.hidden && stop());
+    window.addEventListener('scroll', () => !on && !driving && setLabel(), { passive: true });
+
+    // Démarrage tout seul, depuis le haut de la page uniquement (pas si l'on arrive sur un chapitre précis).
+    if (window.scrollY < 4 && !location.hash) {
+      for (const el of root.querySelectorAll('[data-film-hint]')) el.textContent = t.autoHint ?? el.textContent;
+      setTimeout(() => window.scrollY < 4 && !document.hidden && !failed && start(), 2600);
+    }
+    setLabel();
   }
 
   /* ── Défilement : GSAP ScrollTrigger (ou, s'il n'a pas pu être chargé, un simple écouteur) ── */
@@ -334,6 +466,7 @@ export async function initFilm() {
     };
     measure();
     update();
+    setupAuto();
     return;
   }
 
@@ -441,6 +574,7 @@ export async function initFilm() {
   };
   measure();
   update();
+  setupAuto();
 }
 
 /** GSAP et ScrollTrigger : chargés uniquement sur la page de la visite, depuis notre propre domaine. */

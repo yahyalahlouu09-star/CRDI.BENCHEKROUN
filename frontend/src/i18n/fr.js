@@ -403,6 +403,8 @@ export default {
       play: 'Lancer la visite filmée',
       pause: 'Mettre en pause',
       resume: 'Reprendre la visite',
+      replay: 'Revoir la visite',
+      autoHint: 'La visite commence',
       chapters: 'Chapitres de la visite',
       loading: 'Chargement de la vidéo…',
       error: 'La vidéo ne peut pas être lue sur cet appareil. Les étapes de la visite restent présentées ci-dessous.',

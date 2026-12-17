@@ -399,6 +399,8 @@ export default {
       play: 'Play the filmed tour',
       pause: 'Pause',
       resume: 'Resume the tour',
+      replay: 'Watch the tour again',
+      autoHint: 'The tour is starting',
       chapters: 'Tour chapters',
       loading: 'Loading video…',
       error: 'This video cannot be played on this device. The steps of the tour are listed below.',
