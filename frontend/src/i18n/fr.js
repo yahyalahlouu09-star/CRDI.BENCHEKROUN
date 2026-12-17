@@ -764,6 +764,7 @@ export default {
   },
 
   contactPage: {
+    infoTitle: 'Coordonnées',
     landmarkTitle: 'Repère',
     landmark: 'Rond-point Bouremana, en face du terminus du bus, quartier Atlas',
     eyebrow: 'Contact',

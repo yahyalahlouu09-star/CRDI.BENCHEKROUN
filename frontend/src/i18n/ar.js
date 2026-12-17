@@ -748,6 +748,7 @@ export default {
   },
 
   contactPage: {
+    infoTitle: 'معلومات الاتصال',
     landmarkTitle: 'علامة مميزة',
     landmark: 'مدار بورمانة، قبالة محطة الحافلات، حي أطلس',
     eyebrow: 'اتصل بنا',

@@ -754,6 +754,7 @@ export default {
   },
 
   contactPage: {
+    infoTitle: 'Contact details',
     landmarkTitle: 'Landmark',
     landmark: 'Bouremana roundabout, opposite the bus terminus, Atlas district',
     eyebrow: 'Contact',

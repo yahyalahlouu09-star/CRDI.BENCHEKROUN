@@ -12,6 +12,7 @@ export default function contactPage(ctx) {
   const a = center.address;
   const wa = waDirectUrl(ctx);
   const tel = center.phone ? center.phone.replace(/\s+/g, '') : null;
+  const tileIcon = (name) => html`<span class="ctile__icon">${icon(name, { size: 20 })}</span>`;
 
   const body = html`<main id="main">
   ${pageHero(ctx, { crumbs: [[d.nav.contact, null]], eyebrow: p.eyebrow, title: p.title, lead: p.lead })}
@@ -19,13 +20,15 @@ export default function contactPage(ctx) {
   <section class="section--tight">
     <div class="container contact-grid">
       <div class="glass contact-card" data-reveal>
-        <ul class="info-list">
-          <li>${icon('pin')}<div><span class="info-list__k">${d.common.address}</span><span class="info-list__v">${[a.street, [a.postalCode, d.common.fez].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</span></div></li>
-          <li>${icon('flag')}<div><span class="info-list__k">${p.landmarkTitle}</span><span class="info-list__v">${p.landmark}</span></div></li>
-          ${tel ? html`<li>${icon('phone')}<div><span class="info-list__k">${d.common.phone}</span><a class="info-list__v" href="tel:${tel}" dir="ltr">${center.phone}</a></div></li>` : ''}
-          ${wa ? html`<li>${icon('whatsapp')}<div><span class="info-list__k">${d.common.whatsapp}</span><a class="info-list__v" href="${wa}" target="_blank" rel="noopener">${p.waDirect}</a></div></li>` : ''}
-          <li>${icon('clock')}<div><span class="info-list__k">${p.slotsTitle}</span><span class="info-list__v">${d.periods.morning.label} ${d.periods.morning.hint} · ${d.periods.afternoon.label} ${d.periods.afternoon.hint}</span></div></li>
-          ${center.instagram ? html`<li>${icon('instagram')}<div><span class="info-list__k">${d.common.instagram}</span><a class="info-list__v" href="${center.instagram}" target="_blank" rel="noopener" dir="ltr">${d.common.instagramHandle}</a></div></li>` : ''}
+        <h2 class="ctiles__title">${p.infoTitle}</h2>
+        <ul class="ctiles">
+          <li class="ctile ctile--wide ctile--key">${tileIcon('pin')}<div class="ctile__body"><span class="ctile__k">${d.common.address}</span><span class="ctile__v">${a.street}</span><span class="ctile__sub">${[a.postalCode, d.common.fez].filter(Boolean).join(' ')}</span></div></li>
+          <li class="ctile ctile--wide">${tileIcon('flag')}<div class="ctile__body"><span class="ctile__k">${p.landmarkTitle}</span><span class="ctile__v ctile__v--text">${p.landmark}</span></div></li>
+          ${tel ? html`<li><a class="ctile ctile--link" href="tel:${tel}">${tileIcon('phone')}<div class="ctile__body"><span class="ctile__k">${d.common.phone}</span><span class="ctile__v" dir="ltr">${center.phone}</span></div>${icon('arrow', { size: 16, cls: 'icon--flip ctile__go' })}</a></li>` : ''}
+          ${wa ? html`<li><a class="ctile ctile--link ctile--wa" href="${wa}" target="_blank" rel="noopener">${tileIcon('whatsapp')}<div class="ctile__body"><span class="ctile__k">${d.common.whatsapp}</span><span class="ctile__v">${p.waDirect}</span></div>${icon('arrow', { size: 16, cls: 'icon--flip ctile__go' })}</a></li>` : ''}
+          <li class="ctile ctile--wide">${tileIcon('clock')}<div class="ctile__body"><span class="ctile__k">${p.slotsTitle}</span>
+            <span class="ctile__hours"><span class="ctile__slot"><b>${d.periods.morning.label}</b>${d.periods.morning.hint}</span><span class="ctile__slot"><b>${d.periods.afternoon.label}</b>${d.periods.afternoon.hint}</span></span></div></li>
+          ${center.instagram ? html`<li class="ctile-wrap--wide"><a class="ctile ctile--link ctile--ig" href="${center.instagram}" target="_blank" rel="noopener">${tileIcon('instagram')}<div class="ctile__body"><span class="ctile__k">${d.common.instagram}</span><span class="ctile__v" dir="ltr">${d.common.instagramHandle}</span></div>${icon('arrow', { size: 16, cls: 'icon--flip ctile__go' })}</a></li>` : ''}
         </ul>
         <div class="actions">
           <button class="btn hx-btn hx-btn--dark" type="button" data-book><span>${d.common.bookCta}</span><span class="btn__arrow">${icon('arrow', { size: 16, cls: 'icon--flip' })}</span></button>
