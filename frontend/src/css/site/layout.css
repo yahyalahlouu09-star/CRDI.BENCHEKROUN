@@ -203,7 +203,7 @@
 .mobile-menu__foot { display: grid; gap: var(--s-4); justify-items: center; }
 
 /* ═════════════════════════ PIED DE PAGE ═════════════════════════ */
-.site-footer { padding-block: var(--s-8) var(--s-5); background: linear-gradient(180deg, #16301f, #0f2118); color: rgb(255 255 255 / 0.72); border-top: 1px solid rgb(255 255 255 / 0.08); }
+.site-footer { padding-block: var(--s-8) var(--s-5); background: linear-gradient(180deg, #16301f, #0f2118); color: rgb(255 255 255 / 0.72); }
 main + .strip { margin-top: var(--section); }
 .site-footer a { color: var(--on-ink); text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }

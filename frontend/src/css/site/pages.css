@@ -233,8 +233,10 @@
 }
 
 /* ── Bande vert forêt ── */
-.strip { position: relative; background: linear-gradient(90deg, #12261b, #1b3527 55%, #12261b); color: rgb(255 255 255 / 0.9); }
-.strip__wave { position: absolute; inset-inline-start: 0; bottom: 100%; width: min(34rem, 40vw); height: 2.4rem; background: #12261b; border-start-end-radius: 100% 100%; pointer-events: none; }
+/* Bande verte : même vert que le haut du pied de page, pour ne former qu'un bloc avec lui (aucune ligne entre les deux) */
+.strip { position: relative; background: #16301f; color: rgb(255 255 255 / 0.9); }
+/* Bosse qui sort de la bande (même couleur, courbe douce) */
+.strip__wave { position: absolute; inset-inline-start: 0; bottom: calc(100% - 1px); width: min(36rem, 42vw); height: 3rem; background: #16301f; border-start-end-radius: 100% 100%; pointer-events: none; }
 :root[dir='rtl'] .strip__wave { border-start-end-radius: 100% 100%; }
 .strip__inner { position: relative; display: flex; align-items: center; gap: var(--s-5); min-height: 3.6rem; padding-block: 0.6rem; }
 .art-skyline { position: absolute; inset-inline-start: clamp(1rem, 1.4vw, 1.5rem); bottom: 0.2rem; width: clamp(10rem, 17vw, 17rem); height: auto; opacity: 0.85; pointer-events: none; }
@@ -396,7 +398,7 @@
   /* Accueil plein écran : les boutons flottants se posent au-dessus de la bande verte */
   .page-home .dock { bottom: calc(var(--stage) / 104.5 * 3.5 + 0.9rem); }
   .hx .strip { inset-inline: 0; bottom: 0; height: 3.5em; display: flex; align-items: center; font-size: 1em; }
-  .hx .strip__wave { width: calc(var(--x0) + 31em); height: 1.4em; }
+  .hx .strip__wave { width: calc(var(--x0) + 36em); height: 2.6em; }
   .hx .strip__inner { position: absolute; inset: 0 auto 0 var(--x0); width: var(--sw); min-height: 0; padding: 0; gap: 0; }
   :root[dir='rtl'] .hx .strip__inner { inset: 0 var(--x0) 0 auto; }
   .hx .art-skyline { inset-inline-start: 1em; bottom: 0.2em; width: 17em; }
