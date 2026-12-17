@@ -54,6 +54,11 @@ export default function home(ctx) {
       <div class="hx__holo" aria-hidden="true">${mock('hologram-3d', 308, 370)}<span class="hx__holo-scan"></span></div>
     </div>
 
+    <div class="hx__exams">
+    <div class="hx__exams-head">
+      <h2 class="hx__exams-title">${d.nav.examsMenu}</h2>
+      <a class="hx__exams-all" href="${ctx.url({ id: 'exams' })}">${d.examsPage.all}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
+    </div>
     <ul class="hx__cards" aria-label="${x.cardsLabel}">${exams.map(
       (e) => html`<li><a class="hx-card" href="${ctx.url({ id: 'exam', exam: e })}">
         <span class="hx-card__scan">${mock(`scan-${e.id}`, SCAN[e.id][0], SCAN[e.id][1])}</span>
@@ -61,6 +66,7 @@ export default function home(ctx) {
         <span class="hx-card__go">${icon('arrow', { size: 18, cls: 'icon--flip' })}</span>
       </a></li>`,
     )}</ul>
+    </div>
 
     <div class="hb">
       <div class="hb__book">
@@ -73,6 +79,7 @@ export default function home(ctx) {
       </div>
 
       <div class="hb__about">
+        <figure class="hb__holo" aria-hidden="true">${mock('hologram-3d', 308, 370)}</figure>
         <p class="hb__eyebrow">${icon('pin', { size: 13 })}<span>${x.about.eyebrow}</span></p>
         <h2 class="hb__name">${x.about.title1} <em>${x.about.title2}</em></h2>
         <p class="hb__text">${x.about.text}</p>

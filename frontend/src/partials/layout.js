@@ -304,6 +304,20 @@ export function bookingForm(ctx, p = '') {
 
 /** Document complet. `bodyClass` permet un en-tête transparent sur les pages à visuel plein écran. */
 /** Boutons flottants WhatsApp et Instagram : discrets, toujours à portée de main, libellé au survol. */
+/** Mobile : barre d'onglets fixée en bas (accueil, le centre, rendez-vous, contact), comme une application. */
+function tabBar(ctx) {
+  const { d } = ctx;
+  const id = ctx.page.id;
+  const cur = (c) => (c ? raw(' aria-current="page"') : '');
+  const tab = (href, ic, label, c) => html`<a class="tabbar__item" href="${href}"${cur(c)}>${icon(ic, { size: 22 })}<span>${label}</span></a>`;
+  return html`<nav class="tabbar" aria-label="${d.nav.menu}">
+  ${tab(ctx.url({ id: 'home' }), 'home', d.nav.homeShort, id === 'home')}
+  ${tab(ctx.url({ id: 'doctor' }), 'users', d.nav.doctor, id === 'doctor')}
+  <button class="tabbar__item" type="button" data-book>${icon('calendar', { size: 22 })}<span>${d.nav.book}</span></button>
+  ${tab(ctx.url({ id: 'contact' }), 'phone', d.nav.contact, id === 'contact')}
+</nav>`;
+}
+
 function contactDock(ctx) {
   const { d, center } = ctx;
   const wa = waDirectUrl(ctx);
@@ -326,6 +340,7 @@ ${siteHeader(ctx)}
 ${body}
 ${visit ? '' : ctx.page.id === 'home' ? '' : valuesStrip(ctx)}${siteFooter(ctx)}
 ${visit ? '' : contactDock(ctx)}
+${visit ? '' : tabBar(ctx)}
 ${bookingDialog(ctx)}
 ${appData(ctx)}
 </body>

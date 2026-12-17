@@ -269,6 +269,93 @@
 }
 @media (prefers-reduced-motion: reduce) { .hx__text, .hx__holo { animation: none; } .hx__holo-scan { animation: none; } }
 
+/* Titre « Nos examens » et lien « Tous nos examens » : seulement dans la carte vitrée du mobile */
+.hx__exams-head, .hb__holo { display: none; }
+
+/* ═════════════ ACCUEIL SUR MOBILE (d'après la maquette mobile) ═════════════
+   Photo du hall en haut, voile vert à gauche (titre, bouton) ; carte vitrée « Nos examens » qui défile ;
+   présentation sur fond crème avec l'hologramme dans une vague verte ; chiffres clés dans un bandeau vert. */
+@media (max-width: 899px) {
+  .hx { padding-top: 7.25rem; background: linear-gradient(180deg, #1d3a29 0, #1d3a29 38rem, #27463a 44rem, #efe8de 52rem); }
+  .hx::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 42rem; z-index: -2;
+    background:
+      linear-gradient(90deg, rgb(19 42 29 / 0.95) 0%, rgb(19 42 29 / 0.86) 48%, rgb(19 42 29 / 0.35) 76%, rgb(19 42 29 / 0.08) 100%),
+      linear-gradient(180deg, rgb(15 33 24 / 0.45) 0, transparent 9rem, transparent 30rem, rgb(29 58 41 / 0.9) 40rem);
+  }
+  .hx::after { display: none; }
+  .hx__bg { inset: 0 0 auto; height: 42rem; }
+  .hx__img { object-position: 43% 0; }
+  :root[dir='rtl'] .hx__img { object-position: 46% 0; }
+
+  .hx__text { max-width: 22rem; }
+  .hx__title { font-size: 2.35rem; }
+  .hx__lead { max-width: 19rem; font-size: 1rem; }
+  .hx__actions { margin-top: 1.7rem; }
+  .hx__actions .hx-btn--ghost { display: none; }
+  .hx__actions .hx-btn--solid { --h: 3.4rem; --i: 0.36rem; --pad: 1.5rem; gap: 1.6rem; font-size: 1rem; background: linear-gradient(180deg, rgb(47 90 60 / 0.92), rgb(27 58 40 / 0.92)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+  /* Carte vitrée « Nos examens » */
+  .hx__exams {
+    min-width: 0; margin: 3rem 0.85rem 0; padding: 1.15rem 0 1.1rem;
+    border-radius: 1.75rem;
+    background: linear-gradient(170deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.06));
+    -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%);
+    box-shadow: 0 26px 46px -28px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  }
+  .hx__exams-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: 1.15rem; }
+  .hx__exams-title { display: inline-flex; align-items: center; gap: 0.7rem; color: #fff; font-size: 1.15rem; font-weight: 500; }
+  .hx__exams-title::before { content: ''; width: 3px; height: 1.25em; border-radius: 2px; background: #8fbf68; }
+  .hx__exams-all { display: inline-flex; align-items: center; gap: 0.45rem; color: rgb(255 255 255 / 0.9); font-size: 0.85rem; text-decoration: none; white-space: nowrap; }
+  :root[dir='rtl'] .hx::before { scale: -1 1; }
+  .hx__exams .hx__cards { gap: 0.6rem; margin: 0.95rem 0 0; padding: 0 1.15rem 0.15rem; scroll-padding-inline: 1.15rem; }
+  .hx__exams .hx__cards > li { flex: 0 0 7.6rem; }
+  .hx__exams .hx-card { position: relative; display: block; padding: 0; overflow: hidden; border-radius: 1.1rem; background: rgb(255 255 255 / 0.1); box-shadow: 0 14px 24px -16px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .hx__exams .hx-card:hover { translate: none; }
+  .hx__exams .hx-card__scan { aspect-ratio: 1 / 1.08; border-radius: 0; }
+  .hx__exams .hx-card__text { position: absolute; inset: auto 0 0; padding: 1.6rem 2.2rem 0.6rem 0.6rem; background: linear-gradient(180deg, transparent, rgb(12 24 18 / 0.75)); }
+  :root[dir='rtl'] .hx__exams .hx-card__text { padding: 1.6rem 0.6rem 0.6rem 2.2rem; }
+  .hx__exams .hx-card__text strong { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hx__exams .hx-card__text small { display: none; }
+  .hx__exams .hx-card__go { position: absolute; inset-inline-end: 0.45rem; bottom: 0.45rem; width: 1.6rem; height: 1.6rem; background: rgb(255 255 255 / 0.25); }
+  .hx__exams .hx-card__go .icon { width: 0.9rem; height: 0.9rem; }
+
+  /* Présentation sur fond crème, hologramme dans une vague verte */
+  .hb { grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 1.5rem; margin-top: 2.25rem; padding: 2rem 0.85rem 2.75rem; border-radius: 2.5rem 2.5rem 0 0; background: #efe8de; overflow: hidden; }
+  .hb__book, .hb__media { display: none; }
+  .hb__about { display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); column-gap: 1rem; align-items: center; padding: 0; }
+  .hb__about > :not(.hb__holo) { grid-column: 2; min-width: 0; }
+  .hb__about .hb__eyebrow, .hb__about .hb__more { justify-self: start; }
+  .hb__holo {
+    display: block; grid-column: 1; grid-row: 1 / span 4; align-self: stretch;
+    position: relative; margin: -1rem 0 -1rem -0.85rem; padding: 1rem 0.4rem 1rem 0.6rem;
+    display: grid; place-items: center;
+    border-radius: 0 48% 48% 0 / 0 40% 40% 0;
+    background: radial-gradient(120% 80% at 20% 50%, #2f5a3c, #1b3527 75%);
+    box-shadow: 0 20px 40px -22px rgb(15 33 24 / 0.8);
+  }
+  :root[dir='rtl'] .hb__holo { margin: -1rem -0.85rem -1rem 0; padding: 1rem 0.6rem 1rem 0.4rem; border-radius: 48% 0 0 48% / 40% 0 0 40%; }
+  .hb__holo img { width: 100%; height: auto; filter: drop-shadow(0 0 18px rgb(150 205 255 / 0.45)); }
+  :root[dir='rtl'] .hb__holo img { scale: -1 1; }
+  .hb__name { font-size: 1.55rem; }
+  .hb__about .hb__text { font-size: 0.9rem; }
+  .hb__more { gap: 0.9rem; margin-top: 1.1rem; padding: 0.3rem 0.3rem 0.3rem 1.15rem; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.6); box-shadow: 0 10px 20px -14px rgb(60 45 25 / 0.5); }
+  :root[dir='rtl'] .hb__more { padding: 0.3rem 1.15rem 0.3rem 0.3rem; }
+  .hb__more .icon { box-sizing: content-box; padding: 0.55rem; border-radius: 50%; background: #1b3527; color: #fff; }
+
+  /* Chiffres clés : bandeau vert foncé, trois colonnes séparées d'un filet */
+  .hb__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0.95rem 0.35rem; border-radius: 1.4rem; background: linear-gradient(180deg, #24432f, #16301f); border: 0; box-shadow: 0 20px 34px -20px rgb(10 25 17 / 0.8); }
+  .hb__stat, .hb__stat:last-child { width: auto; grid-column: auto; padding: 0.15rem 0.4rem; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .hb__stat + .hb__stat { border-inline-start: 1px solid rgb(255 255 255 / 0.16); }
+  .hb__stat-icon { margin-bottom: 0.25rem; color: #b8d59c; }
+  .hb__stat strong { color: #fff; font-size: 0.8rem; }
+  .hb__stat > span:last-child { color: rgb(255 255 255 / 0.72); font-size: 0.7rem; }
+
+  /* La bande verte (engagements) fait doublon avec le bandeau : le pied de page suit directement */
+  .hx .strip { display: none; }
+}
+
+
 /* ═════════════ ACCUEIL SUR GRAND ÉCRAN : UNE SEULE « SCÈNE » AUX PROPORTIONS DE LA MAQUETTE ═════════════
    La scène fait 1672 × 941 unités, ramenées à la taille de l'écran (--sw = largeur de la scène, jamais plus
    haute que l'écran). 1em = 1/104,5 de sa largeur (16 px quand elle fait 1672 px) : chaque élément est placé
@@ -289,6 +376,9 @@
     background: #efe8de;
   }
   .hx > *, .hx__grid { position: absolute; }
+  /* Carte « Nos examens » du mobile : sans boîte ici, les cartes restent placées sur la scène */
+  .hx__exams { display: contents; }
+  .hx__exams > .hx__cards { position: absolute; }
   .hx .container { max-width: none; padding: 0; }
 
   /* Hall plein cadre, calé sur la scène (même échelle que l'interface) ; bord droit flou au-delà pour les écrans larges */
@@ -379,19 +469,19 @@
   body .site-header .brand { gap: 0.4em; }
   body .site-header .brand__name { font-size: 1.36em; }
   body .site-header .brand__tag { margin-top: 0.35em; font-size: 0.64em; }
-  body .site-header .nav__list { gap: 0.1em; padding: 0.26em; }
-  body .site-header .nav__link { gap: 0.45em; padding: 0.68em 1.3em; font-size: 0.84em; }
-  body .site-header .nav__link .icon { width: 1.15em; height: 1.15em; }
+  body .site-header .nav__list { gap: 0.14em; padding: 0.3em; }
+  body .site-header .nav__link { gap: 0.45em; padding: 0.68em 1.45em; font-size: 1.02em; }
+  body .site-header .nav__link .icon { width: 1.1em; height: 1.1em; }
   body .site-header .site-header__actions { gap: 0.9em; }
-  body .site-header .lang-switch--header { gap: 0.1em; padding: 0.26em; }
-  body .site-header .lang-switch--header .lang-switch__item { min-width: 2.75em; padding: 0.62em 0.7em; font-size: 0.76em; }
-  /* Menu, langues et bouton : une seule hauteur (3,2 em), mêmes marges internes */
-  body .site-header .nav__list { box-sizing: border-box; height: 3.2em; align-items: stretch; }
+  body .site-header .lang-switch--header { gap: 0.14em; padding: 0.3em; }
+  body .site-header .lang-switch--header .lang-switch__item { min-width: 3em; padding: 0.62em 0.8em; font-size: 0.88em; }
+  /* Menu, langues et bouton : une seule hauteur (4 em), mêmes marges internes */
+  body .site-header .nav__list { box-sizing: border-box; height: 4em; align-items: stretch; }
   body .site-header .nav__list > li { display: flex; }
   body .site-header .nav__link { display: inline-flex; align-items: center; height: 100%; box-sizing: border-box; padding-block: 0; }
-  body .site-header .lang-switch--header { box-sizing: border-box; height: 3.2em; align-items: stretch; }
+  body .site-header .lang-switch--header { box-sizing: border-box; height: 4em; align-items: stretch; }
   body .site-header .lang-switch--header .lang-switch__item { display: inline-grid; place-items: center; padding-block: 0; }
-  body .site-header .btn--cta { --h: calc(3.2em / 0.84); --i: 0.42em; --pad: 1.35em; gap: 0.85em; font-size: 0.84em; }
+  body .site-header .btn--cta { --h: calc(4em / 0.96); --i: 0.46em; --pad: 1.45em; gap: 0.85em; font-size: 0.96em; }
   body .site-header .btn--cta .icon { width: 1.2em; height: 1.2em; }
 
   /* Bande vert forêt (y 870 → 941), contenu aux coordonnées de la maquette */
