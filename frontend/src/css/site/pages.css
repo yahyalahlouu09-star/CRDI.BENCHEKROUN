@@ -1,3 +1,8 @@
+/* Mesures de la scène d'accueil, calculées sur .hx puis transmises telles quelles (en px) aux éléments enfants */
+@property --stage { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --sw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --x0 { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
+
 /* ═════════════════════════ ACCUEIL (d'après la maquette validée) ═════════════════════════
    Repère : maquette 1672 × 941 px. Un écran : photo du hall + voile vert en S (titre), hologramme,
    cinq cartes vitrées, puis sur fond crème la carte rendez-vous, la présentation, les chiffres et l'IRM. */
@@ -276,13 +281,17 @@
    en em, aux coordonnées relevées sur la maquette (px ÷ 16). Le fond (voile, crème, bande verte) va jusqu'aux
    bords ; le contenu est centré (--x0 = marge de chaque côté quand l'écran est plus large que 16:9). */
 @media (min-width: 1180px) and (min-height: 560px) {
-  body { --sw: max(60rem, min(100vw, 100svh * 1.7768)); }
+  /* Largeur visée par la scène. La taille du texte en découle ; ensuite tout est mesuré en em (largeur de la
+     scène = 104,5 em) : si le navigateur agrandit ou réduit seulement le texte (Safari « zoom du texte »),
+     toute la scène suit d'un bloc et reste centrée, au lieu de se décaler. */
+  body { --stage: max(60rem, min(100vw, 100svh * 1.7768)); }
   .hx {
-    --x0: max(0px, (100% - var(--sw)) / 2);
+    font-size: calc(var(--stage) / 104.5);
+    --sw: 104.5em;
+    --x0: max(0px, (100% - 104.5em) / 2);
     display: block;
-    height: max(calc(var(--sw) * 0.5628), 100svh);
+    height: calc(104.5em * 0.5628);
     padding: 0;
-    font-size: calc(var(--sw) / 104.5);
     background: #efe8de;
   }
   .hx > *, .hx__grid { position: absolute; }
@@ -372,9 +381,9 @@
   .hb__book { height: 11em; }
 
   /* En-tête de toutes les pages, à l'échelle de la maquette (logo 60, menu centré 510–1155, langues, bouton 1395–1615) */
-  body .site-header { font-size: calc(var(--sw) / 104.5); padding-block: 0.95em 0; }
+  body .site-header { font-size: calc(var(--stage) / 104.5); --sw: 104.5em; padding-block: 0.95em 0; }
   body .site-header.is-scrolled { padding-block: 0.5em; }
-  body .site-header .container.site-header__inner { width: auto; max-width: none; margin: 0; min-height: 5em; gap: 1em; padding-block: 0; padding-inline: calc(max(0px, (100vw - var(--sw)) / 2) + 1.5em) calc(max(0px, (100vw - var(--sw)) / 2) + 3.55em); }
+  body .site-header .container.site-header__inner { width: auto; max-width: none; margin: 0; min-height: 5em; gap: 1em; padding-block: 0; padding-inline: calc(max(0px, (100vw - 104.5em) / 2) + 1.5em) calc(max(0px, (100vw - 104.5em) / 2) + 3.55em); }
   body .site-header.is-scrolled .site-header__inner { padding-block: 0.3em; }
   body .site-header .logo-mark { width: 4.7em; height: 4.7em; }
   body .site-header .brand { gap: 0.4em; }
@@ -388,7 +397,8 @@
   body .site-header .lang-switch--header .lang-switch__item { min-width: 2.75em; padding: 0.62em 0.7em; font-size: 0.76em; }
   /* Menu, langues et bouton : une seule hauteur (3,2 em), mêmes marges internes */
   body .site-header .nav__list { box-sizing: border-box; height: 3.2em; align-items: stretch; }
-  body .site-header .nav__link { display: inline-flex; align-items: center; padding-block: 0; }
+  body .site-header .nav__list > li { display: flex; }
+  body .site-header .nav__link { display: inline-flex; align-items: center; height: 100%; box-sizing: border-box; padding-block: 0; }
   body .site-header .lang-switch--header { box-sizing: border-box; height: 3.2em; align-items: stretch; }
   body .site-header .lang-switch--header .lang-switch__item { display: inline-grid; place-items: center; padding-block: 0; }
   body .site-header .btn--cta { --h: calc(3.2em / 0.84); --i: 0.42em; --pad: 1.35em; gap: 0.85em; font-size: 0.84em; }
@@ -396,7 +406,7 @@
 
   /* Bande vert forêt (y 870 → 941), contenu aux coordonnées de la maquette */
   /* Accueil plein écran : les boutons flottants se posent au-dessus de la bande verte */
-  .page-home .dock { bottom: calc(var(--sw) / 104.5 * 3.5 + 0.9rem); }
+  .page-home .dock { bottom: calc(var(--stage) / 104.5 * 3.5 + 0.9rem); }
   .hx .strip { inset-inline: 0; bottom: 0; height: 3.5em; display: flex; align-items: center; font-size: 1em; }
   .hx .strip__wave { width: calc(var(--x0) + 31em); height: 1.4em; }
   .hx .strip__inner { position: absolute; inset: 0 auto 0 var(--x0); width: var(--sw); min-height: 0; padding: 0; gap: 0; }
