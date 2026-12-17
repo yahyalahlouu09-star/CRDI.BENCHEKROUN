@@ -10,8 +10,13 @@ import { buildWhatsAppMessage, data, dateRange, formatDate, normalizePhone, what
  */
 export function initBooking() {
   const dialog = document.querySelector('[data-booking]');
-  if (!dialog || typeof dialog.showModal !== 'function') return;
+  if (dialog && typeof dialog.showModal === 'function') setupBooking(dialog, true);
+  // Formulaire posé directement dans la page (accueil) : même fonctionnement, sans fenêtre.
+  for (const inline of document.querySelectorAll('[data-booking-inline]')) setupBooking(inline, false);
+}
 
+/** `dialog` : la fenêtre de réservation (`modal`) ou le bloc posé dans la page. */
+function setupBooking(dialog, modal) {
   const b = data.booking;
   const form = dialog.querySelector('[data-form]');
   const done = dialog.querySelector('[data-done]');
@@ -122,20 +127,37 @@ export function initBooking() {
     dialog.querySelector('.booking__panel')?.addEventListener('animationend', unscroll, { once: true });
   }
 
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-book]');
-    if (!trigger) return;
-    e.preventDefault();
-    opener = trigger;
-    open(trigger.dataset.exam);
-  });
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    document.documentElement.classList.remove('dialog-open');
-    if (opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true });
-  });
+  if (modal) {
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-book]');
+      if (!trigger) return;
+      e.preventDefault();
+      // Page qui contient déjà le formulaire (accueil) : on s'y rend, examen présélectionné, sans fenêtre.
+      const inline = document.querySelector('[data-booking-inline]');
+      if (inline && !inline.querySelector('[data-done]:not([hidden])')) {
+        const f = inline.querySelector('[data-form]');
+        const radio = trigger.dataset.exam && [...f.elements.exam].find((r) => r.value === trigger.dataset.exam);
+        if (radio) radio.checked = true;
+        // Le focus d'abord (sans défiler), puis le défilement : le focus interromprait un défilement doux en cours.
+        (f.querySelector('input[name="exam"]:checked') ? f.elements.date : f.querySelector('input[name="exam"]'))?.focus({ preventScroll: true });
+        inline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      opener = trigger;
+      open(trigger.dataset.exam);
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
+      if (opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true });
+    });
+  } else {
+    const { min, max } = dateRange();
+    form.elements.date.min = min;
+    form.elements.date.max = max;
+  }
 
   /* ── Validation ── */
   function validate() {
@@ -417,7 +439,8 @@ export function initBooking() {
 
     form.hidden = true;
     done.hidden = false;
-    dialog.querySelector('.booking__body').scrollTop = 0;
+    if (modal) dialog.querySelector('.booking__body').scrollTop = 0;
+    else dialog.scrollIntoView({ block: 'start', behavior: 'smooth' });
     done.focus({ preventScroll: true });
     // Ouverture automatique (peut être bloquée par le navigateur : le bouton reste disponible).
     if (url) window.open(url, '_blank', 'noopener');

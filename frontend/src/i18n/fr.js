@@ -423,7 +423,7 @@ export default {
     filmEnd: {
       eyebrow: 'Rendez-vous',
       title: 'La visite s’achève. Votre examen commence ici.',
-      text: 'Choisissez votre examen et votre préférence : le centre vous confirme l’heure exacte sur WhatsApp.',
+      text: 'Choisissez votre examen et la date qui vous convient : le centre vous confirme l’heure exacte sur WhatsApp.',
       exams: 'Découvrir nos examens',
       whatsapp: 'Nous écrire sur WhatsApp',
       doctor: 'Rencontrer le médecin',
@@ -458,7 +458,7 @@ export default {
       eyebrow: 'Rendez-vous',
       title: 'Votre rendez-vous en trois gestes.',
       steps: [
-        ['Votre demande', 'Choisissez l’examen, indiquez votre nom, votre téléphone et votre préférence : matin ou après-midi.'],
+        ['Votre demande', 'Choisissez l’examen et la date qui vous convient, puis indiquez votre nom et votre téléphone.'],
         ['Envoi sur WhatsApp', 'Le site prépare le message. Vous l’envoyez vous-même au centre, depuis WhatsApp.'],
         ['Confirmation du centre', 'Le secrétariat vous répond sur WhatsApp et vous confirme l’heure exacte de votre examen.'],
       ],
@@ -560,7 +560,7 @@ export default {
     galleryEyebrow: 'Le plateau technique',
     galleryTitle: 'Des salles pensées pour chaque examen.',
     ctaTitle: 'Prendre rendez-vous au centre',
-    ctaText: 'Choisissez votre examen et votre préférence : le centre vous confirme l’heure exacte sur WhatsApp.',
+    ctaText: 'Choisissez votre examen et la date qui vous convient : le centre vous confirme l’heure exacte sur WhatsApp.',
   },
 
   bookingPage: {
@@ -582,7 +582,7 @@ export default {
     general: 'Ces informations sont générales. Les consignes adaptées à votre examen vous sont communiquées par le centre lors de la confirmation sur WhatsApp.',
     equipment: 'L’équipement',
     ctaTitle: 'Prêt à demander votre {exam} ?',
-    ctaText: 'Indiquez votre préférence, matin ou après-midi : le centre vous confirme l’heure exacte sur WhatsApp.',
+    ctaText: 'Indiquez la date qui vous convient : le centre vous confirme l’heure exacte sur WhatsApp.',
     otherExams: 'Autres examens',
     mri: {
       lead: 'L’IRM produit des images très détaillées des organes et des tissus grâce à un champ magnétique et à des ondes radio — sans rayons X.',
@@ -788,7 +788,7 @@ export default {
     rxServer: 'L’ordonnance est une donnée de santé. Elle est envoyée par une connexion chiffrée (HTTPS), vérifiée (PDF, JPG ou PNG uniquement, 10 Mo au plus), puis enregistrée chiffrée (AES-256) sur le serveur du centre, sans aucune adresse publique. Elle n’est jamais transmise par WhatsApp ni à un service extérieur. Seuls les membres autorisés de l’équipe du centre peuvent la consulter, et chaque consultation est enregistrée. Elle est supprimée en même temps que votre demande, ou plus tôt sur simple demande de votre part. Si le dépôt en ligne est momentanément indisponible, le site vous propose de l’envoyer vous-même dans la conversation WhatsApp du centre.',
     rxWhatsApp: 'Si vous joignez votre ordonnance, elle n’est pas enregistrée sur le site : vous l’envoyez vous-même au centre dans la conversation WhatsApp, juste après votre message. Elle transite alors par WhatsApp (messages chiffrés de bout en bout), selon les conditions de ce service, et n’est consultée que par l’équipe du centre. Vous pouvez aussi la présenter le jour de l’examen.',
     sections: [
-      ['Ce que nous collectons', 'Lors d’une demande de rendez-vous : l’examen souhaité, votre nom, votre numéro de téléphone, votre préférence (matin ou après-midi) et, si vous le souhaitez, une courte remarque. Si vous le souhaitez, vous pouvez aussi joindre votre ordonnance médicale (facultatif). Rien d’autre.'],
+      ['Ce que nous collectons', 'Lors d’une demande de rendez-vous : l’examen souhaité, votre nom, votre numéro de téléphone, la date souhaitée et, si vous le souhaitez, une courte remarque. Si vous le souhaitez, vous pouvez aussi joindre votre ordonnance médicale (facultatif). Rien d’autre.'],
       ['Pourquoi', 'Uniquement pour traiter votre demande et vous recontacter afin de fixer votre rendez-vous. Ces informations ne sont ni vendues, ni utilisées à des fins publicitaires.'],
       ['Comment elles sont protégées', 'Votre nom, votre téléphone et votre remarque sont chiffrés (AES-256) avant d’être enregistrés. Seule l’équipe du centre, avec un compte personnel protégé, peut les consulter. Les connexions au site sont chiffrées (HTTPS).'],
       ['Votre ordonnance médicale', '{rx}'],

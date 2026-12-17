@@ -538,6 +538,23 @@
 .exam-card__media .ph { position: absolute; inset: 0; transition: scale 900ms var(--ease-out); }
 .exam-card:hover .exam-card__media .ph { scale: 1.05; }
 .exam-card { position: relative; }
+/* Cartes flottantes, décalées en hauteur colonne par colonne, numérotées, qui ondulent doucement. */
+.exam-grid { counter-reset: exam; }
+.exam-card { counter-increment: exam; }
+.exam-card__media::after { content: counter(exam, decimal-leading-zero); position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 999px; font: 500 0.72rem / 1 'Geist Mono', ui-monospace, monospace; color: #fff; background: rgb(18 36 26 / 0.45); border: 1px solid rgb(255 255 255 / 0.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (min-width: 640px) and (max-width: 1079px) { .exam-grid { align-items: start; } .exam-grid > :nth-child(2n) { margin-top: 2.5rem; } }
+@media (min-width: 1080px) {
+  .exam-grid { align-items: start; }
+  .exam-grid > :nth-child(4n+2) { margin-top: 4rem; }
+  .exam-grid > :nth-child(4n+3) { margin-top: 1.25rem; }
+  .exam-grid > :nth-child(4n) { margin-top: 5rem; }
+  .exam-grid > :nth-child(n+5) { margin-bottom: -1rem; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1080px) {
+  .exam-card.is-in { animation: fcard-float 8s ease-in-out infinite; }
+  .exam-card.is-in:nth-child(4n+2) { animation-delay: -2s; } .exam-card.is-in:nth-child(4n+3) { animation-delay: -4s; } .exam-card.is-in:nth-child(4n) { animation-delay: -6s; }
+  .exam-card:hover { animation-play-state: paused; }
+}
 .exam-card__link { color: inherit; text-decoration: none; }
 .exam-card__link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .exam-card__link:focus-visible { outline: none; }
@@ -601,6 +618,34 @@
 .commit__text { margin-top: var(--s-1); color: var(--text-2); }
 
 .about-hero__frame { aspect-ratio: 4 / 5; }
+/* Le centre, version éditoriale : piliers décalés, médecin sur bandeau vert forêt, engagements en deux temps
+   (titre fixe à gauche, liste à droite), galerie en mosaïque. */
+@media (min-width: 760px) { .page-about .pillars { align-items: start; } .page-about .pillars > :nth-child(2) { margin-top: 3rem; } .page-about .pillars > :nth-child(3) { margin-top: 1.25rem; } }
+.doctor-band { padding-block: clamp(4rem, 2.5rem + 5vw, 7rem); }
+.doctor-band .eyebrow { color: #cfeab0; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.18); box-shadow: none; }
+.doctor-band .section-title { color: #fff; }
+.doctor-band .doctor__role { color: #a9d67e; }
+.doctor-band .section-lead { color: var(--on-ink-2); }
+.doctor-band .chips li { color: #fff; background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.2); }
+.doctor-band .doctor__figure .frame { border-radius: 999px 999px 2rem 2rem; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6); outline: 1px solid rgb(255 255 255 / 0.18); outline-offset: 10px; }
+.doctor-band .bio { background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16); }
+.doctor-band .bio summary { color: #fff; }
+.doctor-band .bio__body { color: var(--on-ink-2); }
+.doctor-band .bio__body .icon { color: #a9d67e; }
+.commit-wrap { display: grid; gap: var(--s-6); }
+@media (min-width: 1000px) {
+  .commit-wrap { grid-template-columns: 4fr 7fr; align-items: start; gap: var(--s-8); }
+  .commit-wrap__head { position: sticky; top: calc(var(--header-h, 6rem) + 2rem); }
+  .commit-wrap .commit { grid-template-columns: 1fr; }
+  .commit-wrap .commit__item { border-bottom: 1px solid var(--line); }
+  .commit-wrap .commit__item:last-child { border-bottom: 0; }
+}
+@media (min-width: 960px) {
+  .page-about .gallery { grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 15rem 15rem; }
+  .page-about .gallery__item:first-child { grid-row: span 2; }
+  .page-about .gallery__item:last-child { grid-column: span 2; }
+  .page-about .gallery__frame { aspect-ratio: auto; height: 100%; }
+}
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-4); }
 @media (min-width: 960px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
 .gallery__frame { aspect-ratio: 3 / 4; box-shadow: var(--shadow-2); }
@@ -818,3 +863,158 @@
   .ph-hero--media .ph-hero__img { filter: blur(1.5px) saturate(0.85); }
 }
 
+
+/* ══ Accueil, sous le premier écran : chapitres éditoriaux 01 → 04 ═══════════════════════════════════════
+   Mises en page asymétriques, numérotation façon magazine, photos qui se dévoilent (clip), cartes d'examens
+   flottantes et décalées, bandeau vert forêt aux bords courbes, puis la demande de rendez-vous dans la page. */
+.ed { position: relative; padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem); }
+.ed__grid { display: grid; gap: clamp(2.5rem, 1rem + 5vw, 6rem); align-items: center; }
+.ed__index { display: flex; align-items: center; gap: 0.9rem; margin: 0 0 1.1rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--g-600); }
+.ed__index span { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; padding-inline: 0.5rem; border-radius: 999px; font-size: 0.8rem; letter-spacing: 0.05em; color: var(--g-900); background: linear-gradient(150deg, #fff, var(--g-200)); box-shadow: inset 0 0 0 1px rgb(44 86 57 / 0.14); }
+.ed__index::after { content: ''; flex: 0 1 4rem; height: 1px; background: currentColor; opacity: 0.4; }
+:root[lang='ar'] .ed__index { font-family: inherit; font-size: var(--fs-sm); letter-spacing: 0; }
+.ed__title { margin: 0; max-width: 16ch; font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 650; line-height: 1.04; letter-spacing: -0.035em; color: var(--g-950); text-wrap: balance; }
+:root[lang='ar'] .ed__title { letter-spacing: 0; line-height: 1.25; }
+.ed__statement { margin: 1.4rem 0 0; max-width: 34rem; font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem); line-height: 1.45; color: var(--g-800); }
+.ed__body { margin: 1rem 0 0; max-width: 34rem; font-size: 1.02rem; line-height: 1.7; color: var(--text-2); }
+.ed__lead { margin: 0; max-width: 28rem; font-size: 1.05rem; line-height: 1.65; color: var(--text-2); }
+.ed__link { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 2rem; padding-block: 0.35rem; border-bottom: 1.5px solid currentColor; font-weight: 600; color: var(--g-800); text-decoration: none; }
+.ed__link .icon { transition: transform 250ms var(--ease-out); }
+.ed__link:hover .icon { transform: translateX(4px); }
+:root[dir='rtl'] .ed__link:hover .icon { transform: translateX(-4px) scaleX(-1); }
+.ed__pnum { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--g-500); }
+
+/* 01 — Le centre : grande photo en arche, vignette qui la chevauche, texte décalé. */
+.ed--centre { overflow: clip; }
+.ed__media { position: relative; padding-block-end: 3rem; }
+.ed__photo { margin: 0; overflow: hidden; background: var(--g-100); }
+.ed__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ed__photo--main { width: 82%; aspect-ratio: 4 / 5; border-radius: 999px 999px 2rem 2rem; box-shadow: var(--shadow-3); }
+.ed__photo--inset { position: absolute; inset-inline-end: 0; bottom: 0; width: 44%; aspect-ratio: 1; border-radius: 1.6rem; border: 6px solid var(--bg); box-shadow: var(--shadow-2); }
+.ed__caption { position: absolute; inset-inline-start: 0; bottom: 0; max-width: 46%; margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+:root[lang='ar'] .ed__caption { font-family: inherit; letter-spacing: 0; font-size: var(--fs-xs); }
+.ed__pillars, .ed__steps { display: grid; gap: 0; margin: 2.2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 36rem; }
+.ed__pillars li, .ed__steps li { display: grid; grid-template-columns: 2.6rem 9rem 1fr; gap: 0.25rem 1rem; align-items: baseline; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.ed__pillars strong, .ed__steps strong { font-weight: 600; color: var(--g-900); }
+.ed__pillars li > span:last-child, .ed__steps li > span:last-child { color: var(--text-2); line-height: 1.55; }
+@media (min-width: 960px) {
+  .ed--centre .ed__grid { grid-template-columns: 5fr 6fr; }
+  .ed--centre .ed__text { padding-block-start: 4rem; }
+}
+@media (max-width: 599px) {
+  .ed__pillars li, .ed__steps li { grid-template-columns: 2.4rem 1fr; }
+  .ed__pillars li > span:last-child, .ed__steps li > span:last-child { grid-column: 2; }
+}
+
+/* 02 — Les examens : cartes flottantes, décalées en hauteur, qui ondulent doucement. */
+.ed--exams { background: linear-gradient(180deg, var(--bg), var(--cream) 40%, var(--bg)); }
+.ed__head { display: grid; gap: 1.5rem; align-items: end; margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+@media (min-width: 900px) { .ed__head { grid-template-columns: 1.3fr 1fr; } }
+.fcards { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .fcards { grid-template-columns: 1fr 1fr; } .fcard--2, .fcard--4 { margin-top: 3rem; } }
+@media (min-width: 1100px) {
+  .fcards { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding-bottom: 5rem; }
+  .fcard--1 { margin-top: 0; } .fcard--2 { margin-top: 5rem; } .fcard--3 { margin-top: 1.5rem; } .fcard--4 { margin-top: 6.5rem; }
+}
+.fcard__in {
+  position: relative;
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 30px 60px -30px rgb(18 36 26 / 0.38), 0 2px 6px rgb(18 36 26 / 0.05), inset 0 1px 0 #fff;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 450ms var(--ease-out), box-shadow 450ms var(--ease-out);
+}
+.fcard__media { display: block; aspect-ratio: 4 / 3.4; margin: 0.6rem 0.6rem 0; overflow: hidden; border-radius: 1.3rem; background: var(--g-950); }
+.fcard__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.fcard__num { position: absolute; top: 1.25rem; inset-inline-start: 1.25rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.75rem; color: #fff; background: rgb(18 36 26 / 0.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / 0.3); }
+.fcard__body { display: grid; gap: 0.5rem; padding: 1.2rem 1.35rem 1.4rem; }
+.fcard__name { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; color: var(--g-950); }
+.fcard__tag { font-size: 0.95rem; line-height: 1.5; color: var(--text-2); }
+.fcard__points { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+.fcard__points span { padding: 0.28rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; color: var(--g-700); background: var(--g-100); }
+.fcard__more { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.6rem; font-size: 0.92rem; font-weight: 600; color: var(--g-700); }
+.fcard__in:hover { transform: translateY(-8px); box-shadow: 0 44px 80px -34px rgb(18 36 26 / 0.5), 0 2px 6px rgb(18 36 26 / 0.06), inset 0 1px 0 #fff; }
+.fcard__in:hover .fcard__media img { transform: scale(1.06); }
+.fcard__in:focus-visible { outline: 2px solid var(--g-600); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) and (min-width: 1100px) {
+  .fcard.is-in .fcard__in { animation: fcard-float 7s ease-in-out infinite; }
+  .fcard--2.is-in .fcard__in { animation-delay: -1.8s; } .fcard--3.is-in .fcard__in { animation-delay: -3.5s; } .fcard--4.is-in .fcard__in { animation-delay: -5.2s; }
+  .fcard__in:hover { animation-play-state: paused; }
+}
+@keyframes fcard-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.ed__foot { margin: 0; text-align: center; }
+
+/* 03 — Le médecin : bandeau vert forêt aux bords courbes, portrait en arche qui déborde. */
+.ed--doctor { margin-inline: clamp(0rem, -1rem + 2vw, 1.5rem); border-radius: clamp(2rem, 1rem + 4vw, 5rem); color: var(--on-ink); background: radial-gradient(120% 90% at 85% 10%, #2f5a3e 0, transparent 60%), linear-gradient(160deg, var(--g-900), var(--g-950)); overflow: clip; }
+.ed--doctor::before { content: ''; position: absolute; inset: 0; background: url('/images/maquette/hall-full.webp') center / cover; opacity: 0.06; mix-blend-mode: screen; pointer-events: none; }
+.ed--doctor .ed__index { color: #a9d67e; }
+.ed--doctor .ed__index span { color: var(--g-950); background: linear-gradient(150deg, #e4f3d6, #a9d67e); box-shadow: none; }
+.ed--doctor .ed__title { color: #fff; max-width: 14ch; }
+.ed--doctor .ed__statement { color: var(--on-ink-2); }
+.ed__role { margin: 0.9rem 0 0; font-weight: 500; color: #a9d67e; }
+.ed__portrait { position: relative; margin: 0; aspect-ratio: 4 / 5; width: min(100%, 26rem); justify-self: center; overflow: hidden; border-radius: 999px 999px 2rem 2rem; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6); outline: 1px solid rgb(255 255 255 / 0.18); outline-offset: 10px; }
+.ed__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.ed__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.ed__chips li { padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.9rem; color: #fff; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); }
+.ed__link--light { color: #fff; }
+@media (min-width: 960px) {
+  .ed__grid--doctor { grid-template-columns: 5fr 7fr; }
+  .ed__grid--doctor .ed__portrait { justify-self: start; margin-block: -1rem; }
+}
+
+/* 04 — Rendez-vous : explications à gauche (fixes au défilement), formulaire vitré à droite. */
+.ed__grid--book { align-items: start; }
+@media (min-width: 1000px) {
+  .ed__grid--book { grid-template-columns: 5fr 6fr; }
+  .ed__text--sticky { position: sticky; top: calc(var(--header-h, 6rem) + 2rem); }
+}
+.ed__steps li { grid-template-columns: 2.6rem 11rem 1fr; }
+.ed__notice { display: flex; gap: 0.7rem; align-items: flex-start; max-width: 36rem; margin: 1.6rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; font-size: 0.94rem; line-height: 1.55; color: var(--g-900); background: var(--warn-bg); }
+.ed__notice .icon { flex: none; margin-top: 0.15rem; color: #a07a2c; }
+.ed__direct { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.6rem 0 0; }
+.ed__direct-btn { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 1.2rem; border-radius: 999px; font-weight: 600; color: var(--g-900); text-decoration: none; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-1); transition: transform 250ms var(--ease-out); }
+.ed__direct-btn:hover { transform: translateY(-2px); }
+.ed__direct-btn--wa { color: #fff; background: linear-gradient(150deg, #3fd47a, #1f9d55); border-color: transparent; }
+.book-inline {
+  position: relative;
+  padding: clamp(1.4rem, 1rem + 2vw, 2.4rem);
+  border-radius: 2rem;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.82), rgb(246 243 236 / 0.7));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 50px 90px -45px rgb(18 36 26 / 0.45), inset 0 1px 0 #fff;
+  scroll-margin-top: calc(var(--header-h, 6rem) + 1rem);
+}
+.book-inline::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: radial-gradient(60% 50% at 100% 0, rgb(143 193 90 / 0.25), transparent 70%); filter: blur(30px); }
+.book-inline__eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 0 0.4rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #1f9d55; }
+.book-inline__title { margin: 0 0 1.2rem; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; color: var(--g-950); }
+.book-inline .booking__intro { margin-top: 0; }
+.ed__grid > * { min-width: 0; }
+.book-inline .choices--exam { grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr)); }
+@media (max-width: 599px) { .book-inline { padding: 1.1rem; border-radius: 1.5rem; } }
+.book-inline .choice__hint { display: none; }
+.book-inline [data-close] { display: none; }
+
+/* Transitions : les photos se dévoilent (rideau), puis dérivent légèrement au défilement (navigateurs récents). */
+.js [data-reveal='clip'] { opacity: 1; translate: none; clip-path: inset(14% 10% 14% 10% round 2rem); scale: 1.04; transition: clip-path 1.3s var(--ease-out), scale 1.6s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+.js [data-reveal='clip'].is-in { clip-path: inset(0 round 0); scale: 1; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal='clip'] { clip-path: none; scale: none; transition: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ed__photo--inset img, .ed__photo--main img, .ed__portrait img { animation: ed-drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    .ed__photo--main img, .ed__portrait img { scale: 1.12; }
+    .ed__photo--inset { animation: ed-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    .ed--doctor { animation: ed-open linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+}
+@keyframes ed-drift { from { translate: 0 -5%; } to { translate: 0 5%; } }
+@keyframes ed-rise { from { translate: 0 4rem; } to { translate: 0 0; } }
+@keyframes ed-open { from { clip-path: inset(6% 4% 0 4% round 5rem); } to { clip-path: inset(0 0 0 0 round clamp(2rem, 1rem + 4vw, 5rem)); } }

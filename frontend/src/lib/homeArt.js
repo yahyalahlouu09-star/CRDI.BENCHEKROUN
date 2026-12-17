@@ -10,8 +10,9 @@ import { html, raw } from './html.js';
 const svg = (viewBox, body, cls = '', ratio = '') =>
   raw(`<svg class="${cls}" viewBox="${viewBox}"${ratio ? ` preserveAspectRatio="${ratio}"` : ''} fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`);
 
-/** Image de la maquette (décorative). */
-export const mock = (name, w, h, cls = '') => html`<img class="${cls}" src="/images/maquette/${name}.webp" width="${w}" height="${h}" alt="" loading="eager" decoding="async">`;
+/** Image de la maquette (décorative), avec sa version double définition (agrandie par IA) pour les écrans Retina. */
+export const mock = (name, w, h, cls = '') =>
+  html`<img class="${cls}" src="/images/maquette/${name}.webp" srcset="/images/maquette/${name}.webp 1x, /images/maquette/${name}@2x.webp 2x" width="${w}" height="${h}" alt="" loading="eager" decoding="async">`;
 
 /**
  * Voile vert forêt au bord courbe en S, avec son reflet vitré (repère : maquette 1672 × 941).

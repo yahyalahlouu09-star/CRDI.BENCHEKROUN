@@ -419,7 +419,7 @@ export default {
     filmEnd: {
       eyebrow: 'Appointments',
       title: 'The tour ends here. Your examination starts here.',
-      text: 'Choose your examination and preferred time: the center confirms the exact time on WhatsApp.',
+      text: 'Choose your exam and a date that suits you: the centre confirms the exact time on WhatsApp.',
       exams: 'Discover our examinations',
       whatsapp: 'Message us on WhatsApp',
       doctor: 'Meet the doctor',
@@ -454,7 +454,7 @@ export default {
       eyebrow: 'Appointments',
       title: 'Your appointment in three steps.',
       steps: [
-        ['Your request', 'Choose the exam, enter your name, your phone number and your preference: morning or afternoon.'],
+        ['Your request', 'Choose the exam and a date that suits you, then enter your name and phone number.'],
         ['Sent on WhatsApp', 'The site prepares the message. You send it to the center yourself, from WhatsApp.'],
         ['Confirmed by the center', 'The front desk replies on WhatsApp and confirms the exact time of your exam.'],
       ],
@@ -553,7 +553,7 @@ export default {
     galleryEyebrow: 'Our facilities',
     galleryTitle: 'A dedicated room for every exam.',
     ctaTitle: 'Book an appointment at the centre',
-    ctaText: 'Choose your exam and preferred time of day; the centre confirms the exact time on WhatsApp.',
+    ctaText: 'Choose your exam and a date that suits you: the centre confirms the exact time on WhatsApp.',
   },
 
   bookingPage: {
@@ -575,7 +575,7 @@ export default {
     general: 'This is general information. Instructions tailored to your exam are given by the center when your appointment is confirmed on WhatsApp.',
     equipment: 'Equipment',
     ctaTitle: 'Ready to request your {exam}?',
-    ctaText: 'Tell us your preference, morning or afternoon: the center confirms the exact time on WhatsApp.',
+    ctaText: 'Tell us the date that suits you: the centre confirms the exact time on WhatsApp.',
     otherExams: 'Other exams',
     mri: {
       lead: 'MRI produces highly detailed images of organs and tissues using a magnetic field and radio waves — with no X-rays.',
@@ -778,7 +778,7 @@ export default {
     rxServer: 'A prescription is health data. It is sent over an encrypted connection (HTTPS), checked (PDF, JPG or PNG only, 10 MB maximum), then stored encrypted (AES-256) on the center’s server, with no public address. It is never sent through WhatsApp or to any outside service. Only authorized members of the center’s team can view it, and every access is recorded. It is deleted together with your request, or earlier at your request. If online upload is temporarily unavailable, the website will suggest sending it yourself in the center’s WhatsApp conversation.',
     rxWhatsApp: 'If you attach your prescription, it is not stored on the website: you send it to the center yourself in the WhatsApp conversation, right after your message. It is then carried by WhatsApp (end-to-end encrypted messages), under that service’s terms, and is only viewed by the center’s team. You can also bring it on the day of your examination.',
     sections: [
-      ['What we collect', 'When you request an appointment: the exam you want, your name, your phone number, your preference (morning or afternoon) and, if you wish, a short note. If you wish, you can also attach your medical prescription (optional). Nothing else.'],
+      ['What we collect', 'When you request an appointment: the exam you want, your name, your phone number, your preferred date and, if you wish, a short note. If you wish, you can also attach your medical prescription (optional). Nothing else.'],
       ['Why', 'Only to process your request and contact you to schedule your appointment. This information is never sold or used for advertising.'],
       ['How it is protected', 'Your name, phone number and note are encrypted (AES-256) before being stored. Only the center’s team, with protected personal accounts, can view them. Connections to the site are encrypted (HTTPS).'],
       ['Your medical prescription', '{rx}'],

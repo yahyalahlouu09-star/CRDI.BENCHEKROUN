@@ -38,7 +38,7 @@ export default function aboutPage(ctx) {
     )}</ul>
   </section>
 
-  <section class="section" aria-labelledby="doctor-title">
+  <section class="section ed--doctor doctor-band" aria-labelledby="doctor-title">
     <div class="container doctor">
       <figure class="doctor__figure" data-reveal>
         <div class="frame frame--tall">${photo(ctx, 'doctor.portrait', { sizes: '(min-width: 960px) 32vw, 80vw' })}</div>
@@ -56,13 +56,15 @@ export default function aboutPage(ctx) {
 
   <section class="section--tight" aria-labelledby="commit-title">
     <div class="container">
-      <div class="section-head">
+      <div class="commit-wrap">
+      <div class="section-head commit-wrap__head">
         <p class="eyebrow">${d.home.commitments.eyebrow}</p>
         <h2 class="section-title" id="commit-title">${d.home.commitments.title}</h2>
       </div>
       <ol class="commit glass">${d.home.commitments.items.map(
         ([k, v], i) => html`<li class="commit__item" data-reveal><span class="commit__n">${String(i + 1).padStart(2, '0')}</span><div><h3 class="commit__title">${k}</h3><p class="commit__text">${v}</p></div></li>`,
       )}</ol>
+      </div>
     </div>
   </section>
 

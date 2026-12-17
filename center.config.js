@@ -176,7 +176,6 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     // Accueil (photo verticale) : comptoir en bois sous l'arche et l'enseigne du centre. Image principale de la page d'accueil.
     welcome: {
       file: 'accueil.webp',
-      enhance: true,
       focus: { x: 55, y: 38 },
     },
     // L'enseigne du centre au-dessus du comptoir, vue de face : bande paysage rognée dans « accueil.webp »,
@@ -189,7 +188,6 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     // incrusté en haut de l'image d'origine et les fauteuils du premier plan.
     signLit: {
       file: 'enseigne.webp',
-      enhance: true,
       crop: { x: 0, y: 9, w: 100, h: 69 },
       focus: { x: 45, y: 50 },
     },
@@ -212,13 +210,11 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     mri: {
       file: 'irm.jpg',
-      enhance: true,
       focus: { x: 52, y: 58 },
       hotspots: [{ x: 50, y: 52, link: 'exam:mri', label: 'tour.hs.mri' }],
     },
     mammo: {
       file: 'mammographie.jpg',
-      enhance: true,
       // Recadrage : retire le carton visible sur le bord gauche.
       crop: { x: 3, y: 0, w: 97, h: 100 },
       focus: { x: 40, y: 45 },
@@ -231,7 +227,6 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     building: {
       file: 'facade.jpg',
-      enhance: true,
       // Même prise de vue que l'image précédente, marquée « Contenu généré par l'IA » : présentée comme
       // illustration. Retirer cette ligne seulement s'il s'agit d'une photographie réelle non retouchée.
       illustration: true,
@@ -253,7 +248,6 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     ct: {
       file: 'scanner.jpg',
-      enhance: true,
       focus: { x: 62, y: 62 },
       views: {
         // Le plafond lumineux aux fleurs de cerisier (bandeau panoramique).
@@ -262,12 +256,10 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     xray: {
       file: 'radiographie.jpg',
-      enhance: true,
       focus: { x: 42, y: 58 },
     },
     panoramic: {
       file: 'panoramique.jpg',
-      enhance: true,
       focus: { x: 40, y: 50 },
       views: {
         // L'appareil panoramique seul, puis la porte de la salle avec son enseigne et son miroir.
@@ -277,7 +269,6 @@ Through CRDIB, Dr Zineb Benchekroun places examination quality, diagnostic accur
     },
     care: {
       file: 'salle-soins.jpg',
-      enhance: true,
       focus: { x: 55, y: 62 },
     },
     // Première image de la visite filmée (le comptoir d'accueil et l'enseigne) : affichée sous la vidéo pendant son chargement.

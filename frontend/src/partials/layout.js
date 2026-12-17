@@ -269,9 +269,8 @@ function footer(ctx) {
 }
 
 function bookingDialog(ctx) {
-  const { d, center } = ctx;
+  const { d } = ctx;
   const b = d.booking;
-  const exams = [...center.exams.map((e) => e.id), 'other'];
   return html`<dialog class="booking" id="booking" aria-labelledby="booking-title" data-booking>
   <div class="booking__panel">
     <header class="booking__head">
@@ -282,43 +281,57 @@ function bookingDialog(ctx) {
       <button class="icon-btn" type="button" data-close aria-label="${b.close}">${icon('close')}</button>
     </header>
     <div class="booking__body">
-      <form class="booking__form" novalidate data-form>
+${bookingForm(ctx)}
+    </div>
+  </div>
+</dialog>`;
+}
+
+/**
+ * Formulaire de demande de rendez-vous (et son écran final), partagé par la fenêtre de réservation et par
+ * la version posée dans la page d'accueil. `p` préfixe les identifiants quand les deux sont sur la même page.
+ */
+export function bookingForm(ctx, p = '') {
+  const { d, center } = ctx;
+  const b = d.booking;
+  const exams = [...center.exams.map((e) => e.id), 'other'];
+  return html`      <form class="booking__form" novalidate data-form>
         <p class="booking__intro">${b.intro}</p>
         <fieldset class="field" data-field="exam">
           <legend class="field__label">${b.exam}</legend>
           <div class="choices choices--exam">${exams.map(
-            (id) => html`<label class="choice"><input type="radio" name="exam" value="${id}" required aria-describedby="err-exam"><span class="choice__box"><span class="choice__title">${d.exams[id].name}</span><span class="choice__hint">${d.exams[id].long}</span></span></label>`,
+            (id) => html`<label class="choice"><input type="radio" name="exam" value="${id}" required aria-describedby="${p}err-exam"><span class="choice__box"><span class="choice__title">${d.exams[id].name}</span><span class="choice__hint">${d.exams[id].long}</span></span></label>`,
           )}</div>
-          <p class="field__error" id="err-exam" hidden></p>
+          <p class="field__error" id="${p}err-exam" hidden></p>
         </fieldset>
         <div class="field" data-field="date">
-          <label class="field__label" for="bk-date">${b.date}</label>
-          <input class="input input--date" id="bk-date" name="date" type="date" required aria-describedby="hint-date err-date">
-          <p class="field__hint" id="hint-date">${b.dateHint}</p>
-          <p class="field__error" id="err-date" hidden></p>
+          <label class="field__label" for="${p}bk-date">${b.date}</label>
+          <input class="input input--date" id="${p}bk-date" name="date" type="date" required aria-describedby="${p}hint-date ${p}err-date">
+          <p class="field__hint" id="${p}hint-date">${b.dateHint}</p>
+          <p class="field__error" id="${p}err-date" hidden></p>
         </div>
         <div class="field" data-field="name">
-          <label class="field__label" for="bk-name">${b.name}</label>
-          <input class="input" id="bk-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-name">
-          <p class="field__error" id="err-name" hidden></p>
+          <label class="field__label" for="${p}bk-name">${b.name}</label>
+          <input class="input" id="${p}bk-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="${p}err-name">
+          <p class="field__error" id="${p}err-name" hidden></p>
         </div>
         <div class="field" data-field="phone">
-          <label class="field__label" for="bk-phone">${b.phone}</label>
-          <input class="input" id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="${b.phonePh}" required aria-describedby="hint-phone err-phone">
-          <p class="field__hint" id="hint-phone">${b.phoneHint}</p>
-          <p class="field__error" id="err-phone" hidden></p>
+          <label class="field__label" for="${p}bk-phone">${b.phone}</label>
+          <input class="input" id="${p}bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="${b.phonePh}" required aria-describedby="${p}hint-phone ${p}err-phone">
+          <p class="field__hint" id="${p}hint-phone">${b.phoneHint}</p>
+          <p class="field__error" id="${p}err-phone" hidden></p>
         </div>
         <div class="field" data-field="note">
-          <label class="field__label" for="bk-note">${b.note} <span class="field__opt">(${b.optional})</span></label>
-          <textarea class="input input--area" id="bk-note" name="note" rows="3" maxlength="500" placeholder="${b.notePh}" aria-describedby="hint-note err-note"></textarea>
-          <p class="field__hint" id="hint-note"><span>${b.noteHint}</span><span class="field__count" data-count aria-hidden="true">0 / 500</span></p>
-          <p class="field__error" id="err-note" hidden></p>
+          <label class="field__label" for="${p}bk-note">${b.note} <span class="field__opt">(${b.optional})</span></label>
+          <textarea class="input input--area" id="${p}bk-note" name="note" rows="3" maxlength="500" placeholder="${b.notePh}" aria-describedby="${p}hint-note ${p}err-note"></textarea>
+          <p class="field__hint" id="${p}hint-note"><span>${b.noteHint}</span><span class="field__count" data-count aria-hidden="true">0 / 500</span></p>
+          <p class="field__error" id="${p}err-note" hidden></p>
         </div>
         <div class="field upload" data-field="file" data-upload>
-          <p class="field__label" id="lbl-file">${b.file.label} <span class="field__opt">(${b.optional})</span></p>
-          <p class="field__hint" id="hint-file">${b.file.hint}</p>
+          <p class="field__label" id="${p}lbl-file">${b.file.label} <span class="field__opt">(${b.optional})</span></p>
+          <p class="field__hint" id="${p}hint-file">${b.file.hint}</p>
           <label class="upload__drop" data-upload-pick>
-            <input class="sr-only" id="bk-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-labelledby="lbl-file" aria-describedby="hint-file err-file">
+            <input class="sr-only" id="${p}bk-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-labelledby="${p}lbl-file" aria-describedby="${p}hint-file ${p}err-file">
             <span class="upload__icon">${icon('clip', { size: 20 })}</span>
             <span class="upload__text"><span class="upload__cta">${b.file.choose}</span><span class="upload__types">${b.file.types}</span></span>
           </label>
@@ -333,12 +346,12 @@ function bookingDialog(ctx) {
             <span class="upload__progress" hidden data-upload-progress><span class="upload__bar" data-upload-bar></span></span>
           </div>
           <p class="upload__secure" hidden data-upload-secure>${icon('lock', { size: 14 })}<span>${center.prescriptionUpload ? b.file.secure : b.file.secureWa}</span></p>
-          <p class="field__error" id="err-file" hidden></p>
+          <p class="field__error" id="${p}err-file" hidden></p>
         </div>
         <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="field" data-field="consent">
-          <label class="check"><input type="checkbox" name="consent" required aria-describedby="err-consent"><span>${b.consent} <a href="${ctx.url({ id: 'privacy' })}">${b.privacy}</a></span></label>
-          <p class="field__error" id="err-consent" hidden></p>
+          <label class="check"><input type="checkbox" name="consent" required aria-describedby="${p}err-consent"><span>${b.consent} <a href="${ctx.url({ id: 'privacy' })}">${b.privacy}</a></span></label>
+          <p class="field__error" id="${p}err-consent" hidden></p>
         </div>
         <div class="booking__alert" role="alert" hidden data-alert></div>
         <button class="btn btn--primary btn--lg btn--block" type="submit" data-submit>${icon('whatsapp')}<span data-submit-label>${b.submit}</span></button>
@@ -366,10 +379,7 @@ function bookingDialog(ctx) {
           <button class="btn btn--ghost" type="button" data-again>${b.again}</button>
           <button class="btn btn--ghost" type="button" data-close>${b.close}</button>
         </div>
-      </div>
-    </div>
-  </div>
-</dialog>`;
+      </div>`;
 }
 
 /** Document complet. `bodyClass` permet un en-tête transparent sur les pages à visuel plein écran. */
