@@ -162,7 +162,7 @@ html.film-auto { scroll-behavior: auto; }
   gap: 0.6rem;
   min-height: 2.75rem;
   padding: 0.35rem 1.15rem 0.35rem 0.4rem;
-  border: 1px solid rgb(255 255 255 / 0.22);
+  border: 0;
   border-radius: var(--r-pill);
   font: 500 var(--fs-sm) / 1 var(--f-sans);
   white-space: nowrap;
@@ -177,7 +177,7 @@ html.film-auto { scroll-behavior: auto; }
 }
 :root[dir='rtl'] .world__auto { translate: 50% 0; padding: 0.35rem 0.4rem 0.35rem 1.15rem; }
 .world__auto[hidden] { display: none; }
-.world__auto:hover { background: rgb(13 20 18 / 0.72); border-color: rgb(143 227 178 / 0.55); }
+.world__auto:hover { background: rgb(13 20 18 / 0.72); }
 .world__auto:focus-visible { outline: 2px solid var(--lumen); outline-offset: 3px; }
 .world__auto .icon {
   box-sizing: content-box;

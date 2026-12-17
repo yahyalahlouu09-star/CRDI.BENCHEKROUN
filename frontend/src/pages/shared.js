@@ -151,7 +151,8 @@ export function waDirectUrl(ctx) {
 export function mapEmbedUrl(ctx) {
   const a = ctx.center.address;
   const q = a.geo ? `${a.geo.lat},${a.geo.lng}` : a.mapsQuery ?? (a.street ? `${a.street}, ${a.city}` : null);
-  return q ? `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed` : null;
+  // t=h : vue satellite avec les noms de rues (comme dans Google Maps en mode « Satellite »)
+  return q ? `https://www.google.com/maps?q=${encodeURIComponent(q)}&t=h&z=17&output=embed` : null;
 }
 
 /** Cadre carte Google Maps (chargé à l'approche : loading="lazy"). */
