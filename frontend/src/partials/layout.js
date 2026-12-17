@@ -119,7 +119,7 @@ function siteHeader(ctx) {
           </div>
         </li>
         ${ctx.film ? item(ctx.url({ id: 'visit' }), d.nav.visit, id === 'visit') : ''}
-        ${item(`${home}#avis`, d.nav.reviews, false)}
+        ${item(`${ctx.url({ id: 'doctor' })}#avis`, d.nav.reviews, false)}
         ${item(ctx.url({ id: 'contact' }), d.nav.contact, id === 'contact')}
       </ul>
     </nav>

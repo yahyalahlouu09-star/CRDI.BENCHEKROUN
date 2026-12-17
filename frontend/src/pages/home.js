@@ -2,9 +2,8 @@ import { html } from '../lib/html.js';
 import { heroVeil, mock } from '../lib/homeArt.js';
 import { icon } from '../lib/icons.js';
 import { clinicLd, doctorLd, websiteLd } from '../lib/seo.js';
-import { photo } from '../lib/photo.js';
-import { bookingForm, layout } from '../partials/layout.js';
-import { reviewsSection, valuesStrip, visitBand, waDirectUrl } from './shared.js';
+import { layout } from '../partials/layout.js';
+import { valuesStrip } from './shared.js';
 
 /** Examens mis en avant sur la photo d'accueil (vignettes « imagerie »), dans l'ordre. */
 const SHOWCASE = ['mri', 'ct', 'xray', 'mammo', 'us'];
@@ -28,8 +27,8 @@ const SCAN = { mri: [480, 288], ct: [480, 288], xray: [450, 288], mammo: [468, 2
 /**
  * Accueil, d'après la maquette validée, en un écran : photo du hall, voile vert forêt au bord courbe vitré
  * (titre, actions), hologramme, cinq examens en cartes vitrées ; dessous, sur fond crème, la carte
- * rendez-vous, la présentation, les chiffres clés et l'IRM ; puis la bande vert forêt (engagements, réseaux).
- * Ensuite : avis Google et bandeau vers la visite virtuelle.
+ * rendez-vous, la présentation, les chiffres clés et la salle du scanner ; puis la bande vert forêt (engagements,
+ * réseaux). Rien d'autre : chaque section détaillée a sa propre page (le centre, les examens, la visite…).
  */
 export default function home(ctx) {
   const { d, center } = ctx;
@@ -89,11 +88,6 @@ export default function home(ctx) {
 
     ${valuesStrip(ctx)}
   </section>
-
-  ${editorial(ctx)}
-
-  ${reviewsSection(ctx)}
-  ${visitBand(ctx)}
 </main>`;
 
   return layout(ctx, {
@@ -106,106 +100,4 @@ export default function home(ctx) {
     },
     body,
   });
-}
-
-/** Examens présentés en cartes flottantes (sous l'écran d'accueil) : photo réelle de la salle, sinon l'image d'examen. */
-const FLOAT_EXAMS = ['mri', 'ct', 'us', 'mammo'];
-const pad = (n) => String(n).padStart(2, '0');
-
-/**
- * Sous l'écran d'accueil : quatre chapitres éditoriaux, mis en page de façon asymétrique, numérotés comme
- * un magazine (01 → 04) : le centre (photos réelles), les examens (cartes flottantes décalées), le médecin
- * (bandeau vert forêt), puis la demande de rendez-vous, directement dans la page.
- */
-function editorial(ctx) {
-  const { d, center } = ctx;
-  const h = d.home;
-  const it = h.intro;
-  const wa = waDirectUrl(ctx);
-  const tel = center.phone ? center.phone.replace(/\s+/g, '') : null;
-  const items = FLOAT_EXAMS.map((id) => h.equipment.items.find((x) => x.id === id)).filter(Boolean);
-  const card = (item, i) => {
-    const exam = center.exams.find((e) => e.id === item.id);
-    const href = exam ? ctx.url({ id: 'exam', exam }) : ctx.url({ id: 'exams' });
-    const media = exam?.photo
-      ? photo(ctx, exam.photo, { sizes: '(min-width: 1100px) 22vw, (min-width: 600px) 45vw, 90vw', alt: '' })
-      : mock(`scan-${item.id}`, SCAN[item.id]?.[0] ?? 468, 288);
-    return html`<li class="fcard fcard--${i + 1}" data-reveal>
-      <a class="fcard__in" href="${href}">
-        <span class="fcard__media">${media}</span>
-        <span class="fcard__num" aria-hidden="true">${pad(i + 1)}</span>
-        <span class="fcard__body">
-          <strong class="fcard__name">${item.name}</strong>
-          <span class="fcard__tag">${item.tagline}</span>
-          <span class="fcard__points">${item.points.map((pt) => html`<span>${pt}</span>`)}</span>
-          <span class="fcard__more">${h.equipment.more}${icon('arrow', { size: 15, cls: 'icon--flip' })}</span>
-        </span>
-      </a>
-    </li>`;
-  };
-  return html`<section class="ed ed--centre" aria-labelledby="ed-centre">
-    <div class="container ed__grid">
-      <div class="ed__media" aria-hidden="true">
-        <figure class="ed__photo ed__photo--main" data-reveal="clip">${photo(ctx, 'home.intro', { sizes: '(min-width: 960px) 40vw, 90vw', alt: '' })}</figure>
-        <figure class="ed__photo ed__photo--inset" data-reveal="clip">${photo(ctx, 'home.introDetail', { sizes: '(min-width: 960px) 20vw, 45vw', alt: '' })}</figure>
-        <p class="ed__caption">${it.caption}</p>
-      </div>
-      <div class="ed__text">
-        <p class="ed__index" data-reveal><span>01</span>${it.eyebrow}</p>
-        <h2 class="ed__title" id="ed-centre" data-reveal>${it.title}</h2>
-        <p class="ed__statement" data-reveal>${it.statement}</p>
-        <p class="ed__body" data-reveal>${it.text}</p>
-        <ol class="ed__pillars">${it.pillars.map(([k, v], i) => html`<li data-reveal><span class="ed__pnum">${pad(i + 1)}</span><strong>${k}</strong><span>${v}</span></li>`)}</ol>
-        <a class="ed__link" href="${ctx.url({ id: 'doctor' })}" data-reveal>${it.more}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ed ed--exams" aria-labelledby="ed-exams">
-    <div class="container">
-      <header class="ed__head">
-        <div>
-          <p class="ed__index" data-reveal><span>02</span>${h.exams.eyebrow}</p>
-          <h2 class="ed__title" id="ed-exams" data-reveal>${h.exams.title}</h2>
-        </div>
-        <p class="ed__lead" data-reveal>${h.exams.lead}</p>
-      </header>
-      <ul class="fcards">${items.map(card)}</ul>
-      <p class="ed__foot" data-reveal><a class="ed__link" href="${ctx.url({ id: 'exams' })}">${h.doors.exams.cta}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a></p>
-    </div>
-  </section>
-
-  <section class="ed ed--doctor" aria-labelledby="ed-doctor">
-    <div class="container ed__grid ed__grid--doctor">
-      <figure class="ed__portrait" data-reveal="clip">${photo(ctx, 'home.doctor', { sizes: '(min-width: 960px) 34vw, 80vw', alt: '' })}</figure>
-      <div class="ed__text">
-        <p class="ed__index" data-reveal><span>03</span>${h.doctor.eyebrow}</p>
-        <h2 class="ed__title" id="ed-doctor" data-reveal>${center.doctor.name}</h2>
-        <p class="ed__role" data-reveal>${h.doctor.role} — ${h.doctor.specialty}</p>
-        <p class="ed__statement" data-reveal>${h.doctor.text}</p>
-        <ul class="ed__chips" data-reveal>${h.doctor.areas.map((a) => html`<li>${a}</li>`)}</ul>
-        <a class="ed__link ed__link--light" href="${ctx.url({ id: 'doctor' })}" data-reveal>${h.doctor.more}${icon('arrow', { size: 16, cls: 'icon--flip' })}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ed ed--book" id="demande" aria-labelledby="ed-book">
-    <div class="container ed__grid ed__grid--book">
-      <div class="ed__text ed__text--sticky">
-        <p class="ed__index" data-reveal><span>04</span>${h.how.eyebrow}</p>
-        <h2 class="ed__title" id="ed-book" data-reveal>${h.how.title}</h2>
-        <ol class="ed__steps">${h.how.steps.map(([k, v], i) => html`<li data-reveal><span class="ed__pnum">${pad(i + 1)}</span><strong>${k}</strong><span>${v}</span></li>`)}</ol>
-        <p class="ed__notice" data-reveal>${icon('clock', { size: 18 })}<span>${h.how.notice}</span></p>
-        <p class="ed__direct" data-reveal>
-          ${wa ? html`<a class="ed__direct-btn ed__direct-btn--wa" href="${wa}" target="_blank" rel="noopener">${icon('whatsapp', { size: 18 })}<span>${d.common.whatsapp}</span></a>` : ''}
-          ${tel ? html`<a class="ed__direct-btn" href="tel:${tel}">${icon('phone', { size: 18 })}<span dir="ltr">${center.phone}</span></a>` : ''}
-        </p>
-      </div>
-      <div class="book-inline" data-booking-inline data-reveal>
-        <p class="book-inline__eyebrow">${icon('whatsapp', { size: 16 })}<span>WhatsApp</span></p>
-        <h3 class="book-inline__title">${d.booking.title}</h3>
-        ${bookingForm(ctx, 'in-')}
-      </div>
-    </div>
-  </section>`;
 }
